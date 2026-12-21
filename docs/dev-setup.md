@@ -66,3 +66,16 @@ Mapping expressions (`value:`, `args:`, `when:`) use
 `clamp(x)` (0–255) and `clamp(x, lo, hi)`. Names: `value`/`velocity` (first
 arg), `a0`…`a7`, `n` (arg count), `note`/`last` (last address segment as a
 number).
+
+## Adapters (Phase 1)
+
+| `adapter:` | Needs | Bus addresses |
+|---|---|---|
+| `midi` | default `midi` feature (midir; ALSA headers on Linux) | `/midi/in/<dev>/note/<n>`, `cc/<n>`, `pc`, `pitch`, `aftertouch`; same under `/midi/out/<dev>/` |
+| `osc` | nothing | `/osc/in/<dev>/<addr>`, `/osc/out/<dev>/<addr>` |
+| `ola` | a running `olad` (HTTP on :9090) | `/dmx/out/<dev>/<channel> value…` |
+| `log` | nothing | `/log/out/<dev>/...` |
+
+`examples/pad-to-light.lux.yaml` is the Phase 1 exit check: pad → DMX with
+per-frame latency logging (`--log-level debug`). Build without MIDI with
+`cargo build --no-default-features`.

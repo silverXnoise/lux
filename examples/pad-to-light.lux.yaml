@@ -1,7 +1,8 @@
 # Phase 1 exit check: a pad on a MIDI controller changes a real fixture.
 #   1. Start olad and patch a DMX interface to universe 1 (http://localhost:9090).
-#   2. Set `port` to part of your controller's name (`python -m mido.ports` lists them).
-#   3. lux --log-level debug run examples/pad-to-light.lux.yaml
+#   2. Set `port` to part of your controller's name. A wrong name makes Lux
+#      log the list of available ports.
+#   3. cargo run --release -p lux -- --log-level debug run examples/pad-to-light.lux.yaml
 # Pad 36 sets channel 1 (dimmer) from velocity; pads 37–39 set red/green/blue
 # on channels 2–4. Every DMX frame logs latency_ms from the pad press.
 lux_show: 1
