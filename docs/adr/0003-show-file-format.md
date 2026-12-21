@@ -1,7 +1,7 @@
 # ADR 0003: Show-file format
 
 - **Status:** Proposed (Phase 1, issue #2)
-- **Date:** 2026-12-21
+- **Date:** 2026-12-21 (revised for Rust, ADR 0001)
 
 ## Context
 
@@ -14,14 +14,15 @@ Options: YAML, JSON, TOML, a SQLite file (QLC+-style XML was ruled out).
 
 ## Decision
 
-- Show files are **YAML** (`*.lux.yaml`), loaded with a safe loader only.
-- Structure is validated against a **JSON Schema** shipped with the core
-  (`core/lux/schema/show.schema.json`), and the file carries a
-  `lux_show: <schema version>` key so old files can be migrated.
+- Show files are **YAML 1.2** (`*.lux.yaml`), parsed with `serde-saphyr`
+  (so `on:`/`yes:` stay plain strings, unlike YAML 1.1).
+- Structure is defined by typed Rust structs with `deny_unknown_fields`, so
+  typos and wrong types fail at load with a path to the bad key. A JSON
+  Schema is generated from the same structs (`schemars`) for editor
+  autocompletion, so the two can't drift.
+- The file carries `lux_show: <schema version>` so old files can be migrated.
 - Large or generated data (fixture libraries, pixel maps) can live in separate
   files referenced with `include:` paths.
-- Tools that write show files keep key order and comments
-  (ruamel.yaml round-trip mode).
 
 Minimal Phase 1 example:
 
@@ -43,4 +44,5 @@ mappings:
 - Human-friendly, comment-friendly and reviewable in pull requests.
 - YAML's loose typing is contained by schema validation at load time; a show
   that fails validation never starts.
-- Adds `pyyaml`/`ruamel.yaml` and `jsonschema` as core dependencies.
+- Adds `serde`, `serde-saphyr` and `schemars` as core dependencies. Comment-
+  preserving round-trip editing by tools is deferred until a tool needs it.

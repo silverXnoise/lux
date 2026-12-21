@@ -1,7 +1,7 @@
 # ADR 0002: Event bus and IPC
 
 - **Status:** Proposed (Phase 1, issue #2)
-- **Date:** 2026-12-21
+- **Date:** 2026-12-21 (revised for Rust, ADR 0001)
 
 ## Context
 
@@ -19,13 +19,14 @@ over UDP between processes; ZeroMQ pub/sub; MQTT; NATS.
 
 ## Decision
 
-1. **Inside the core:** an in-process asyncio pub/sub bus. Every message is an
-   `Event(address, args, timestamp_ns, source)` where `address` is an
-   OSC-style path such as `/midi/in/push2/note/36` or `/dmx/out/1/12`.
-   Subscribers register address patterns (OSC wildcards `*`, `?`, `[..]`,
-   `{a,b}`). Each subscriber gets its own bounded queue; when a queue is full
-   the oldest event is dropped and counted, so a stuck adapter can't stall
-   the bus.
+1. **Inside the core:** an in-process pub/sub bus on tokio. Every message is
+   an `Event { address, args, ts, origin, source }` where `address` is an
+   OSC-style path such as `/midi/in/push2/note/36` or `/dmx/out/1/12` and
+   `args` are OSC-like values (int, float, string, bool). Subscribers
+   register address patterns (OSC wildcards `*`, `?`, `[..]`, `{a,b}`). Each
+   subscriber gets its own bounded queue; when a queue is full the oldest
+   event is dropped and counted, so a stuck adapter can't stall the bus.
+   Publishing never awaits.
 2. **Between processes and external tools:** plain OSC over UDP, using the
    same addresses. An OSC adapter mirrors selected bus prefixes in and out.
 3. **ZeroMQ is deferred** until Lux needs multiple core processes or a backup
