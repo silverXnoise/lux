@@ -89,7 +89,7 @@ class OlaAdapter(Adapter):
 
     async def _frame_loop(self) -> None:
         period = 1.0 / self.fps
-        last_sent = 0.0
+        last_sent = float("-inf")  # always send an initial blackout frame
         last_report = time.monotonic()
         while True:
             await asyncio.sleep(period)
