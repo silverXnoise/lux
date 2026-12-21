@@ -4,7 +4,7 @@ All bus events use OSC-style addresses (ADR 0002). Subscribers can use OSC
 patterns (`*`, `?`, `[..]`, `{a,b}`) plus the Lux extension `/...` for "this
 prefix and everything under it".
 
-## Clock (`lux.clock`)
+## Clock (`lux_core::clock`)
 
 | Address | Args | When |
 |---|---|---|
