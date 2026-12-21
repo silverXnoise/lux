@@ -38,3 +38,19 @@ output to universe 1.
 | `hardware/` | KiCad and enclosure files (Phase 5–6) |
 | `docs/` | Roadmap, phase docs, ADRs, architecture notes |
 | `inc/` | Upstream submodules (reference; see audit) |
+
+## Run a show
+
+```sh
+lux validate examples/bench-log.lux.yaml
+lux run examples/bench-log.lux.yaml --duration 5            # text logs
+lux --log-format json run examples/bench-log.lux.yaml       # JSON lines, Ctrl-C to stop
+```
+
+Every output event carries the timestamp of the input that caused it, so
+adapters log `latency_ms` from input to output.
+
+Mapping expressions (`value:`, `args:`, `when:`) may use numbers, arithmetic,
+comparisons, `x if c else y`, `args[i]`, and `min max abs round int float
+clamp`. Names: `args`, `a0`…`a7`, `value`/`velocity` (first arg), `note`/`last`
+(last address segment as a number).

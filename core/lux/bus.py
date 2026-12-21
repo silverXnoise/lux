@@ -23,6 +23,15 @@ class Event:
     args: tuple[Any, ...] = ()
     ts_ns: int = field(default_factory=time.perf_counter_ns)
     source: str = ""
+    #: ``ts_ns`` of the input event that caused this one, for end-to-end latency.
+    origin_ns: int | None = None
+
+    @property
+    def latency_ms(self) -> float | None:
+        """Milliseconds from the originating input to now, if known."""
+        if self.origin_ns is None:
+            return None
+        return (time.perf_counter_ns() - self.origin_ns) / 1e6
 
     @property
     def parts(self) -> list[str]:
