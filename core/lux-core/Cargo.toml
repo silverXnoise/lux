@@ -1,0 +1,26 @@
+[package]
+name = "lux-core"
+description = "Lux core: clock, event bus, show model and device adapters"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow = "1.0"
+evalexpr = "14"
+regex = "1.13"
+schemars = "1.2"
+serde = { version = "1.0", features = ["derive"] }
+serde-saphyr = "3.1"
+serde_json = "1.0"
+thiserror = "2.0"
+tracing = "0.1"
+tokio = { version = "1.55", features = ["rt", "macros", "sync", "time", "signal"] }
+
+[dev-dependencies]
+tokio = { version = "1.55", features = ["rt", "rt-multi-thread", "macros", "sync", "time", "test-util"] }
+
+[lints]
+workspace = true
