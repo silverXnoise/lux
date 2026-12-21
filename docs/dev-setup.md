@@ -54,3 +54,16 @@ Mapping expressions (`value:`, `args:`, `when:`) may use numbers, arithmetic,
 comparisons, `x if c else y`, `args[i]`, and `min max abs round int float
 clamp`. Names: `args`, `a0`…`a7`, `value`/`velocity` (first arg), `note`/`last`
 (last address segment as a number).
+
+## Adapters (Phase 1)
+
+| `adapter:` | Needs | Bus addresses |
+|---|---|---|
+| `midi` | `pip install -e ".[midi]"` (mido + python-rtmidi) | `/midi/in/<dev>/note/<n>`, `cc/<n>`, `pc`, `pitch`; same under `/midi/out/<dev>/` |
+| `osc` | `pip install -e ".[osc]"` | `/osc/in/<dev>/<addr>`, `/osc/out/<dev>/<addr>` |
+| `ola` | a running `olad` (HTTP on :9090) | `/dmx/out/<dev>/<channel> value…` |
+| `log` | nothing | `/log/out/<dev>/...` |
+
+`examples/pad-to-light.lux.yaml` is the Phase 1 exit check: pad → DMX with
+per-frame latency logging (`--log-level debug`). List MIDI ports with
+`python -m mido.ports`.
