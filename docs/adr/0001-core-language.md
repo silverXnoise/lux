@@ -1,6 +1,6 @@
 # ADR 0001: Core language
 
-- **Status:** Proposed (Phase 1, issue #1)
+- **Status:** Accepted 2026-12-21 (Phase 1, issue #1)
 - **Date:** 2026-12-21
 
 ## Context
