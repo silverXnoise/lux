@@ -47,3 +47,22 @@ output to universe 1.
 | `hardware/` | KiCad and enclosure files (Phase 5–6) |
 | `docs/` | Roadmap, phase docs, ADRs, architecture notes |
 | `inc/` | Upstream submodules (reference; see audit) |
+
+## Run a show
+
+```sh
+cargo run -p lux -- validate examples/bench-log.lux.yaml
+cargo run -p lux -- run examples/bench-log.lux.yaml --duration 5        # text logs
+cargo run -p lux -- --log-format json run examples/bench-log.lux.yaml   # JSON lines, Ctrl-C to stop
+cargo run -p lux -- schema > show.schema.json                           # editor autocompletion
+```
+
+Every output event carries the timestamp of the input that caused it, so
+adapters log `latency_ms` from input to output.
+
+Mapping expressions (`value:`, `args:`, `when:`) use
+[evalexpr](https://docs.rs/evalexpr) syntax: numbers, arithmetic, comparisons,
+`&&`/`||`, `if(cond, a, b)`, `min`, `max`, `floor`, `round`, `abs`, plus Lux's
+`clamp(x)` (0–255) and `clamp(x, lo, hi)`. Names: `value`/`velocity` (first
+arg), `a0`…`a7`, `n` (arg count), `note`/`last` (last address segment as a
+number).

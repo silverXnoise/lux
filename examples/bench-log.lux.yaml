@@ -1,0 +1,14 @@
+# Runs anywhere: no hardware, everything goes to the log.
+#   cargo run -p lux -- run examples/bench-log.lux.yaml --duration 3
+lux_show: 1
+name: Bench test (log only)
+clock:
+  bpm: 120
+devices:
+  console: { adapter: log }
+mappings:
+  - on: /clock/bar
+    do: { emit: /log/out/console/bar, args: ["value + 1"] }
+  - on: /clock/beat
+    when: "a2 == 0"
+    do: { set: /log/out/console/downbeat, value: 255 }
