@@ -1,0 +1,40 @@
+# Dev setup
+
+Lux's core is Python 3.11+ (see ADR 0001).
+
+```sh
+git clone https://github.com/silverXnoise/lux.git && cd lux
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -e ".[dev,midi,osc]"
+pytest            # tests
+ruff check .      # lint
+ruff format .     # format
+lux --version
+```
+
+Submodules in `inc/` are not needed to build or test the core; skip them with
+a plain clone (see `docs/architecture/submodule-audit.md`).
+
+## DMX output (OLA)
+
+DMX goes through the Open Lighting Architecture daemon:
+
+- Debian/Ubuntu/Raspberry Pi OS: `sudo apt install ola ola-python`
+- macOS: `brew install ola`
+- Windows: run OLA on a Raspberry Pi or in WSL2 and point Lux at it over the
+  network.
+
+Open <http://localhost:9090> to patch a USB DMX interface or Art-Net/sACN
+output to universe 1.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `core/lux/` | Python core: clock, bus, show runner, in-process adapters |
+| `core/tests/` | pytest suite |
+| `adapters/` | Bridges outside the core (Max for Live, scripts) |
+| `firmware/` | Microcontroller firmware (Phase 5–6) |
+| `hardware/` | KiCad and enclosure files (Phase 5–6) |
+| `docs/` | Roadmap, phase docs, ADRs, architecture notes |
+| `inc/` | Upstream submodules (reference; see audit) |
