@@ -214,4 +214,59 @@ mappings:
         assert!((3..=5).contains(&seen.len()), "{}", seen.len());
         assert_eq!(r.counters.errors.load(Ordering::Relaxed), 0);
     }
+
+    /// Phase 1 exit check, simulated: MIDI note in → mapping → DMX frame out, latency recorded.
+    #[tokio::test]
+    async fn end_to_end_pad_to_dmx() {
+        use crate::adapters::midi::MidiAdapter;
+        use crate::adapters::ola::OlaAdapter;
+        use std::sync::Mutex;
+
+        let s = show(
+            r#"
+lux_show: 1
+name: e2e
+devices:
+  pads: { adapter: midi, port: fake, direction: in }
+  rig: { adapter: ola, fps: 200, keepalive: 60 }
+mappings:
+  - on: /midi/in/pads/note/36
+    do: { set: /dmx/out/rig/1, value: "velocity * 2" }
+"#,
+        );
+        let mut r = Runner::new(s.clone()).unwrap();
+        // No real hardware: a MIDI adapter we feed by hand, and an OLA adapter with a fake sender.
+        struct Idle;
+        impl Adapter for Idle {
+            fn name(&self) -> &str {
+                "pads"
+            }
+            fn run(self: Arc<Self>) -> adapters::BoxFuture {
+                Box::pin(std::future::pending())
+            }
+        }
+        r.replace_adapter("pads", Arc::new(Idle));
+        let pads = MidiAdapter::new("pads", &s.devices["pads"], r.bus.clone());
+        let ola = Arc::new(OlaAdapter::new("rig", &s.devices["rig"], r.bus.clone()));
+        let sent = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
+        let s2 = sent.clone();
+        ola.set_sender(Arc::new(move |_, d| {
+            s2.lock().unwrap().push(d.to_vec());
+            Ok(())
+        }));
+        r.replace_adapter("rig", ola.clone());
+        r.start().await.unwrap();
+        tokio::time::sleep(Duration::from_millis(30)).await;
+        pads.dispatch(&[0x90, 36, 100]);
+        tokio::time::sleep(Duration::from_millis(60)).await;
+        r.stop().await;
+        assert_eq!(sent.lock().unwrap().last().unwrap()[0], 200);
+        let st = ola.stats.lock().unwrap();
+        assert_eq!(st.latencies.len(), 1);
+        assert!(
+            st.latencies[0] < Duration::from_millis(50),
+            "{:?}",
+            st.latencies[0]
+        );
+    }
 }
