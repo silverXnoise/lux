@@ -51,15 +51,18 @@ output to universe 1.
 ## Run a show
 
 ```sh
-lux validate examples/bench-log.lux.yaml
-lux run examples/bench-log.lux.yaml --duration 5            # text logs
-lux --log-format json run examples/bench-log.lux.yaml       # JSON lines, Ctrl-C to stop
+cargo run -p lux -- validate examples/bench-log.lux.yaml
+cargo run -p lux -- run examples/bench-log.lux.yaml --duration 5        # text logs
+cargo run -p lux -- --log-format json run examples/bench-log.lux.yaml   # JSON lines, Ctrl-C to stop
+cargo run -p lux -- schema > show.schema.json                           # editor autocompletion
 ```
 
 Every output event carries the timestamp of the input that caused it, so
 adapters log `latency_ms` from input to output.
 
-Mapping expressions (`value:`, `args:`, `when:`) may use numbers, arithmetic,
-comparisons, `x if c else y`, `args[i]`, and `min max abs round int float
-clamp`. Names: `args`, `a0`…`a7`, `value`/`velocity` (first arg), `note`/`last`
-(last address segment as a number).
+Mapping expressions (`value:`, `args:`, `when:`) use
+[evalexpr](https://docs.rs/evalexpr) syntax: numbers, arithmetic, comparisons,
+`&&`/`||`, `if(cond, a, b)`, `min`, `max`, `floor`, `round`, `abs`, plus Lux's
+`clamp(x)` (0–255) and `clamp(x, lo, hi)`. Names: `value`/`velocity` (first
+arg), `a0`…`a7`, `n` (arg count), `note`/`last` (last address segment as a
+number).
