@@ -6,10 +6,11 @@ panels and RGB lasers added so vector shapes and video can be combined.
 
 Needs grandMA3 onPC **2.4 or newer** (2.4 added video on 3D surfaces).
 
-> **Work in progress.** `build.py` and `requirements.txt` are not in the repo
-> yet, so the stage files can't be built. The generator modules and the plugin
-> have not been run end to end, and nothing has been loaded in grandMA3. See
+> The generated files pass the public GDTF schema and load in independent GDTF
+> and MVR readers, but nobody has loaded them in grandMA3 yet. See
 > [Not verified yet](#not-verified-yet).
+
+![Approximate preview of four looks](preview.jpg)
 
 ## What's on it
 
@@ -86,6 +87,9 @@ cargo run --release -p lux -- run examples/ma3-stage.lux.yaml        # Push 2
 | `/Page1/Fader201` ... `208` (0-255) | Level of projection, LED, FOH lasers, air lasers, spots, washes, strobes, booth |
 | `/Page1/Key301` ... `306` (1, then 0) | Look: outline, nebula, ember, vector, machine, redline |
 
+Faders 201-206 need to be up before a look is visible: looks set colour, shape
+and position, and faders set level. The demo show raises them for you.
+
 Port 8000 answers on every network interface, not only this PC. The plugin
 leaves **Receive Command** off, so the port can move playback but can't run
 grandMA3 commands. `Plugin "LuxStage" "check"` reports anything missing.
@@ -97,6 +101,8 @@ grandMA3 commands. `Plugin "LuxStage" "check"` reports anything missing.
   size, position, rotation and colour.
 - **Real projector light.** The mapped image is a texture baked for one
   projector position. It won't cast shadows or move if you move the projector.
+- **Laser safety.** Laser positions and audience beams here are for looks only.
+  They are not a safe plan for real lasers.
 - **Free DMX output.** Without MA hardware, onPC doesn't send DMX from patched
   universes. The 3D view doesn't depend on that output.
 
@@ -107,4 +113,4 @@ Check these the first time it is loaded:
 - the MVR import, including scenery and the two material names
 - which way up and round laser shapes land; if the outline misses the cubes,
   adjust the `Zoom` or `Gobo1Pos` of fixture 401
-- the plugin's commands, and the `/Page1/Key301` address form
+- the plugin's commands (so far run only against a stand-in for grandMA3), and the `/Page1/Key301` address form
