@@ -42,7 +42,8 @@ output to universe 1.
 |---|---|
 | `core/lux-core/` | Library crate: clock, bus, show model, adapters |
 | `core/lux/` | `lux` binary: show runner CLI |
-| `adapters/` | Bridges outside the core (Max for Live, scripts) |
+| `adapters/` | Bridges outside the core (laser bridge, Max for Live, scripts) |
+| `tools/` | Development helpers (simulated laser) |
 | `firmware/` | Microcontroller firmware (Phase 5–6) |
 | `hardware/` | KiCad and enclosure files (Phase 5–6) |
 | `docs/` | Roadmap, phase docs, ADRs, architecture notes |
@@ -74,6 +75,7 @@ number).
 | `midi` | default `midi` feature (midir; ALSA headers on Linux) | `/midi/in/<dev>/note/<n>`, `cc/<n>`, `pc`, `pitch`, `aftertouch`; same under `/midi/out/<dev>/` |
 | `osc` | nothing | `/osc/in/<dev>/<addr>`, `/osc/out/<dev>/<addr>` |
 | `ola` | a running `olad` (HTTP on :9090) | `/dmx/out/<dev>/<channel> value…` |
+| `laser` | `lux-laser-bridge` (C++, see [lasers.md](lasers.md)) | `/laser/out/<dev>/arm`, `blackout`, `brightness`, `<layer>/<setting>` |
 | `log` | nothing | `/log/out/<dev>/...` |
 
 `examples/pad-to-light.lux.yaml` is the Phase 1 exit check: pad → DMX with

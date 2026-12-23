@@ -20,7 +20,7 @@ serde_json = "1.0"
 thiserror = "2.0"
 tracing = "0.1"
 ureq = { version = "3.6", default-features = false }
-tokio = { version = "1.55", features = ["rt", "macros", "sync", "time", "signal", "net"] }
+tokio = { version = "1.55", features = ["rt", "macros", "sync", "time", "signal", "net", "process", "io-util"] }
 
 [features]
 default = ["midi"]

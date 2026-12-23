@@ -1,0 +1,19 @@
+[package]
+name = "lux-laser-sim"
+description = "A pretend laser controller with a browser preview, for running laser shows without a laser"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.6", features = ["derive"] }
+
+[dev-dependencies]
+lux-core.workspace = true
+tokio = { version = "1.55", features = ["rt-multi-thread", "macros", "time"] }
+
+[lints]
+workspace = true

@@ -36,6 +36,15 @@ enum Cmd {
         #[arg(long)]
         duration: Option<f64>,
     },
+    /// List the laser controllers this machine can reach.
+    Lasers {
+        /// Seconds to listen for network controllers.
+        #[arg(long, default_value_t = 4.0)]
+        wait: f64,
+        /// Include multichannel sound cards wired to a laser.
+        #[arg(long)]
+        audio: bool,
+    },
     /// Print the JSON Schema for show files (for editor autocompletion).
     Schema,
 }
@@ -83,6 +92,31 @@ fn main() -> ExitCode {
                 ExitCode::from(2)
             }
         },
+        Cmd::Lasers { wait, audio } => {
+            use lux_core::adapters::laser::list_controllers;
+            let wait = Duration::try_from_secs_f64(wait).unwrap_or(Duration::from_secs(4));
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .expect("tokio runtime");
+            match rt.block_on(list_controllers(None, wait, audio)) {
+                Ok(found) if found.is_empty() => {
+                    println!("no laser controllers found");
+                    ExitCode::SUCCESS
+                }
+                Ok(found) => {
+                    for c in found {
+                        let ip = c.ip.unwrap_or_else(|| "-".into());
+                        println!("{}\t{}\t{}\t{ip}", c.name, c.kind, c.id);
+                    }
+                    ExitCode::SUCCESS
+                }
+                Err(e) => {
+                    eprintln!("lux: {e:#}");
+                    ExitCode::from(2)
+                }
+            }
+        }
         Cmd::Run { show, duration } => {
             let show = match Show::load(&show) {
                 Ok(s) => s,

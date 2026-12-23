@@ -12,6 +12,9 @@
 - [ ] **Pixel mapping for LED strips and matrices**: Map effects onto pixel layouts and send to ESP32 nodes over Art-Net, sACN or DDP.
 - [ ] **Color handling with luxpy**: Per-fixture gamut and white-balance correction so the same color looks consistent across fixtures.
 - [ ] **2D visualizer**: Simple visualizer for programming and testing cues without the physical rig.
+- [ ] **Laser output through Libera** (#58): Draw shapes with RGB galvo lasers from show files, with arming, brightness and zone limits, and a simulated laser for testing. See [lasers.md](../lasers.md).
+- [ ] **Laser commissioning** (#59): Alignment to the stage, several zones per laser, colour balance, and a written hardware safety check.
+- [ ] **Laser content** (#60): ILDA files, SVG import and text.
 
 ## Exit check
 
