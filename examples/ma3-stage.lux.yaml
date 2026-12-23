@@ -1,0 +1,50 @@
+# Drives the grandMA3 test stage (visualizer/grandma3) over OSC.
+#   1. Load the stage and run the LuxStage plugin in grandMA3.
+#   2. Close Ableton Live, or it keeps the Push 2 to itself.
+#   3. cargo run --release -p lux -- run examples/ma3-stage.lux.yaml
+# No controller? Use examples/ma3-stage-demo.lux.yaml, which runs on the clock.
+#
+# Push 2 pads, bottom row (36-43): hold for level, by velocity.
+#   projection, LED, FOH lasers, air lasers, spots, washes, strobes, booth
+# Second row (44-49): looks.
+#   outline, nebula, ember, vector, machine, redline
+lux_show: 1
+name: grandMA3 test stage
+clock: { bpm: 120 }
+devices:
+  pads: { adapter: midi, port: "Push 2", direction: in }
+  # Use the grandMA3 computer's address if Lux runs somewhere else.
+  ma3: { adapter: osc, send: "127.0.0.1:8000" }
+  console: { adapter: log }
+mappings:
+  - on: /midi/in/pads/note/36
+    do:
+      - { set: /osc/out/ma3/Page1/Fader201, value: "clamp(velocity * 2)" }
+      - { set: /log/out/console/projection, value: velocity }
+  - on: /midi/in/pads/note/37
+    do: { set: /osc/out/ma3/Page1/Fader202, value: "clamp(velocity * 2)" }
+  - on: /midi/in/pads/note/38
+    do: { set: /osc/out/ma3/Page1/Fader203, value: "clamp(velocity * 2)" }
+  - on: /midi/in/pads/note/39
+    do: { set: /osc/out/ma3/Page1/Fader204, value: "clamp(velocity * 2)" }
+  - on: /midi/in/pads/note/40
+    do: { set: /osc/out/ma3/Page1/Fader205, value: "clamp(velocity * 2)" }
+  - on: /midi/in/pads/note/41
+    do: { set: /osc/out/ma3/Page1/Fader206, value: "clamp(velocity * 2)" }
+  - on: /midi/in/pads/note/42
+    do: { set: /osc/out/ma3/Page1/Fader207, value: "clamp(velocity * 2)" }
+  - on: /midi/in/pads/note/43
+    do: { set: /osc/out/ma3/Page1/Fader208, value: "clamp(velocity * 2)" }
+
+  - on: /midi/in/pads/note/44
+    do: { set: /osc/out/ma3/Page1/Key301, value: "if(velocity > 0, 1, 0)" }
+  - on: /midi/in/pads/note/45
+    do: { set: /osc/out/ma3/Page1/Key302, value: "if(velocity > 0, 1, 0)" }
+  - on: /midi/in/pads/note/46
+    do: { set: /osc/out/ma3/Page1/Key303, value: "if(velocity > 0, 1, 0)" }
+  - on: /midi/in/pads/note/47
+    do: { set: /osc/out/ma3/Page1/Key304, value: "if(velocity > 0, 1, 0)" }
+  - on: /midi/in/pads/note/48
+    do: { set: /osc/out/ma3/Page1/Key305, value: "if(velocity > 0, 1, 0)" }
+  - on: /midi/in/pads/note/49
+    do: { set: /osc/out/ma3/Page1/Key306, value: "if(velocity > 0, 1, 0)" }
