@@ -94,9 +94,9 @@ def gobo_png(paths, width=5):
     return png(im.resize((SIZE, SIZE), Image.LANCZOS).convert("RGB"))
 
 
-def chart(width, height, cols, rows, title, tint):
+def chart(width, height, cols, rows, title, tint, paint=18):
     """Alignment chart: numbered grid, circle, border and an 'up' arrow."""
-    im = Image.new("RGB", (width, height), (18, 18, 22))
+    im = Image.new("RGB", (width, height), (paint, paint, paint + 4))
     d = ImageDraw.Draw(im)
     small = ImageFont.load_default(size=height // 40)
     big = ImageFont.load_default(size=height // 14)
@@ -104,7 +104,7 @@ def chart(width, height, cols, rows, title, tint):
         for c in range(cols):
             box = [c * width / cols, r * height / rows, (c + 1) * width / cols, (r + 1) * height / rows]
             if (r + c) % 2:
-                d.rectangle(box, fill=tuple(int(18 + v * (0.12 + 0.3 * c / cols)) for v in tint))
+                d.rectangle(box, fill=tuple(min(255, int(paint + v * (0.12 + 0.3 * c / cols))) for v in tint))
             d.text((box[0] + 4, box[1] + 3), f"{chr(65 + r)}{c + 1}", fill=(210, 210, 210), font=small)
     for c in range(cols + 1):
         d.line([(c * width / cols, 0), (c * width / cols, height)], fill=(120, 120, 130), width=1)

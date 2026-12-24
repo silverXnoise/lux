@@ -26,6 +26,7 @@ local GROUPS = {
   { 112, "Lux LED", "Fixture 501 Thru 516" },
   { 113, "Lux Projectors", "Fixture 601 Thru 602" },
   { 114, "Lux Booth", "Fixture 701" },
+  { 115, "Lux Cube Edges", "Fixture 801 Thru 861" },
 }
 
 -- One fader per part of the rig: { sequence, executor, name, group }
@@ -38,6 +39,7 @@ local LEVELS = {
   { 106, 206, "Lux Level Washes", 104 },
   { 107, 207, "Lux Level Strobes", 105 },
   { 108, 208, "Lux Level Booth", 114 },
+  { 109, 209, "Lux Level Cube Edges", 115 },
 }
 
 local COLOURS = {
@@ -55,26 +57,27 @@ local SPOT_SHAPES = { "Open", "Circle", "Triangle", "Beams", "Grid", "Star", "Li
 
 -- A look sets colour, shape and position but never level, so the faders stay
 -- in charge. Pan/tilt pairs spread across the group, in percent (50 = centre).
--- outline / shapes / air: { colour, laser shape, zoom %, spin % (50 = still) }
+-- outline / shapes: { colour, laser shape, zoom %, spin % (50 = still) }
+-- air: { colour, roll from, roll to, tilt from, tilt to } across the fans
 local LOOKS = {
-  { name = "Lux Look Outline", projector = "white", led = "ice", wash = "blue", booth = "ice",
+  { name = "Lux Look Outline", projector = "white", led = "ice", wash = "blue", booth = "ice", edges = "ice",
     spots = { "ice", "Open", 20 }, pan = { 50, 50 }, tilt = { 42, 42 },
-    outline = { "white" }, shapes = { "cyan", "Cube", 25, 54 }, air = { "white", "Line H", 60, 50 } },
-  { name = "Lux Look Nebula", projector = "white", led = "violet", wash = "violet", booth = "cyan",
+    outline = { "white" }, shapes = { "cyan", "Cube", 25, 54 }, air = { "white", 50, 50, 50, 50 } },
+  { name = "Lux Look Nebula", projector = "white", led = "violet", wash = "violet", booth = "cyan", edges = "magenta",
     spots = { "blue", "Spiral", 70 }, pan = { 42, 58 }, tilt = { 45, 45 },
-    outline = { "cyan" }, shapes = { "magenta", "Lissajous", 45, 56 }, air = { "blue", "Circle", 40, 50 } },
-  { name = "Lux Look Ember", projector = "amber", led = "ember", wash = "ember", booth = "amber",
+    outline = { "cyan" }, shapes = { "magenta", "Lissajous", 45, 56 }, air = { "blue", 35, 65, 45, 55 } },
+  { name = "Lux Look Ember", projector = "amber", led = "ember", wash = "ember", booth = "amber", edges = "amber",
     spots = { "ember", "Grid", 60 }, pan = { 40, 60 }, tilt = { 40, 40 },
-    outline = { "ember" }, shapes = { "amber", "Grid", 60, 50 }, air = { "ember", "Beams", 50, 58 } },
-  { name = "Lux Look Vector", projector = "ice", led = "green", wash = "cyan", booth = "green",
+    outline = { "ember" }, shapes = { "amber", "Grid", 60, 50 }, air = { "ember", 50, 50, 35, 65 } },
+  { name = "Lux Look Vector", projector = "ice", led = "green", wash = "cyan", booth = "green", edges = "green",
     spots = { "cyan", "Triangle", 25 }, pan = { 35, 65 }, tilt = { 55, 55 },
-    outline = { "green" }, shapes = { "cyan", "Triangle", 40, 62 }, air = { "green", "Triangle", 45, 60 } },
-  { name = "Lux Look Machine", projector = "white", led = "white", wash = "white", booth = "white",
+    outline = { "green" }, shapes = { "cyan", "Triangle", 40, 62 }, air = { "green", 20, 80, 50, 50 } },
+  { name = "Lux Look Machine", projector = "white", led = "white", wash = "white", booth = "white", edges = "white",
     spots = { "white", "Beams", 30 }, pan = { 50, 50 }, tilt = { 35, 65 },
-    outline = { "white" }, shapes = { "white", "Square", 30, 50 }, air = { "white", "Grid", 40, 50 } },
-  { name = "Lux Look Redline", projector = "red", led = "red", wash = "red", booth = "red",
+    outline = { "white" }, shapes = { "white", "Square", 30, 50 }, air = { "white", 50, 50, 60, 60 } },
+  { name = "Lux Look Redline", projector = "red", led = "red", wash = "red", booth = "red", edges = "red",
     spots = { "red", "Open", 5 }, pan = { 30, 70 }, tilt = { 60, 60 },
-    outline = { "red" }, shapes = { "red", "Wave", 60, 50 }, air = { "red", "Wave", 60, 50 } },
+    outline = { "red" }, shapes = { "red", "Wave", 60, 50 }, air = { "red", 0, 100, 50, 50 } },
 }
 local LOOK_SEQUENCE, LOOK_EXECUTOR = 111, 301
 
@@ -164,7 +167,7 @@ end
 
 local function build_look(index, look)
   run("ClearAll")
-  for group, name in pairs({ [113] = look.projector, [112] = look.led, [104] = look.wash, [114] = look.booth }) do
+  for group, name in pairs({ [113] = look.projector, [112] = look.led, [104] = look.wash, [114] = look.booth, [115] = look.edges }) do
     select_group(group)
     colour(name)
   end
@@ -179,7 +182,10 @@ local function build_look(index, look)
   set("Gobo1", shape_percent(LASER_SHAPES, "Set Outline"))
   set("Zoom", (45 - 1) / (60 - 1) * 100)
   laser(107, look.shapes)
-  laser(109, look.air)
+  select_group(109)
+  colour(look.air[1])
+  set("Pan", look.air[2], look.air[3])
+  set("Tilt", look.air[4], look.air[5])
   local sequence = LOOK_SEQUENCE + index - 1
   store(sequence, look.name)
   assign(sequence, LOOK_EXECUTOR + index - 1)
@@ -248,7 +254,7 @@ end
 local function check()
   local missing = {}
   local function need(ok, what) if not ok then missing[#missing + 1] = what end end
-  for _, fid in ipairs({ 101, 112, 201, 208, 301, 304, 401, 408, 501, 516, 601, 602, 701 }) do
+  for _, fid in ipairs({ 101, 112, 201, 208, 301, 304, 401, 408, 501, 516, 601, 602, 701, 801, 861 }) do
     need(fixture(fid), "Fixture " .. fid)
   end
   for _, g in ipairs(GROUPS) do need(pool("Groups")[g[1]], "Group " .. g[1]) end
@@ -270,8 +276,8 @@ end
 local function main(_, argument)
   problems = 0
   if argument == "check" then return check() end
-  if not (fixture(101) and fixture(516) and fixture(701)) then
-    return problem("the stage isn't in this show. Import lux-stage.mvr first (Show Creator > Partial Show Read > MVR).")
+  if not (fixture(101) and fixture(516) and fixture(861)) then
+    return problem("this version of the stage isn't in the show. Import lux-stage.mvr first (Show Creator > Partial Show Read > MVR).")
   end
   local taken = conflicts()
   if #taken > 0 then
@@ -303,7 +309,7 @@ local function main(_, argument)
   if not ok then problem("OSC setup failed: %s", tostring(err)) end
   check()
   if problems == 0 then
-    say("ready. Faders 201-208 are levels (all at 0 now), keys 301-306 are looks. Save the show.")
+    say("ready. Faders 201-209 are levels (all at 0 now), keys 301-306 are looks. Save the show.")
   else
     say("finished with %d problem(s), listed above", problems)
   end

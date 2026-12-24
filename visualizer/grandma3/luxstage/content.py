@@ -20,6 +20,7 @@ SCENES = 4
 FRAMES = FPS * SCENE * SCENES
 PROJECTION = (1280, 720)
 WALL = (1248, 676)
+FLOOR = 70  # darkest value on the cubes; black would swallow the laser lines
 
 
 def _cubes(size):
@@ -109,7 +110,7 @@ class Projection:
         scene, p = i // (FPS * SCENE), (i % (FPS * SCENE)) / (FPS * SCENE)
         im = (self.outline, self.nebula, self.ember, self.machine)[scene](p)
         k = _fade(p)
-        return im if k >= 1 else im.point(lambda v: int(v * k))
+        return im.point(lambda v: int(FLOOR + v * k * (255 - FLOOR) / 255))
 
     def lines(self):
         im = Image.new("RGB", self.size)

@@ -5,6 +5,7 @@ open shutter must be physical 1 and a closed one 0.
 """
 
 import io
+import math
 import uuid
 import zipfile
 from xml.etree import ElementTree as ET
@@ -47,6 +48,12 @@ def matrix(x=0.0, y=0.0, z=0.0):
     return f"{{1,0,0,{x:.6f}}}{{0,1,0,{y:.6f}}}{{0,0,1,{z:.6f}}}{{0,0,0,1}}"
 
 
+def fan_matrix(degrees):
+    """Turned about Y, so a beam along -Z swings sideways."""
+    c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
+    return f"{{{c:.6f},0,{s:.6f},0}}{{0,1,0,0}}{{{-s:.6f},0,{c:.6f},0}}{{0,0,0,1}}"
+
+
 def el(parent, tag, **attrs):
     return ET.SubElement(parent, tag, {k: str(v) for k, v in attrs.items()})
 
@@ -54,10 +61,12 @@ def el(parent, tag, **attrs):
 class Channel:
     """One DMX channel. `virtual` channels have no address."""
 
-    def __init__(self, geometry, attribute, functions=None, size=1, default=0, highlight=None, virtual=False):
+    def __init__(self, geometry, attribute, functions=None, size=1, default=0, highlight=None, virtual=False,
+                 per_cell=True):
         self.geometry, self.attribute, self.size = geometry, attribute, size
         self.functions = functions or [(attribute, attribute, 0, 0, 1)]
         self.default, self.highlight, self.virtual = default, highlight, virtual
+        self.per_cell = per_cell  # False: one channel for the fixture, ahead of its cells
         self.sets = {}  # function name -> [(name, dmx, slot)]
         self.wheel = None
 
@@ -70,9 +79,9 @@ def shutter(geometry):
     return Channel(geometry, "Shutter1", SHUTTER, default=12, highlight=12)
 
 
-def axis(geometry, attribute, limit):
+def axis(geometry, attribute, limit, per_cell=True):
     fn = [(attribute, attribute, 0, -limit, limit)]
-    return Channel(geometry, attribute, fn, size=2, default=128)
+    return Channel(geometry, attribute, fn, size=2, default=128, per_cell=per_cell)
 
 
 class FixtureType:
@@ -91,9 +100,9 @@ class FixtureType:
             self.files[f"models/gltf/{name}.glb"] = glb
 
     def footprint(self, mode):
+        """DMX channels in a mode. Per-cell channels count once for each cell."""
         channels, cells = next((m[2], m[3]) for m in self.modes if m[0] == mode)
-        real = sum(c.size for c in channels if not c.virtual)
-        return real * max(1, cells)
+        return sum(c.size * (max(1, cells) if c.per_cell else 1) for c in channels if not c.virtual)
 
     def xml(self):
         root = ET.Element("GDTF", DataVersion="1.2")
@@ -170,13 +179,14 @@ class FixtureType:
         mode = el(modes, "DMXMode", Name=name, Geometry=geometry, Description="")
         nodes = el(mode, "DMXChannels")
         relations = el(mode, "Relations")
-        offset = 1
+        offsets = {True: 1, False: 1}
         for ch in channels:
+            offset = offsets[ch.per_cell]
             if ch.virtual:
                 address = ""
             else:
                 address = ",".join(str(offset + i) for i in range(ch.size))
-                offset += ch.size
+                offsets[ch.per_cell] += ch.size
             first = f"{ch.geometry}_{ch.attribute}"
             node = el(nodes, "DMXChannel", DMXBreak=1, Offset=address, Geometry=ch.geometry)
             node.set("Highlight", f"{ch.highlight}/1" if ch.highlight is not None else "None")
@@ -309,7 +319,7 @@ def strobe():
     ft.model("Body", (0.45, 0.24, 0.16), "Cube")
     ft.model("Face", (0.40, 0.18, 0.01), "Cube")
     body = geometry("Geometry", "Body", "Body")
-    body.append(beam("Beam", "Face", matrix(z=-0.086), "Wash", 100, 0.12, 60000))
+    body.append(beam("Beam", "Face", matrix(z=-0.086), "Wash", 100, 0.12, 25000))
     ft.roots.append(body)
     ft.modes.append(("Standard", "Body", [Channel("Beam", "Dimmer", highlight=255), shutter("Beam")], 0))
     ft.files["thumbnail.png"] = _thumbnail(gobos.patterns()["Beams"])
@@ -331,7 +341,7 @@ def laser():
     body = geometry("Geometry", "Body", "Body")
     x = geometry("Axis", "Galvo X", "Scan", matrix(z=-0.19))
     y = geometry("Axis", "Galvo Y", "Scan")
-    y.append(beam("Beam", "Aperture", matrix(z=-0.012), "Spot", 30, 0.004, 20000))
+    y.append(beam("Beam", "Aperture", matrix(z=-0.012), "Spot", 30, 0.004, 40000))
     x.append(y)
     body.append(x)
     ft.roots.append(body)
@@ -346,6 +356,43 @@ def laser():
     ]
     ft.modes.append(("Standard", "Body", channels, 0))
     ft.files["thumbnail.png"] = _thumbnail(gobos.patterns()["Cube"])
+    return ft
+
+
+RAYS = 8
+FAN = 56  # degrees between the outer rays
+
+
+def laser_fan():
+    """Bar of solid RGB laser beams for the air.
+
+    Thin gobo lines are almost invisible in haze from the side, so each ray is
+    a narrow beam of its own, like a spot at its tightest zoom.
+    """
+    ft = FixtureType("RGB Laser Fan", "Laser Fan", "Eight RGB laser beams in a fan that rolls and tilts")
+    ft.model("Body", (0.30, 0.22, 0.30), "Cube")
+    ft.model("Scan", (0.02, 0.02, 0.02), "Cube")
+    ft.model("Aperture", (0.03, 0.03, 0.005), "Cylinder")
+    ft.roots.append(beam("Ray", "Aperture", None, "Spot", 0.5, 0.012, 4000))
+    body = geometry("Geometry", "Fan", "Body")
+    roll = geometry("Axis", "Roll", "Scan", matrix(z=-0.17))
+    tilt = geometry("Axis", "Tilt", "Scan")
+    for n in range(RAYS):
+        ref = geometry("GeometryReference", f"Ray {n + 1}", "Aperture", fan_matrix(FAN * (n / (RAYS - 1) - 0.5)))
+        ref.set("Geometry", "Ray")
+        el(ref, "Break", DMXBreak=1, DMXOffset=5 + 3 * n)
+        tilt.append(ref)
+    roll.append(tilt)
+    body.append(roll)
+    ft.roots.append(body)
+    channels = [
+        axis("Roll", "Pan", 90, per_cell=False),
+        axis("Tilt", "Tilt", 45, per_cell=False),
+        *rgb("Ray"),
+        Channel("Ray", "Dimmer", highlight=255, virtual=True),
+    ]
+    ft.modes.append(("8 rays", "Fan", channels, RAYS))
+    ft.files["thumbnail.png"] = _thumbnail(gobos.patterns()["Star"])
     return ft
 
 
@@ -399,6 +446,45 @@ def _tile(size, name):
     return m.glb({name: {"color": (0.9, 0.9, 0.9)}}, name)
 
 
+EDGE = 0.025  # width of the lit line, metres
+
+
+def cube_edge():
+    """A lit line around the front face of one cube, one mode per cube size.
+
+    It shines by itself, like an LED strip, so the cube outlines show whatever
+    else is lighting the set.
+    """
+    from . import layout as L
+
+    ft = FixtureType("Cube Edge", "Edge", "RGB line around the front of a cube")
+    # Sits inside the cube, because a fixture needs a body.
+    ft.model("Body", (0.08, 0.08, 0.08), "Cube")
+    for cells in (1, 2, 3):
+        side = L.cube_side(cells)
+        name = f"Frame {cells}"
+        ft.model(name, (side, side, 0.004), glb=_frame(side, EDGE, "edge"))
+        root = geometry("Geometry", f"Cube {cells}", "Body")
+        lumens = round(4 * side * EDGE * 5000)
+        root.append(beam(name, name, matrix(z=-L.EDGE_INSET - 0.008), "Glow", 120, EDGE / 2, lumens))
+        ft.roots.append(root)
+        ft.modes.append(
+            (L.EDGE_MODES[cells], f"Cube {cells}", [Channel(name, "Dimmer", highlight=255), *rgb(name)], 0)
+        )
+    ft.files["thumbnail.png"] = _thumbnail(gobos.patterns()["Square"])
+    return ft
+
+
+def _frame(size, width, name):
+    """A square ring made like `_tile`: front faces down, with a back."""
+    m, h = Mesh(), size / 2
+    i = h - width
+    for x0, y0, x1, y1 in ((-h, i, h, h), (-h, -h, h, -i), (-h, -i, -i, i), (i, -i, h, i)):
+        m.quad([(x0, y1, -0.002), (x1, y1, -0.002), (x1, y0, -0.002), (x0, y0, -0.002)], name)
+        m.quad([(x0, y0, 0.002), (x1, y0, 0.002), (x1, y1, 0.002), (x0, y1, 0.002)], name)
+    return m.glb({name: {"color": (0.9, 0.9, 0.9)}}, name)
+
+
 def projector():
     from . import layout as L
 
@@ -421,4 +507,5 @@ def all_types():
     return {
         "spot": spot(), "wash": wash(), "strobe": strobe(),
         "laser": laser(), "panel": panel(), "projector": projector(),
+        "edge": cube_edge(), "fan": laser_fan(),
     }

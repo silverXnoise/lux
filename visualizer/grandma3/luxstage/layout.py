@@ -16,6 +16,7 @@ import numpy as np
 # the ISAM touring set. The silhouette is an approximation, not a survey.
 CELL = 0.4064
 SET_BACK = 0.45
+GAP = 0.004  # each cube stops this far short of its grid lines
 SILHOUETTE = [  # '#' = cube, 'B' = performer's booth, '.' = open; top row first
     "..###.........#....",
     ".#######.####.##...",
@@ -77,17 +78,21 @@ def blocks():
                     reach = 0.35 + 0.95 * (r / ROWS) + 0.45 * abs(c + size / 2 - COLS / 2) / COLS * 2
                     front = -(reach + rng.choice((0, 0.2, 0.4)) - 0.15 * (size == 1))
                     x, z = cell_x(c), cell_z(r + size - 1)
-                    gap = 0.004
                     out.append(
                         Block(
-                            (x + gap, front, z + gap),
-                            (x + size * CELL - gap, SET_BACK, z + size * CELL - gap),
+                            (x + GAP, front, z + GAP),
+                            (x + size * CELL - GAP, SET_BACK, z + size * CELL - GAP),
                             c,
                             r,
                             size,
                         )
                     )
     return out
+
+
+def cube_side(cells):
+    """Width and height of a cube that covers this many grid cells."""
+    return cells * CELL - 2 * GAP
 
 
 def project(p):
@@ -138,6 +143,8 @@ class Fixture:
 OUTLINE_LASER_FID = 401
 OUTLINE_LASER_POS = (0.0, -14.0, 2.75)
 PANEL_COLS, PANEL_ROWS = 2, 4
+EDGE_MODES = {1: "16 inch", 2: "32 inch", 3: "48 inch"}
+EDGE_INSET = 0.06  # the edge fixture's body hides this far inside its cube
 
 
 def fixtures():
@@ -153,10 +160,11 @@ def fixtures():
         f.append(Fixture(302 + i, f"Strobe Down {i + 1}", "strobe", "Standard", "Strobes", (x, -3.6, 0.15), 105))
     f.append(Fixture(401, "Laser FOH Outline", "laser", "Standard", "Lasers", OUTLINE_LASER_POS, 90))
     f.append(Fixture(402, "Laser FOH Shapes", "laser", "Standard", "Lasers", (0.0, -14.0, 3.15), 90))
+    # Aimed up: a level or falling fan is edge-on to someone in front of the stage.
     for i, x in enumerate((-4.5, -1.5, 1.5, 4.5)):
-        f.append(Fixture(403 + i, f"Laser Air {i + 1}", "laser", "Standard", "Lasers", (x, 1.4, 6.3), 90, 180))
+        f.append(Fixture(403 + i, f"Laser Air {i + 1}", "fan", "8 rays", "Lasers", (x, 1.4, 6.3), 110, 180))
     for i, x in enumerate((-7.6, 7.6)):
-        f.append(Fixture(407 + i, f"Laser Side {i + 1}", "laser", "Standard", "Lasers", (x, -1.4, 0.35), 90, 180))
+        f.append(Fixture(407 + i, f"Laser Side {i + 1}", "fan", "8 rays", "Lasers", (x, -1.4, 0.35), 125, 180))
     fid = 501
     for side in (-1, 1):
         yaw = 180 - side * 20
@@ -184,19 +192,29 @@ def fixtures():
     for i, x in enumerate((-0.45, 0.45)):
         f.append(Fixture(601 + i, f"Projector {i + 1}", "projector", "Standard", "Projectors", (x, -14.0, 2.2), 90))
     f.append(Fixture(701, "Booth Backlight", "panel", "Whole panel", "LED panels", (BOOTH_X, 0.4, BOOTH_Z), 90, 180))
+    # Numbered left to right, then upwards, so fades run across the set.
+    for i, b in enumerate(sorted(blocks(), key=lambda b: (b.lo[0] + b.hi[0], b.lo[2]))):
+        x, z = (b.lo[0] + b.hi[0]) / 2, (b.lo[2] + b.hi[2]) / 2
+        f.append(
+            Fixture(
+                801 + i, f"Cube Edge {i + 1}", "edge", EDGE_MODES[b.size], "Cube edges",
+                (x, b.lo[1] + EDGE_INSET, z), 90, 180,
+            )
+        )
     return f
 
 
 def patch(fx, footprints):
     """Address fixtures without crossing a universe boundary.
 
-    Everything but the LED pixels comes first, so the pixels start on a fresh
-    universe and can be streamed on their own.
+    Everything but the LED pixels and cube edges comes first. Each of those
+    starts on a fresh universe, so it can be streamed on its own.
     """
     universe, channel = 1, 1
     pixels = [f for f in fx if f.mode == "8x8 RGB"]
-    others = [f for f in fx if f.mode != "8x8 RGB"]
-    for group in (others, pixels):
+    edges = [f for f in fx if f.type == "edge"]
+    others = [f for f in fx if f not in pixels and f not in edges]
+    for group in (others, pixels, edges):
         for f in group:
             size = footprints[f.type, f.mode]
             if channel + size - 1 > 512:
