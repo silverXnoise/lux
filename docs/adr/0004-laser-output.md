@@ -42,6 +42,13 @@ driver crash stop the whole show.
    lasers are too far from the Lux machine. Lux sees its lasers as normal
    network controllers, so there is nothing extra to build, and its GPL code
    stays out of Lux.
+6. **The planned controller is GalvOS, reached as an Ether Dream.** Steve has no
+   controller yet and plans to build one from
+   [GalvOS](https://github.com/silverXnoise/GalvOS). Lux gets no GalvOS driver.
+   Its Ether Dream support is fixed in its own firmware instead, which also
+   makes it work with other laser software. Its other network input, on TCP port
+   7768, is its own format that Libera does not know. GalvOS is GPL-3.0, so its
+   code stays in its own repository.
 
 ## Consequences
 
@@ -53,3 +60,10 @@ driver crash stop the whole show.
   two bridges sharing the USB bus, which still needs a test on hardware.
 - Lux adds about 50 ms of buffering by default (`latency_ms`). Lining lasers
   up with video needs per-output delays, planned for Phase 7 (#61).
+- GalvOS can't show Lux's output until its firmware is fixed. A draft fix works
+  with Lux on a computer, but has not been compiled for the ESP32 or run on a
+  board. [ILDAWaveX16V2](https://github.com/silverXnoise/ILDAWaveX16V2) works
+  unmodified in the same test, so it is the fallback and a source of ideas:
+  wired Ethernet, a separate timing chip and a scanner speed limit.
+- GalvOS draws about 20,000 points a second, not 30,000. Large pictures such as
+  the cube outlines (#60) need fewer points, faster scanners or more lasers.

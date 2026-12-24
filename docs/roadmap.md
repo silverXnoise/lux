@@ -3,7 +3,7 @@
 
 ## What exists today
 
-- `silverXnoise/lux` has a README (feature wishlist) and seven submodules under `inc/`: OLA, midimonster, PyDMXControl, luxpy, cedarserver, glight, QLC+.
+- `silverXnoise/lux` has a README (feature wishlist) and nine submodules under `inc/`: OLA, midimonster, PyDMXControl, luxpy, cedarserver, glight, QLC+, and the laser controllers GalvOS and ILDAWaveX16V2.
 - Notion: "Lux - Live Performance Platform" page with the empty **Lux Development** database (Name, Status, ID, GitHub Pull Requests relation).
 - Gear: Ableton Live + Push 2, assorted MIDI controllers, Teensy / ESP32 / nRF boards, assorted LED lights and fixtures.
 
