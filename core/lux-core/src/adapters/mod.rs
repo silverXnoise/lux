@@ -37,7 +37,7 @@ pub trait Adapter: Send + Sync + 'static {
 pub fn create(name: &str, cfg: &DeviceConfig, bus: &Bus) -> anyhow::Result<Arc<dyn Adapter>> {
     match cfg.adapter.as_str() {
         "laser" => Ok(Arc::new(laser::LaserAdapter::new(name, cfg, bus.clone())?)),
-        "log" => Ok(Arc::new(log::LogAdapter::new(name, bus.clone()))),
+        "log" => Ok(Arc::new(log::LogAdapter::new(name, bus.clone())?)),
         "midi" => Ok(Arc::new(midi::MidiAdapter::new(name, cfg, bus.clone()))),
         "ola" => Ok(Arc::new(ola::OlaAdapter::new(name, cfg, bus.clone()))),
         "osc" => Ok(Arc::new(osc::OscAdapter::new(name, cfg, bus.clone()))),
