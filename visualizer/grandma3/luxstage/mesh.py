@@ -34,10 +34,10 @@ class Mesh:
         uv.extend(uvs)
         idx.extend(base + i for i in (0, 1, 2, 0, 2, 3))
 
-    def box(self, lo, hi, material, skip=()):
+    def box(self, lo, hi, material, skip=(), **kwargs):
         for name, corners in box_faces(lo, hi).items():
             if name not in skip:
-                self.quad(corners, material)
+                self.quad(corners, material, **kwargs)
 
     def bounds(self):
         p = np.concatenate([np.array(g[0]) for g in self.groups.values()])

@@ -32,6 +32,11 @@ def materials():
     }
 
 
+# Plain faces point at one corner of the picture, so an appearance laid over the
+# whole object leaves them dark instead of repeating the video on them.
+CORNER = [(0.01, 0.01)] * 4
+
+
 def _lerp(a, b, t):
     return tuple(np.asarray(a) + (np.asarray(b) - np.asarray(a)) * t)
 
@@ -46,7 +51,7 @@ def add_projected_box(m, lo, hi):
         if name == "back":
             continue
         if not L.faces_lens(c):
-            m.quad(c, "set_white")
+            m.quad(c, "set_white", CORNER)
             continue
         steps = 1 if name == "front" else 3
         # Corner order puts depth along edge 0-1 (left/right) or 0-3 (top/bottom).
@@ -74,8 +79,8 @@ def led_wall():
     m = Mesh()
     x, y, z0, z1 = L.WALL_W / 2, L.WALL_Y, L.WALL_Z0, L.WALL_Z0 + L.WALL_H
     m.quad([(-x, y, z0), (x, y, z0), (x, y, z1), (-x, y, z1)], "lux_ledwall")
-    m.box((-x, y + 0.01, z0), (x, y + 0.12, z1), "black")
-    m.box((-x, y + 0.02, 0), (x, y + 0.12, z0), "black")
+    m.box((-x, y + 0.01, z0), (x, y + 0.12, z1), "black", uvs=CORNER)
+    m.box((-x, y + 0.02, 0), (x, y + 0.12, z0), "black", uvs=CORNER)
     return m
 
 
