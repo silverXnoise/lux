@@ -292,6 +292,9 @@ local function main(_, argument)
     run("At 100")
     store(l[1], l[3])
     assign(l[1], l[2])
+    -- A sequence starts itself only when its fader rises from zero, so faders
+    -- have to start there for OSC levels to do anything.
+    run(string.format("FaderMaster Sequence %d At 0", l[1]))
   end
   for i, look in ipairs(LOOKS) do build_look(i, look) end
   run("ClearAll")
@@ -300,7 +303,7 @@ local function main(_, argument)
   if not ok then problem("OSC setup failed: %s", tostring(err)) end
   check()
   if problems == 0 then
-    say("ready. Faders 201-208 are levels, keys 301-306 are looks. Save the show.")
+    say("ready. Faders 201-208 are levels (all at 0 now), keys 301-306 are looks. Save the show.")
   else
     say("finished with %d problem(s), listed above", problems)
   end
