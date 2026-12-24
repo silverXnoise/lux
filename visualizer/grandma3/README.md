@@ -6,14 +6,15 @@ panels and RGB lasers added so vector shapes and video can be combined.
 
 Needs grandMA3 onPC **2.4 or newer** (2.4 added video on 3D surfaces).
 
-> The stage, plugin and OSC control work in grandMA3 onPC 2.5.1. Laser shapes and
-> projector light don't draw properly there yet: see [Known problems](#known-problems).
+> The stage, plugin and OSC control work in grandMA3 onPC 2.5.1. The cube edges,
+> laser fans and lighter cubes are newer and haven't been seen in grandMA3 yet:
+> see [Known problems](#known-problems).
 
 ![Approximate preview of four looks](preview.jpg)
 
-This picture is a mock-up drawn from the stage file, not grandMA3. It shows video
-already assigned, haze on and the room dark. It also draws the video surfaces as
-if they glow and adds moving patterns to the LED panels, which the looks don't do.
+This picture is a mock-up drawn from the stage file, not grandMA3. Haze is on and
+the room is dark. The first look has no video; the other three do. The LED panels
+show moving patterns here, which the looks don't do.
 
 ## What's on it
 
@@ -22,13 +23,15 @@ if they glow and adds moving patterns to the LED panels, which the looks don't d
 | Cube set | 902-905 | 25 ft wide wall of 16, 32 and 48 inch cubes with a booth. One 16:9 image is mapped across all of it from a front-of-house projector. |
 | LED wall | 906 | 12 x 6.5 m video surface behind the set |
 | LED panels | 501-516 | Two 2 x 4 m walls beside the set, 8 x 8 RGB pixels per panel over DMX |
-| RGB galvo lasers | 401-408 | 401 traces the edges of the set, 402 throws shapes on it, 403-408 fire over the audience |
+| Cube edges | 801-861 | A lit RGB line around the front of every cube, 4 channels each, on universe 10. They shine by themselves, so they need no video or projector |
+| RGB galvo lasers | 401-402 | 401 traces the edges of the set, 402 throws shapes on it |
+| RGB laser fans | 403-408 | Eight solid beams each, for the air: four over the set, two from the floor |
 | Projector lights | 601-602 | Light the cube set, so they set how bright the mapped image looks |
 | Spots and washes | 101-112, 201-208 | RGB moving heads; the spots carry vector gobos |
 | Strobes | 301-304 | One in the booth, three downstage |
 | Booth backlight | 701 | One RGB panel behind the performer |
 
-DMX starts at 1.001 and the LED pixels have universes to themselves. Everything
+DMX starts at 1.001 and the LED pixels and cube edges have universes to themselves. Everything
 is generated from [`luxstage/layout.py`](luxstage/layout.py), so change the
 stage there and rebuild.
 
@@ -61,8 +64,12 @@ library folder.
    8000. It stops without changing anything if those slots are in use.
    Every level fader is left at 0, because a level only starts when its fader
    rises from 0. If one is up but dark, pull it to 0 and raise it again.
+
+   To update an older version of the stage, start again from a new, empty show.
+   Importing over the old one hasn't been tried.
 5. Open a **3D** window. Turn **haze** on in its render quality to see beams in
-   the air. Raise fader 201 to light the set.
+   the air. Raise fader 209 for the cube edges and 201 to light the set. Keep the
+   strobes (207) at 0 unless you want them: they wash out the lasers.
 6. Save the show.
 
 The cubes and LED wall show numbered alignment charts at this point.
@@ -120,10 +127,10 @@ cargo run --release -p lux -- run examples/ma3-stage.lux.yaml        # Push 2
 
 | OSC address | What it does |
 |---|---|
-| `/Page1/Fader201` ... `208` (0-255) | Level of projection, LED, FOH lasers, air lasers, spots, washes, strobes, booth |
+| `/Page1/Fader201` ... `209` (0-255) | Level of projection, LED, FOH lasers, air lasers, spots, washes, strobes, booth, cube edges |
 | `/Page1/Key301` ... `306` (1, then 0) | Look: outline, nebula, ember, vector, machine, redline |
 
-Faders 201-206 need to be up before a look is visible: looks set colour, shape
+Faders 201-206 and 209 need to be up before a look is visible: looks set colour, shape
 and position, and faders set level. The demo show raises them for you.
 
 Port 8000 answers on every network interface, not only this PC. The plugin
@@ -135,6 +142,9 @@ grandMA3 commands. `Plugin "LuxStage" "check"` reports anything missing.
 - **Point-by-point laser output.** Galvo data (ILDA, Ether Dream) can't travel
   over DMX. The virtual lasers use DMX pattern mode instead: 16 shapes with
   size, position, rotation and colour.
+- **Laser lines on black.** Light multiplies with the picture on the cubes, so
+  lines vanish where that picture is black. The chart and the projection loop
+  stay above black for this reason. Do the same with your own video.
 - **Real projector light.** The mapped image is a texture baked for one
   projector position. It won't cast shadows or move if you move the projector.
 - **Laser safety.** Laser positions and audience beams here are for looks only.
@@ -144,8 +154,9 @@ grandMA3 commands. `Plugin "LuxStage" "check"` reports anything missing.
 
 ## Known problems
 
-- Shapes from the front-of-house lasers (401, 402) don't show on the cubes, and
-  projector light covers only part of the set. The cause isn't known yet.
+- Front laser shapes didn't show on the cubes in grandMA3, because the first chart
+  was nearly black. The chart is now mid grey and the lasers are brighter, but
+  the result hasn't been checked there.
 - Which way up and round laser shapes land hasn't been checked. If the outline
   misses the cubes, adjust the `Zoom` or `Gobo1Pos` of fixture 401.
 - Video on the `lux_projection` and `lux_ledwall` materials hasn't been tried.

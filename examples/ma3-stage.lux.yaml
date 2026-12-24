@@ -8,6 +8,7 @@
 #   projection, LED, FOH lasers, air lasers, spots, washes, strobes, booth
 # Second row (44-49): looks.
 #   outline, nebula, ember, vector, machine, redline
+# Pad 50, next to them: hold for the lit cube edges.
 lux_show: 1
 name: grandMA3 test stage
 clock: { bpm: 120 }
@@ -35,6 +36,8 @@ mappings:
     do: { set: /osc/out/ma3/Page1/Fader207, value: "clamp(velocity * 2)" }
   - on: /midi/in/pads/note/43
     do: { set: /osc/out/ma3/Page1/Fader208, value: "clamp(velocity * 2)" }
+  - on: /midi/in/pads/note/50
+    do: { set: /osc/out/ma3/Page1/Fader209, value: "clamp(velocity * 2)" }
 
   - on: /midi/in/pads/note/44
     do: { set: /osc/out/ma3/Page1/Key301, value: "if(velocity > 0, 1, 0)" }

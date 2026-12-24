@@ -14,10 +14,13 @@ from .mesh import Mesh, box_faces
 
 VERTEX_LIMIT = 1200
 CHART_W, CHART_H = 1280, 720
+# Lights and lasers multiply with this texture, so a black chart would swallow
+# them. Mid grey reflects enough for a laser line to read.
+PAINT = 120
 
 
 def materials():
-    projection = gobos.png(gobos.chart(CHART_W, CHART_H, 16, 9, "LUX PROJECTION", (90, 170, 255)))
+    projection = gobos.png(gobos.chart(CHART_W, CHART_H, 16, 9, "LUX PROJECTION", (150, 190, 235), PAINT))
     wall = gobos.png(gobos.chart(1248, 676, 24, 13, "LUX LED WALL", (255, 120, 60)))
     return {
         "lux_projection": {"color": (1, 1, 1), "png": projection},
