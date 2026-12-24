@@ -76,39 +76,21 @@ The cubes and LED wall show numbered alignment charts at this point.
 
 ### Put video on the surfaces
 
-1. Import the two `.webm` files into the **Videos** pool. grandMA3 may first ask
-   you to accept its third-party licence (Settings > Software Update > EULA).
-2. Make an **Appearance** for each and choose the video as its image.
-3. In **Patch > Fixture Types**, open the four cube set types and assign the
-   projection appearance to the material `lux_projection`. Do the same with
-   `lux_ledwall` on the LED wall.
-
-#### Or from the command line
-
-Close the Patch menu first. These use slot 901 and 902 of the Videos and
-Appearances pools, so check that they're empty. **None of this has been run in
-grandMA3.** The manual doesn't give a command for importing videos, so the first
-two lines copy the form that works for images.
+grandMA3 may first ask you to accept its third-party licence (Settings > Software
+Update > EULA). Then close the Patch menu and run:
 
 ```
-Import Video 901 /File "lux-projection-loop.webm"
-Import Video 902 /File "lux-ledwall-loop.webm"
-Store Appearance 901 /NoConfirmation
-Store Appearance 902 /NoConfirmation
-Label Appearance 901 "Lux Projection"
-Label Appearance 902 "Lux LED Wall"
-Assign Video 901 At Appearance 901
-Assign Video 902 At Appearance 902
-List Fixture 902 Thru 906
+Plugin "LuxStage" "video"
 ```
 
-The last line should list the four cube set sections and then the LED wall. If it
-does, this line puts the videos on them through each fixture's **Material
-Overwrite** setting, and prints what it set:
+It imports the two loops, makes an appearance for each and sets them as the
+**Material Overwrite** of the cube set and the LED wall. It finds those by name,
+because grandMA3 may import them without an ID. Each step is printed in the
+command line history. **It hasn't been run in grandMA3 yet**, and the manual gives
+no command for importing videos, so that step copies the one for images.
 
-```
-Lua "local function put(fid,app) local f=ObjectList('Fixture '..fid)[1] local a=ObjectList('Appearance '..app)[1] if not f or not a then Printf('Lux: missing Fixture '..fid..' or Appearance '..app) return end local hit=false for i=0,f:PropertyCount()-1 do local p=f:PropertyName(i) local q=p:lower() if q:find('material') and q:find('over') then hit=true f:Set(p,a) Printf('Lux: '..f.name..' '..p..' = '..tostring(f:Get(p,Enums.Roles.Display))) end end if not hit then Printf('Lux: no Material Overwrite on '..f.name) end end for fid=902,905 do put(fid,901) end put(906,902)"
-```
+If the import step fails, edit two empty slots in the **Videos** pool, tap
+**Import**, pick the `.webm` files, and run the command again.
 
 Then darken the room: tap the MA logo at the top left of the 3D window and lower
 **Ambient** on the **Rendering** tab. The cubes and LED wall are ordinary surfaces,
@@ -159,4 +141,4 @@ grandMA3 commands. `Plugin "LuxStage" "check"` reports anything missing.
   the result hasn't been checked there.
 - Which way up and round laser shapes land hasn't been checked. If the outline
   misses the cubes, adjust the `Zoom` or `Gobo1Pos` of fixture 401.
-- Video on the `lux_projection` and `lux_ledwall` materials hasn't been tried.
+- The video command hasn't been tried in grandMA3.

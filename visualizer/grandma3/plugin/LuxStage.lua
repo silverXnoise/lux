@@ -2,6 +2,7 @@
 --
 -- Run it once, in the show that holds the imported stage:
 --   Plugin "LuxStage"           groups, sequences, executors and the OSC input
+--   Plugin "LuxStage" "video"   put the two video loops on the cubes and LED wall
 --   Plugin "LuxStage" "check"   only report what is and isn't there
 --
 -- It creates objects numbered 101 and up on page 1 and refuses to touch any
@@ -80,6 +81,12 @@ local LOOKS = {
     outline = { "red" }, shapes = { "red", "Wave", 60, 50 }, air = { "red", 0, 100, 50, 50 } },
 }
 local LOOK_SEQUENCE, LOOK_EXECUTOR = 111, 301
+
+-- Video loops: { file, appearance, start of the names of the surfaces it goes on }
+local VIDEOS = {
+  { "lux-projection-loop.webm", "Lux Projection", "set " },
+  { "lux-ledwall-loop.webm", "Lux LED Wall", "led wall" },
+}
 
 local problems = 0
 
@@ -273,9 +280,142 @@ local function check()
   end
 end
 
+-- A property as the console shows it, or "" if it can't be read.
+local function shown(object, property)
+  local ok, value = pcall(function() return object:Get(property, Enums.Roles.Display) end)
+  return ok and value ~= nil and tostring(value) or ""
+end
+
+-- Names of an object's properties that contain every given word.
+local function properties(object, ...)
+  local found = {}
+  for i = 0, object:PropertyCount() - 1 do
+    local name = object:PropertyName(i)
+    local hit = true
+    for _, word in ipairs({ ... }) do hit = hit and name:lower():find(word, 1, true) ~= nil end
+    if hit then found[#found + 1] = name end
+  end
+  return found
+end
+
+local function number_of(object)
+  return tonumber(object.no) or tonumber(shown(object, "No"):match("%d+"))
+end
+
+local function free_number(objects)
+  local used = {}
+  for _, object in ipairs(objects:Children()) do used[number_of(object) or 0] = true end
+  local n = 901
+  while used[n] do n = n + 1 end
+  return n
+end
+
+local function find_video(videos, file)
+  local stem = file:gsub("%.%w+$", "")
+  for _, video in ipairs(videos:Children()) do
+    local text = (tostring(video.name) .. " " .. shown(video, "FileName")):lower()
+    if text:find(stem, 1, true) then return video end
+  end
+end
+
+local function find_named(objects, name)
+  for _, object in ipairs(objects:Children()) do
+    if object.name == name then return object end
+  end
+end
+
+-- Scene objects are found by name, because grandMA3 may import them without an
+-- ID. Their children are searched too: the import can group them.
+local function find_surfaces(start)
+  local found = {}
+  local function walk(parent)
+    for _, object in ipairs(parent:Children()) do
+      local name = tostring(object.name):lower():gsub("_", " ")
+      if name:sub(1, #start) == start then
+        found[#found + 1] = object
+      else
+        walk(object)
+      end
+    end
+  end
+  for _, stage in ipairs(Patch().Stages:Children()) do walk(stage.Fixtures) end
+  return found
+end
+
+local function link_video(appearance, video)
+  run(string.format("Assign Video %d At Appearance %d", number_of(video), number_of(appearance)))
+  local seen = {}
+  for _, property in ipairs(properties(appearance, "image")) do
+    local value = shown(appearance, property)
+    seen[#seen + 1] = property .. "=" .. value
+    if value ~= "" and value:find(tostring(video.name), 1, true) then return true end
+  end
+  problem("couldn't confirm that '%s' uses the video. It has: %s", tostring(appearance.name), table.concat(seen, ", "))
+end
+
+local function put_video(file, name, start)
+  local surfaces = find_surfaces(start)
+  if #surfaces == 0 then
+    return problem("no surface called '%s...' in the patch. Was Scene Objects ticked in the MVR import?", start)
+  end
+  local videos = ShowData().MediaPools.Videos
+  local video = find_video(videos, file)
+  if not video then
+    run(string.format('Import Video %d /File "%s"', free_number(videos), file))
+    coroutine.yield(0.5)
+    video = find_video(videos, file)
+  end
+  if not video then
+    return problem("%s didn't import. Edit an empty slot in the Videos pool, tap Import, pick the file, "
+      .. "then run this again.", file)
+  end
+  say("%s is Video %d", file, number_of(video))
+
+  local pool_of = ShowData().Appearances or DataPool().Appearances
+  local appearance = find_named(pool_of, name)
+  if not appearance then
+    local number = free_number(pool_of)
+    run(string.format("Store Appearance %d /NoConfirmation", number))
+    run(string.format('Label Appearance %d "%s"', number, name))
+    appearance = find_named(pool_of, name)
+  end
+  if not appearance then return problem("couldn't make the appearance '%s'", name) end
+  link_video(appearance, video)
+
+  for _, surface in ipairs(surfaces) do
+    local targets = properties(surface, "material", "over")
+    if #targets == 0 then
+      problem("'%s' has no Material Overwrite setting. Its material settings: %s", tostring(surface.name),
+        table.concat(properties(surface, "material"), ", "))
+    end
+    for _, property in ipairs(targets) do
+      surface:Set(property, appearance)
+      local value = shown(surface, property)
+      if value:find(name, 1, true) then
+        say("%s: %s = %s", tostring(surface.name), property, value)
+      else
+        problem("%s: %s is '%s' after setting it", tostring(surface.name), property, value)
+      end
+    end
+  end
+end
+
+local function setup_video()
+  for _, v in ipairs(VIDEOS) do
+    local ok, err = pcall(put_video, v[1], v[2], v[3])
+    if not ok then problem("%s stopped: %s", v[2], tostring(err)) end
+  end
+  if problems == 0 then
+    say("videos are on the cubes and the LED wall. Raise fader 201 to light the cubes.")
+  else
+    say("video setup finished with %d problem(s), listed above", problems)
+  end
+end
+
 local function main(_, argument)
   problems = 0
   if argument == "check" then return check() end
+  if argument == "video" then return setup_video() end
   if not (fixture(101) and fixture(516) and fixture(861)) then
     return problem("this version of the stage isn't in the show. Import lux-stage.mvr first (Show Creator > Partial Show Read > MVR).")
   end
