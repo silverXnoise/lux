@@ -76,6 +76,33 @@ The cubes and LED wall show numbered alignment charts at this point.
    projection appearance to the material `lux_projection`. Do the same with
    `lux_ledwall` on the LED wall.
 
+#### Or from the command line
+
+Close the Patch menu first. These use slot 901 and 902 of the Videos and
+Appearances pools, so check that they're empty. **None of this has been run in
+grandMA3.** The manual doesn't give a command for importing videos, so the first
+two lines copy the form that works for images.
+
+```
+Import Video 901 /File "lux-projection-loop.webm"
+Import Video 902 /File "lux-ledwall-loop.webm"
+Store Appearance 901 /NoConfirmation
+Store Appearance 902 /NoConfirmation
+Label Appearance 901 "Lux Projection"
+Label Appearance 902 "Lux LED Wall"
+Assign Video 901 At Appearance 901
+Assign Video 902 At Appearance 902
+List Fixture 902 Thru 906
+```
+
+The last line should list the four cube set sections and then the LED wall. If it
+does, this line puts the videos on them through each fixture's **Material
+Overwrite** setting, and prints what it set:
+
+```
+Lua "local function put(fid,app) local f=ObjectList('Fixture '..fid)[1] local a=ObjectList('Appearance '..app)[1] if not f or not a then Printf('Lux: missing Fixture '..fid..' or Appearance '..app) return end local hit=false for i=0,f:PropertyCount()-1 do local p=f:PropertyName(i) local q=p:lower() if q:find('material') and q:find('over') then hit=true f:Set(p,a) Printf('Lux: '..f.name..' '..p..' = '..tostring(f:Get(p,Enums.Roles.Display))) end end if not hit then Printf('Lux: no Material Overwrite on '..f.name) end end for fid=902,905 do put(fid,901) end put(906,902)"
+```
+
 Then darken the room: tap the MA logo at the top left of the 3D window and lower
 **Ambient** on the **Rendering** tab. The cubes and LED wall are ordinary surfaces,
 so they darken with it. Leave enough to see the video.
