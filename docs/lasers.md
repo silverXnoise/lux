@@ -92,7 +92,9 @@ this has been tried on a board yet.
 with Lux in the same test. It has wired Ethernet, a second chip for steady
 timing and a limit on scanner speed. It has no arm switch, never closes the
 shutter output, and ties the interlock pins together on the board, so the
-projector must provide those. Its circuit board files are not published.
+projector must provide those. Its editable circuit board files are not
+published, but its designer shares ready-to-order ones on
+[PCBWay](https://www.pcbway.com/project/shareproject/ILDAWaveX16_V2_StanleyProjects_com_46b9b287.html).
 
 ## Control it from the show
 
