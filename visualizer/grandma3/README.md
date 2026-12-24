@@ -6,11 +6,14 @@ panels and RGB lasers added so vector shapes and video can be combined.
 
 Needs grandMA3 onPC **2.4 or newer** (2.4 added video on 3D surfaces).
 
-> The generated files pass the public GDTF schema and load in independent GDTF
-> and MVR readers, but nobody has loaded them in grandMA3 yet. See
-> [Not verified yet](#not-verified-yet).
+> The stage, plugin and OSC control work in grandMA3 onPC 2.5.1. Laser shapes and
+> projector light don't draw properly there yet: see [Known problems](#known-problems).
 
 ![Approximate preview of four looks](preview.jpg)
+
+This picture is a mock-up drawn from the stage file, not grandMA3. It shows video
+already assigned, haze on and the room dark. It also draws the video surfaces as
+if they glow and adds moving patterns to the LED panels, which the looks don't do.
 
 ## What's on it
 
@@ -56,8 +59,10 @@ library folder.
    ```
    This makes the groups, level faders and looks, and opens OSC input on port
    8000. It stops without changing anything if those slots are in use.
-5. Open a **3D** window. Turn **haze** on in its render quality, or the laser
-   and spot beams stay invisible. Raise fader 201 to light the set.
+   Every level fader is left at 0, because a level only starts when its fader
+   rises from 0. If one is up but dark, pull it to 0 and raise it again.
+5. Open a **3D** window. Turn **haze** on in its render quality to see beams in
+   the air. Raise fader 201 to light the set.
 6. Save the show.
 
 The cubes and LED wall show numbered alignment charts at this point.
@@ -70,6 +75,37 @@ The cubes and LED wall show numbered alignment charts at this point.
 3. In **Patch > Fixture Types**, open the four cube set types and assign the
    projection appearance to the material `lux_projection`. Do the same with
    `lux_ledwall` on the LED wall.
+
+#### Or from the command line
+
+Close the Patch menu first. These use slot 901 and 902 of the Videos and
+Appearances pools, so check that they're empty. **None of this has been run in
+grandMA3.** The manual doesn't give a command for importing videos, so the first
+two lines copy the form that works for images.
+
+```
+Import Video 901 /File "lux-projection-loop.webm"
+Import Video 902 /File "lux-ledwall-loop.webm"
+Store Appearance 901 /NoConfirmation
+Store Appearance 902 /NoConfirmation
+Label Appearance 901 "Lux Projection"
+Label Appearance 902 "Lux LED Wall"
+Assign Video 901 At Appearance 901
+Assign Video 902 At Appearance 902
+List Fixture 902 Thru 906
+```
+
+The last line should list the four cube set sections and then the LED wall. If it
+does, this line puts the videos on them through each fixture's **Material
+Overwrite** setting, and prints what it set:
+
+```
+Lua "local function put(fid,app) local f=ObjectList('Fixture '..fid)[1] local a=ObjectList('Appearance '..app)[1] if not f or not a then Printf('Lux: missing Fixture '..fid..' or Appearance '..app) return end local hit=false for i=0,f:PropertyCount()-1 do local p=f:PropertyName(i) local q=p:lower() if q:find('material') and q:find('over') then hit=true f:Set(p,a) Printf('Lux: '..f.name..' '..p..' = '..tostring(f:Get(p,Enums.Roles.Display))) end end if not hit then Printf('Lux: no Material Overwrite on '..f.name) end end for fid=902,905 do put(fid,901) end put(906,902)"
+```
+
+Then darken the room: tap the MA logo at the top left of the 3D window and lower
+**Ambient** on the **Rendering** tab. The cubes and LED wall are ordinary surfaces,
+so they darken with it. Leave enough to see the video.
 
 For live video, add an NDI source to the Videos pool and use that instead. A
 feed for the cube set should be 16:9. `lux-projection-chart.png` shows where
@@ -106,11 +142,10 @@ grandMA3 commands. `Plugin "LuxStage" "check"` reports anything missing.
 - **Free DMX output.** Without MA hardware, onPC doesn't send DMX from patched
   universes. The 3D view doesn't depend on that output.
 
-## Not verified yet
+## Known problems
 
-Check these the first time it is loaded:
-
-- the MVR import, including scenery and the two material names
-- which way up and round laser shapes land; if the outline misses the cubes,
-  adjust the `Zoom` or `Gobo1Pos` of fixture 401
-- the plugin's commands (so far run only against a stand-in for grandMA3), and the `/Page1/Key301` address form
+- Shapes from the front-of-house lasers (401, 402) don't show on the cubes, and
+  projector light covers only part of the set. The cause isn't known yet.
+- Which way up and round laser shapes land hasn't been checked. If the outline
+  misses the cubes, adjust the `Zoom` or `Gobo1Pos` of fixture 401.
+- Video on the `lux_projection` and `lux_ledwall` materials hasn't been tried.
