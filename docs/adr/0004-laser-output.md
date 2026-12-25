@@ -62,6 +62,6 @@ driver crash stop the whole show.
   up with video needs per-output delays, planned for Phase 7 (#61).
 - ILDAWaveX16V2's published network code works with Lux in a test on a
   computer. It has not been tried on a board. The changes Lux wants are about
-  going dark reliably, not about drawing (#59).
+  going dark reliably, not about drawing (#67).
 - The board has no arm switch or emergency stop, and ties the projector's
   interlock wires together. Those protections have to be outside it.

@@ -89,7 +89,7 @@ Set these on the board's web page:
   `controller: auto` won't pick one.
 - **Colour shift:** use the board's Colour Shift pattern to line up colours.
 
-Know these limits until the fork is changed (#59):
+Know these limits until the fork is changed (#67):
 
 - **No arm switch or emergency stop on the board.** The projector needs its own
   key switch, emergency stop, interlock and scan-fail protection.
