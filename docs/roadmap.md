@@ -3,7 +3,7 @@
 
 ## What exists today
 
-- `silverXnoise/lux` has a README (feature wishlist) and seven submodules under `inc/`: OLA, midimonster, PyDMXControl, luxpy, cedarserver, glight, QLC+.
+- `silverXnoise/lux` has a README (feature wishlist) and nine submodules under `inc/`: OLA, midimonster, PyDMXControl, luxpy, cedarserver, glight, QLC+, and the laser controllers GalvOS and ILDAWaveX16V2.
 - Notion: "Lux - Live Performance Platform" page with the empty **Lux Development** database (Name, Status, ID, GitHub Pull Requests relation).
 - Gear: Ableton Live + Push 2, assorted MIDI controllers, Teensy / ESP32 / nRF boards, assorted LED lights and fixtures.
 
@@ -17,8 +17,8 @@
  MIDI controllers        ──┼──▶│   MTC/LTC, beat tracker   │──▶├─ MIDI out (patch/preset changes)
  Custom devices          ──┤   │ Event bus (OSC-shaped)    │   ├─ OSC out (Live, other apps)
   (USB-MIDI, Wi-Fi, BLE)   │   │ Cue / setlist engine      │   ├─ Video (ffmpeg / mpv / NDI)
- Audio in (FFT, onsets)  ──┘   │ Effects: LFOs, envelopes  │   └─ Operator UI (web + Push 2)
-                               │ Show file (versioned)     │
+ Audio in (FFT, onsets)  ──┘   │ Effects: LFOs, envelopes  │   ├─ Lasers (via Libera)
+                               │ Show file (versioned)     │   └─ Operator UI (web + Push 2)
                                └───────────────────────────┘
 ```
 
@@ -47,6 +47,7 @@ Branches: `develop/pN/main` per phase, features on `develop/pN/<feature>`, phase
 - [ ] Pixel mapping for LED strips/matrices (ESP32 nodes over Art-Net/sACN/DDP)
 - [ ] Color handling with luxpy (gamut, white balance per fixture)
 - [ ] Simple 2D visualizer for programming without the rig
+- [ ] RGB galvo laser output through Libera ([lasers.md](lasers.md)), then our own controller board and firmware, commissioning on real hardware, then ILDA, SVG and text content
 **Exit check:** one song plays start to finish from a cue list with beat-synced effects.
 
 ### Phase 3: Ableton Live and Push 2
@@ -90,6 +91,7 @@ Branches: `develop/pN/main` per phase, features on `develop/pN/<feature>`, phase
 - [ ] Generative visuals driven by the same clock and effects
 - [ ] Projection and 3D surface mapping
 - [ ] LED wall / pixel-map crossover with Phase 2
+- [ ] Laser vectors lined up with video and LED panels
 **Exit check:** video cues stay frame-accurate to the music through a full song.
 
 ### Phase 8: Show hardening and operator tools

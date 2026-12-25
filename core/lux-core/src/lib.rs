@@ -4,6 +4,7 @@ pub mod adapters;
 pub mod bus;
 pub mod clock;
 pub mod expr;
+pub mod laser;
 pub mod runner;
 pub mod show;
 pub mod value;

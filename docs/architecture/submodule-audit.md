@@ -17,10 +17,14 @@ being built or imported.
 | `inc/cedarserver` | cedarproject/cedarserver | JS (Meteor) / MIT | Stale (2021) | **Drop** | Unmaintained; different stack. Skim for Phase 7 multi-screen ideas only. |
 | `inc/glight` | aroffringa/glight | C++ (GTK) / GPL-3.0 | Active (Dec 2026) | **Drop submodule, reference** | A full desktop console. Useful ideas for beat-following and audio-reactive effects (Phase 4), not something Lux links against. |
 | `inc/qlcplus` | mcallegari/qlcplus | C++ (Qt) / Apache-2.0 | Active (Dec 2026) | **Drop submodule, interop target** | Lux won't embed it. QXF fixture definitions and OLA output make QLC+ a useful backup console and test bench; fixture import goes through Open Fixture Library (Phase 2), which exports QLC+ formats. |
+| `inc/GalvOS` | Andre1Becker/GalvOS | C++ (ESP32-S3) / GPL-3.0, hardware CERN-OHL-S | Beta | **Keep as hardware reference** | Added 2026-12-24 at Steve's request. It was the first plan for the laser controller, until Steve chose ILDAWaveX16V2 on 2026-12-25. |
+| `inc/ILDAWaveX16V2` | stanleyondrus/ILDAWaveX16V2 | C (ESP32-S3 + RP2354) / GPL-3.0 firmware, schematic only for the hardware, not licensed for commercial making | Firmware 0.2.0 (Oct 2026) | **Keep: the laser controller** | Added 2026-12-24, and chosen on 2026-12-25 as Lux's laser controller, changed in our fork as needed. Lux never links it: it talks to the board over the network through Libera, see [ADR 0004](../adr/0004-laser-output.md). |
 
 ## Licence note
 
 With the Rust core nothing GPL is linked in: OLA runs as a separate process.
+GalvOS and
+ILDAWaveX16V2 run on their own boards, so their GPL code stays out of Lux too.
 Porting routines from luxpy (GPL-3.0) would carry its licence, so prefer
 clean-room implementations from the published colour science. Pick a project
 licence before any public release.

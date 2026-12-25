@@ -33,3 +33,28 @@ jobs:
         run: cargo clippy --workspace --all-targets
       - name: Test
         run: cargo test --workspace
+
+  # Builds the C++ laser bridge and drives a simulated laser with it.
+  laser:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: ALSA and libusb headers
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libusb-1.0-0-dev
+      - name: Build the laser bridge
+        run: |
+          cmake -S adapters/laser-bridge -B target/laser-bridge -DCMAKE_BUILD_TYPE=Release
+          cmake --build target/laser-bridge --config Release --parallel 4
+      - name: Test against a simulated laser
+        env:
+          LUX_LASER_BRIDGE: ${{ github.workspace }}/target/laser-bridge/${{ runner.os == 'Windows' && 'Release/lux-laser-bridge.exe' || 'lux-laser-bridge' }}
+        run: cargo test -p lux-laser-sim --test end_to_end -- --ignored --nocapture

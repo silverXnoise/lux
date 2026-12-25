@@ -21,4 +21,5 @@ prefix and everything under it".
 | `/midi/in/<device>/...`, `/midi/out/<device>/...` | MIDI adapter |
 | `/osc/in/<device>/...`, `/osc/out/<device>/...` | OSC adapter |
 | `/dmx/out/<device>/<channel>` | DMX/OLA adapter |
+| `/laser/out/<device>/...`, `/laser/in/<device>/...` | Laser adapter ([lasers.md](../lasers.md)) |
 | `/lux/...` | core (show runner, cues, status) |

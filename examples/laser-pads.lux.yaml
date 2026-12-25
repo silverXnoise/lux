@@ -1,0 +1,25 @@
+# Laser from pads. Read docs/lasers.md first.
+# Hold pad 36 to arm: letting go disarms. Pad 37 is blackout while held.
+# Pads 38 and 39 bring in the shapes; harder hits are brighter.
+lux_show: 1
+name: Laser pads
+clock: { bpm: 120 }
+devices:
+  pads: { adapter: midi, port: "Push 2", direction: in }
+  beam:
+    adapter: laser
+    controller: auto           # or a name from `lux lasers`
+    max_brightness: 0.1        # raise only once the picture is where you want it
+    zone: [-1, 0, 1, 1]        # upper half only
+    layers:
+      ring: { shape: circle, size: 0.35, y: 0.5, color: [0, 1, 0], level: 0 }
+      fan: { shape: line, size: 0.9, y: 0.5, color: [0, 0.3, 1], level: 0 }
+mappings:
+  - on: /midi/in/pads/note/36
+    do: { set: /laser/out/beam/arm, value: velocity }
+  - on: /midi/in/pads/note/37
+    do: { set: /laser/out/beam/blackout, value: velocity }
+  - on: /midi/in/pads/note/38
+    do: { set: /laser/out/beam/ring/level, value: "velocity / 127.0" }
+  - on: /midi/in/pads/note/39
+    do: { set: /laser/out/beam/fan/level, value: "velocity / 127.0" }

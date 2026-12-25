@@ -1,0 +1,30 @@
+# Laser test without a laser. See docs/lasers.md before pointing a real one.
+#   1. Build the bridge once (adapters/laser-bridge/README.md).
+#   2. cargo run -p lux-laser-sim          then open http://127.0.0.1:8088
+#   3. cargo run -p lux -- run examples/laser-shapes.lux.yaml
+#
+# This show arms the laser by itself once it is connected, so it names the
+# simulator and can't pick up a real projector. For a real one, arm from a pad
+# you hold instead: see examples/laser-pads.lux.yaml.
+lux_show: 1
+name: Laser shapes (simulator)
+clock: { bpm: 120 }
+devices:
+  beam:
+    adapter: laser
+    controller: "024C55580001"
+    max_brightness: 0.5
+    layers:
+      ring: { shape: circle, size: 0.8, color: [0, 0.4, 1] }
+      star: { shape: star, sides: 5, size: 0.5, color: [1, 0, 0.3], spin: 0.1 }
+      wave: { shape: wave, sides: 3, size: 0.75, color: [0, 1, 0.3] }
+mappings:
+  - on: /laser/in/beam/connected
+    when: value
+    do: { set: /laser/out/beam/arm, value: 1 }
+  # One turn every 8 beats, locked to the clock (24 ticks a beat).
+  - on: /clock/tick
+    do: { set: /laser/out/beam/wave/rotate, value: "value * 1.875" }
+  # Pulse the ring: big on the downbeat, smaller on the others.
+  - on: /clock/beat
+    do: { set: /laser/out/beam/ring/size, value: "if(a2 == 0, 0.95, 0.8)" }

@@ -13,6 +13,7 @@ use crate::bus::Bus;
 use crate::clock::Clock;
 use crate::show::DeviceConfig;
 
+pub mod laser;
 pub mod log;
 pub mod midi;
 pub mod ola;
@@ -35,7 +36,8 @@ pub trait Adapter: Send + Sync + 'static {
 /// Create the adapter a device config asks for.
 pub fn create(name: &str, cfg: &DeviceConfig, bus: &Bus) -> anyhow::Result<Arc<dyn Adapter>> {
     match cfg.adapter.as_str() {
-        "log" => Ok(Arc::new(log::LogAdapter::new(name, bus.clone()))),
+        "laser" => Ok(Arc::new(laser::LaserAdapter::new(name, cfg, bus.clone())?)),
+        "log" => Ok(Arc::new(log::LogAdapter::new(name, bus.clone())?)),
         "midi" => Ok(Arc::new(midi::MidiAdapter::new(name, cfg, bus.clone()))),
         "ola" => Ok(Arc::new(ola::OlaAdapter::new(name, cfg, bus.clone()))),
         "osc" => Ok(Arc::new(osc::OscAdapter::new(name, cfg, bus.clone()))),
