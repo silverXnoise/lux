@@ -19,3 +19,9 @@
 [submodule "inc/qlcplus"]
 	path = inc/qlcplus
 	url = https://github.com/silverXnoise/lux-qlcplus
+[submodule "inc/ILDAWaveX16V2"]
+	path = inc/ILDAWaveX16V2
+	url = https://github.com/silverXnoise/ILDAWaveX16V2
+[submodule "inc/ILDAWaveX16"]
+	path = inc/ILDAWaveX16
+	url = https://github.com/silverXnoise/ILDAWaveX16
