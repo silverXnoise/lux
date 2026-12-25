@@ -65,36 +65,34 @@ Each layer takes `shape` (`line`, `circle`, `polygon`, `star`, `wave`, `path`),
 (red, green, blue), `level`, and for `path` its `points` and `closed`. Positions
 run from -1 to 1 with 0,0 in the centre.
 
-## The planned controller: GalvOS
+## The planned controller: ILDAWaveX16V2
 
-Steve plans to build a controller based on
-[GalvOS](https://github.com/silverXnoise/GalvOS) (`inc/GalvOS`). Lux reaches it
-through Libera as an Ether Dream, so it needs no driver of its own. None of
-this has been tried on a board yet.
-
-- **It needs a firmware fix.** GalvOS 6.90.1 reads the Ether Dream messages
-  with the wrong sizes, so Lux connects but no picture appears. With the fix,
-  its network code works with Lux in a test on a computer.
-- **Arm both sides.** GalvOS has its own arm switch, on its web page. Lux can't
-  arm it. With the fix, GalvOS disarms whenever Lux disconnects.
-- **GalvOS sets the speed.** Its `galvo_kpps` setting (default 20) decides the
-  points a second, and Lux follows it. The scanners in its parts list are rated
-  for 15.
-- **Wi-Fi only.** At 20,000 points a second it can hold at most about 64 ms of
-  picture. A longer gap goes dark.
-- **Not ready for a real laser as published.** Its own hardware review says the
-  draft board is not approved for making or for laser use. The emergency stop
-  does not cut the laser directly, a broken stop wire reads as fine, and the
-  scan-fail circuit is not fitted. Issue #59 lists what to settle first.
-
+Lux will use our fork of
 [ILDAWaveX16V2](https://github.com/silverXnoise/ILDAWaveX16V2)
-(`inc/ILDAWaveX16V2`) is a similar board. Its unmodified network code works
-with Lux in the same test. It has wired Ethernet, a second chip for steady
-timing and a limit on scanner speed. It has no arm switch, never closes the
-shutter output, and ties the interlock pins together on the board, so the
-projector must provide those. Its editable circuit board files are not
-published, but its designer shares ready-to-order ones on
-[PCBWay](https://www.pcbway.com/project/shareproject/ILDAWaveX16_V2_StanleyProjects_com_46b9b287.html).
+(`inc/ILDAWaveX16V2`), a board that drives any projector with a standard ILDA
+input. Lux reaches it through Libera as an Ether Dream. Its network code works
+with Lux in a test on a computer. None of this has been tried on a board yet.
+
+Set these on the board's web page:
+
+- **Use the wired network.**
+- **Scanner rating:** set the limit to what the scanners can do at the angle you
+  use. The default is 30,000 points a second. Lux follows the limit.
+- **Protocols:** leave Ether Dream on. Turn IDN and ILW off, because a board
+  that offers two network protocols can be listed twice, and then
+  `controller: auto` won't pick one.
+- **Colour shift:** use the board's Colour Shift pattern to line up colours.
+
+Know these limits until the fork is changed (#59):
+
+- **No arm switch or emergency stop on the board.** The projector needs its own
+  key switch, emergency stop, interlock and scan-fail protection.
+- **The interlock wires are joined on the board**, so it can't open the
+  projector's interlock loop. The shutter signal always says open.
+- **If the output chip hangs, the last point can stay lit.** The board has no
+  watchdog. When data simply stops, it does go dark.
+- **Don't use its web page during a show.** File playback and test patterns can
+  mix with Lux's picture, and the page has no password.
 
 ## Control it from the show
 
