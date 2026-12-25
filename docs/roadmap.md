@@ -47,7 +47,7 @@ Branches: `develop/pN/main` per phase, features on `develop/pN/<feature>`, phase
 - [ ] Pixel mapping for LED strips/matrices (ESP32 nodes over Art-Net/sACN/DDP)
 - [ ] Color handling with luxpy (gamut, white balance per fixture)
 - [ ] Simple 2D visualizer for programming without the rig
-- [ ] RGB galvo laser output through Libera ([lasers.md](lasers.md)), then controller firmware changes, commissioning on real hardware, then ILDA, SVG and text content
+- [ ] RGB galvo laser output through Libera ([lasers.md](lasers.md)), then our own controller board and firmware, commissioning on real hardware, then ILDA, SVG and text content
 **Exit check:** one song plays start to finish from a cue list with beat-synced effects.
 
 ### Phase 3: Ableton Live and Push 2

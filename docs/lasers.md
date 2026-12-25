@@ -73,11 +73,8 @@ Lux will use our fork of
 input. Lux reaches it through Libera as an Ether Dream. Its network code works
 with Lux in a test on a computer. None of this has been tried on a board yet.
 
-The designer offers it through
-[PCBWay](https://www.pcbway.com/project/shareproject/ILDAWaveX16_V2_StanleyProjects_com_46b9b287.html),
-bare or assembled, but does not let others download the board layout. Changing
-the board itself means reworking a finished one, or a new design from the
-schematic.
+Steve will lay out our own board in KiCad, based on the published schematic, with
+the safety changes built in (#67).
 
 Set these on the board's web page:
 
@@ -89,7 +86,8 @@ Set these on the board's web page:
   `controller: auto` won't pick one.
 - **Colour shift:** use the board's Colour Shift pattern to line up colours.
 
-Know these limits until the fork is changed (#67):
+Know these limits of the published design. Our board and firmware should fix
+them (#67):
 
 - **No arm switch or emergency stop on the board.** The projector needs its own
   key switch, emergency stop, interlock and scan-fail protection.

@@ -63,5 +63,6 @@ driver crash stop the whole show.
 - ILDAWaveX16V2's published network code works with Lux in a test on a
   computer. It has not been tried on a board. The changes Lux wants are about
   going dark reliably, not about drawing (#67).
-- The board has no arm switch or emergency stop, and ties the projector's
-  interlock wires together. Those protections have to be outside it.
+- We make our own board, laid out in KiCad from the published schematic, so
+  arm, stop, shutter and interlock wiring can be built in (#67). The switch that
+  cuts the laser's power still belongs in the projector.
