@@ -73,6 +73,18 @@ Lux will use our fork of
 input. Lux reaches it through Libera as an Ether Dream. Its network code works
 with Lux in a test on a computer. None of this has been tried on a board yet.
 
+The designer offers it through
+[PCBWay](https://www.pcbway.com/project/shareproject/ILDAWaveX16_V2_StanleyProjects_com_46b9b287.html),
+bare or assembled, but does not let others download the board layout. Changing
+the board itself means reworking a finished one, or a new design from the
+schematic.
+
+The board's designer sells it through
+[PCBWay](https://www.pcbway.com/project/shareproject/ILDAWaveX16_V2_StanleyProjects_com_46b9b287.html),
+bare or assembled, but doesn't let others download the board layout. Changes to
+the board itself therefore mean reworking a finished one, or a new design from
+the schematic.
+
 Set these on the board's web page:
 
 - **Use the wired network.**
