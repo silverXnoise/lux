@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<GMA3 DataVersion="2.4.0.0">
+  <UserPlugin Name="LuxStage" Author="Lux" Version="0.1.0.0">
+    <ComponentLua Name="LuxStage" FileName="LuxStage.lua" />
+  </UserPlugin>
+</GMA3>

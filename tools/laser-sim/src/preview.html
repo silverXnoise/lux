@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Lux laser preview</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #9aa; font: 14px system-ui, sans-serif; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  p { position: fixed; left: 16px; bottom: 8px; margin: 0; }
+</style>
+<canvas></canvas>
+<p role="status">Connecting</p>
+<script>
+const canvas = document.querySelector('canvas');
+const note = document.querySelector('p');
+const ctx = canvas.getContext('2d');
+
+function draw({ rate, points }) {
+  const ratio = devicePixelRatio || 1;
+  const width = innerWidth * ratio, height = innerHeight * ratio;
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  const half = Math.min(width, height) * 0.46;
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, width, height);
+  ctx.strokeStyle = '#1c2222';
+  ctx.lineWidth = ratio;
+  ctx.strokeRect(width / 2 - half, height / 2 - half, half * 2, half * 2);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.lineCap = 'round';
+  let lit = 0;
+  // Mirrors trail the signal by about 0.2 ms, and Libera delays the colours by
+  // the same amount to match. Without the lag here, lines would start late.
+  const lag = Math.round(rate * 0.0002);
+  for (let i = lag + 1; i < points.length; i++) {
+    const [, , r, g, b] = points[i];
+    const [x, y] = points[i - lag];
+    const peak = Math.max(r, g, b);
+    if (peak === 0) continue;
+    lit++;
+    const [px, py] = points[i - lag - 1];
+    // Low show levels would be invisible on a monitor, so lift them.
+    const lift = 255 * Math.sqrt(peak) / peak;
+    const color = [r, g, b].map(c => Math.round(c * lift)).join(',');
+    for (const [size, alpha] of [[7, 0.06], [1.6, 0.5]]) {
+      ctx.strokeStyle = `rgba(${color},${alpha})`;
+      ctx.lineWidth = size * ratio;
+      ctx.beginPath();
+      ctx.moveTo(width / 2 + px * half, height / 2 - py * half);
+      ctx.lineTo(width / 2 + x * half, height / 2 - y * half);
+      ctx.stroke();
+    }
+  }
+  note.textContent = rate === 0 ? 'No signal' : `${rate} points/s, ${lit ? 'laser on' : 'laser dark'}`;
+}
+
+async function loop() {
+  try {
+    draw(await (await fetch('/picture')).json());
+  } catch {
+    note.textContent = 'Simulator stopped';
+  }
+  setTimeout(loop, 33);
+}
+loop();
+</script>
+</html>

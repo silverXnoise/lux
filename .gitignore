@@ -1,3 +1,6 @@
 tmp/
 *.tmp
 .env
+
+# Rust
+/target/

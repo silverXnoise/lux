@@ -10,6 +10,7 @@
 - [ ] **Generative visuals on the shared clock**: Generative visuals driven by the same clock and effect engine as lighting.
 - [ ] **Projection and 3D surface mapping**: Map video onto projection surfaces and 3D objects.
 - [ ] **LED wall and pixel-map crossover**: Share pixel-map output between the lighting and video systems.
+- [ ] **Laser vectors over video and LED panels** (#61): One stage coordinate space and one clock for lasers, LED panels and projection, with a delay setting per output.
 
 ## Exit check
 
