@@ -117,7 +117,7 @@ TEMPLATE = lasers.LOOKS.index("template")
 def draw(laser, now, name=None):
     """[(points on the set, rgb)] for one laser. `name` plays a look the show didn't ask for."""
     c = now.clip
-    if not 0 <= now.show_bar < now.show.bars:
+    if not now.show.start <= now.seconds_in < now.show.length:
         return []
     name = name or c.looks[min(len(c.looks) - 1, int(now.done * len(c.looks)))]
     level = now.lit * (c.laser_level[0] + (c.laser_level[1] - c.laser_level[0]) * float(smooth(now.done, 0, 1)))
@@ -206,7 +206,7 @@ def main():
         stage.export()
     show = Show(args.show)
     show.dist.mkdir(parents=True, exist_ok=True)
-    print(f"{show.name}: {len(show.clips)} clips, {show.bars:g} bars at {show.bpm:g} BPM, {show.length:.0f} s", flush=True)
+    print(f"{show.name}: {len(show.clips)} clips at {show.bpm:g} BPM, {show.length:.0f} s", flush=True)
     if args.still:
         return stills(show, args.still)
     began = time.perf_counter()

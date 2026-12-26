@@ -50,6 +50,18 @@ def turned(s, axis, lift):
     return p, quaternion(axis, s * np.pi / 2 * np.where(RANDOM[:, 2] > 0.5, 1, -1))
 
 
+FAR = np.hypot(CENTRES[:, 0] - CENTRES[BOOTH, 0], CENTRES[:, 2] - CENTRES[BOOTH, 2])  # metres from the big cube
+
+
+def rings(now, speed, width, fade):
+    """How hard every cube is pushed, 0 to about 1, by rings that run out from the big cube on each kick."""
+    ago = now.seconds_in - np.array([k for k in now.show.beats["kicks"] if now.clip.start <= k + 1e-6 and 0 <= now.seconds_in - k < 6 * fade])
+    push = np.zeros(N)
+    for s in ago:
+        push += np.exp(-((FAR - 0.3 - speed * s) / width) ** 2) * np.exp(-s / fade) * min(1.0, s / 0.03)
+    return np.minimum(push, 1.15)
+
+
 # --- Templates ----------------------------------------------------------------
 DEFAULTS = {"LASERS": None, "LASER_COLOURS": ((1, 1, 1), (0.1, 0.8, 1)), "LASER_LEVEL": 1.0, "FLASH": 0.0, "LEVEL": 0.68, "DECAY": 4.5,
             "KICKS": "x...............", "SNARES": "........x.......", "NOTES": "", "SETTINGS": {}, "pose": None}
@@ -97,15 +109,16 @@ def look(name):
 
 # --- Shows --------------------------------------------------------------------
 CLIP_KEYS = {"effect", "bars", "lasers", "laser_colours", "laser_level", "kicks", "snares", "notes", "level", "hue", "tint",
-             "flash", "fade_in", "fade_out", "dark_end", "loop", "settings"}
+             "flash", "fade_in", "fade_out", "dark_end", "loop", "settings", "at", "breath"}
 
 
 class Clip:
-    def __init__(self, data, first):
+    def __init__(self, data, first, bars, start, BAR):
         extra = set(data) - CLIP_KEYS
         if extra or "effect" not in data:
             raise SystemExit(f"Clip at bar {first:g}: " + (f"unknown setting {', '.join(sorted(extra))}" if extra else "no effect"))
-        self.name, self.first, self.bars = data["effect"], first, float(data.get("bars", 8))
+        self.name, self.first, self.bars = data["effect"], first, bars
+        self.start, self.BAR = start, BAR  # seconds into the track, and seconds in a bar
         self.effect = e = effect(self.name)
         self.settings = {**e.SETTINGS, **data.get("settings", {})}
         extra = set(self.settings) - set(e.SETTINGS)
@@ -123,18 +136,25 @@ class Clip:
         self.flash = float(data.get("flash", e.FLASH))
         self.fade_in, self.fade_out, self.dark_end = (float(data.get(k, 0)) for k in ("fade_in", "fade_out", "dark_end"))
         self.loop = bool(data.get("loop", False))
-        self.beats = {k: self._pattern(data.get(k, getattr(e, k.upper()))) for k in ("kicks", "snares", "notes")}
+        self.follow = data.get("breath") == "track"
+        self.beats = {k: self._times(data.get(k, getattr(e, k.upper()))) for k in ("kicks", "snares", "notes")}
 
-    def _pattern(self, text):
-        """Bars of every x: 16 steps to a bar, repeated through the clip. A lone "x" is one hit at the start."""
+    def _times(self, text):
+        """When every hit falls, in seconds of the track.
+
+        Either a list of those, or 16 steps to a bar, repeated through the clip.
+        A lone "x" is one hit at the start.
+        """
+        if isinstance(text, list):
+            return [x for x in text if self.start <= x < self.start + self.bars * self.BAR]
         steps = "".join(text.split())
         if steps == "x":
-            return [self.first]
+            return [self.start]
         if "x" not in steps:
             return []
         if len(steps) % 16 or set(steps) - set("x."):
             raise SystemExit(f"{self.name} at bar {self.first:g}: a pattern needs 16 steps a bar, each x or a dot: {text!r}")
-        return [self.first + i / 16 for i in range(math.ceil(self.bars * 16)) if steps[i % len(steps)] == "x"]
+        return [self.start + i / 16 * self.BAR for i in range(math.ceil(self.bars * 16 - 1e-6)) if steps[i % len(steps)] == "x"]
 
 
 class Show:
@@ -149,20 +169,57 @@ class Show:
         self.track = (self.path.parent / data["track"]).resolve() if "track" in data else None
         if self.track and not self.track.exists():
             raise SystemExit(f"The track is not there: {self.track}")
-        self.clips, bar = [], 0.0
-        for c in data.get("clips", []):
-            self.clips.append(Clip(c, bar))
-            bar += self.clips[-1].bars
-        if not self.clips:
+        self.quiet, self.loud = data.get("loudness", (-53, -25))  # decibels at brightness 0 and 1
+        clips = data.get("clips", [])
+        if not clips:
             raise SystemExit("The show has no clips.")
-        self.bars, self.length = bar, self.start + bar * self.BAR
+        self.clips, first, at = [], 0, self.start
+        for n, c in enumerate(clips):
+            at = float(c.get("at", at))
+            if n + 1 < len(clips) and "at" in clips[n + 1]:
+                end = float(clips[n + 1]["at"])
+            elif n + 1 == len(clips) and "end" in data:
+                end = float(data["end"])
+            else:
+                end = at + float(c.get("bars", 8)) * self.BAR
+            clip = Clip(c, first, (end - at) / self.BAR, at, self.BAR)
+            self.clips.append(clip)
+            first += math.ceil(clip.bars - 1e-6)  # so the laser looks step in time with each clip
+            at = end
+        self.length = at
         self.beats = {k: np.sort(np.array([x for c in self.clips for x in c.beats[k]], float)) for k in ("kicks", "snares", "notes")}
         self.beats["hits"] = np.sort(np.concatenate([self.beats["kicks"], self.beats["snares"]]))
-        self.firsts = [c.first for c in self.clips]
+        self.starts = [c.start for c in self.clips]
         self.dist = HERE / "dist" / self.slug
 
-    def clip(self, bar):
-        return self.clips[max(0, int(np.searchsorted(self.firsts, bar + 1e-6, "right")) - 1)]
+        self._swell = None
+
+    def clip(self, seconds):
+        return self.clips[max(0, int(np.searchsorted(self.starts, seconds + 1e-6, "right")) - 1)]
+
+    def _sound(self, low, high, rate=22050):
+        """The track's power, sample by sample: from about `low` hertz up, and under `high`."""
+        raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(self.track), "-ac", "1", "-ar", str(rate),
+                              "-f", "s16le", "-"], capture_output=True, check=True).stdout
+        x = np.frombuffer(raw, np.int16) / 32768
+        f = np.fft.rfftfreq(len(x), 1 / rate)
+        return np.fft.irfft(np.fft.rfft(x) * f ** 2 / (f ** 2 + low ** 2) * (f < high), len(x)) ** 2
+
+    def swell(self, seconds):
+        """0..1: how far the track's chords have swelled, against the rest of the clip."""
+        if self._swell is None:
+            step = 22050 // FPS
+            y = self._sound(600, 2500)
+            y = y[:len(y) // step * step].reshape(-1, step).mean(1)
+            bell = np.hanning(int(0.7 * FPS) + 2)
+            y = np.log10(np.convolve(y, bell / bell.sum(), "same") + 1e-7)
+            self._swell = np.zeros(int(self.length * FPS) + 2)
+            for c in self.clips:
+                a, b = int(c.start * FPS), min(len(self._swell), int((c.start + c.bars * self.BAR) * FPS) + 2)
+                part = y[a:b]
+                lo, hi = np.percentile(part, 8), np.percentile(part, 97)
+                self._swell[a:a + len(part)] = smooth(part, lo, max(hi, lo + 0.3))
+        return float(np.interp(seconds * FPS, np.arange(len(self._swell)), self._swell))
 
     def loudness(self):
         """0..1 for every frame: how loud the track sounds, or each clip's own level.
@@ -172,27 +229,23 @@ class Show:
         Low rumble counts for little, as it does to the ear. Each clip is measured
         by itself, so the light steps up where the clip starts.
         """
-        out = np.array([self.clip((i / FPS - self.start) / self.BAR).level or 0.0 for i in range(int(self.length * FPS))], float)
+        out = np.array([self.clip(i / FPS).level or 0.0 for i in range(int(self.length * FPS))], float)
         rate = 22050
         if self.track:
-            raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(self.track), "-ac", "1", "-ar", str(rate),
-                                  "-f", "s16le", "-"], capture_output=True, check=True).stdout
-            x = np.frombuffer(raw, np.int16) / 32768
-            f = np.fft.rfftfreq(len(x), 1 / rate)
-            y = np.fft.irfft(np.fft.rfft(x) * f ** 2 / (f ** 2 + 300 ** 2), len(x)) ** 2
+            y = self._sound(300, rate)
             total = np.concatenate([[0], np.cumsum(y)])
         for i in range(len(out)):
-            bar = max(0.0, (i / FPS - self.start) / self.BAR)
-            c = self.clip(bar)
+            t = max(self.start, i / FPS)
+            c = self.clip(t)
             if c.level is not None:
                 continue
             if not self.track:
                 out[i] = c.effect.LEVEL
                 continue
-            a, b = max(bar - 1, c.first), min(max(bar + 1, c.first + 1), c.first + c.bars)
-            u, v = (min(len(y), int((self.start + q * self.BAR) * rate)) for q in (a, b))
+            a, b = max(t - self.BAR, c.start), min(max(t + self.BAR, c.start + self.BAR), c.start + c.bars * self.BAR)
+            u, v = (min(len(y), int(q * rate)) for q in (a, b))
             db = 10 * np.log10((total[v] - total[u]) / max(1, v - u) + 1e-9)
-            out[i] = np.clip((db + 53) / 28, 0, 1) ** 2
+            out[i] = np.clip((db - self.quiet) / (self.loud - self.quiet), 0, 1) ** 2
         return out
 
 
@@ -202,22 +255,24 @@ class Now:
     def __init__(self, show, seconds):
         self.show, self.seconds_in = show, seconds
         self.BAR, self.BEAT = show.BAR, show.BEAT
-        self.show_bar = (seconds - show.start) / show.BAR
-        self.clip = c = show.clip(self.show_bar)
-        self.bar, self.bars = self.show_bar - c.first, c.bars
+        self.clip = c = show.clip(seconds)
+        self.bar, self.bars = (seconds - c.start) / show.BAR, c.bars
+        self.show_bar = c.first + self.bar
         self.t, self.span = self.bar * show.BAR, c.bars * show.BAR
         self.done = min(1.0, max(0.0, self.bar / c.bars))
         self.beat = self.t / show.BEAT
         for one, many in (("kick", "kicks"), ("snare", "snares"), ("hit", "hits"), ("note", "notes")):
             all_ = show.beats[many]
-            n = int(np.searchsorted(all_, self.show_bar + 1e-6, "right"))
+            n = int(np.searchsorted(all_, seconds + 1e-6, "right"))
             setattr(self, many, n)  # how many so far in the show
-            setattr(self, f"{one}_ago", (self.show_bar - all_[n - 1]) * show.BAR if n else 99.0)  # seconds
+            setattr(self, f"{one}_ago", seconds - all_[n - 1] if n else 99.0)  # seconds
         for key, value in c.settings.items():
             setattr(self, key, value)
         # 0 (empty) to 1 (full): in as the clip begins, out before the next, with a small one between.
         x = self.bar * 2 / c.settings.get("breath_bars", 2)
         self.breath = float(0.78 * (0.5 + 0.5 * np.cos(np.pi * (x - 0.25))) + 0.22 * (0.5 + 0.5 * np.cos(2 * np.pi * (x - 0.2))))
+        if c.follow and show.track:
+            self.breath = show.swell(seconds)
         self._pose = None
 
     @property

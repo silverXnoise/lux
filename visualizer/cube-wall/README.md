@@ -1,8 +1,9 @@
 # Cube wall: effect templates
 
-Every effect from the [ISAM-style show](../isam-master/README.md) and
-[Alma](../alma/README.md), each saved as a template for this set. Pick some, put
-them in a show file, and build a new show for Beam.
+Every effect from the [ISAM-style show](../isam-master/README.md),
+[Alma](../alma/README.md) and [Nowhere](shows/nowhere.toml), each saved as a
+template for this set. Pick some, put them in a show file, and build a new show
+for Beam.
 
 ![Every effect in Beam](preview.jpg)
 
@@ -48,7 +49,8 @@ seconds = 0.5
 |---|---|
 | [`starter.toml`](shows/starter.toml) | A short new show with changed colours, drums and lasers |
 | [`alma.toml`](shows/alma.toml) | The whole Alma show from templates, in time with its track. It needs `visualizer/alma.mp3`, which isn't in Git. |
-| [`catalogue.toml`](shows/catalogue.toml) | Every effect in turn |
+| [`nowhere.toml`](shows/nowhere.toml) | A five-minute show whose track drifts off the beat, so its clips and hits are placed in seconds. It needs `visualizer/nowhere.mp3`, which isn't in Git. |
+| [`catalogue.toml`](shows/catalogue.toml) | Every effect from ISAM and Alma in turn |
 
 ## Effects
 
@@ -73,6 +75,12 @@ The pictures are from Beam. "Lasers" is what plays unless the clip says otherwis
 | ![](effects/windows/preview.jpg) | **`windows`** | Amber windows that swap every two beats, with sparks | Blink | none |
 | ![](effects/circuit/preview.jpg) | **`circuit`** | Green columns, moss and dots, with a white line that scans the set | Slice | none |
 | ![](effects/stars/preview.jpg) | **`stars`** | A net of joined-up points, then a sky of stars | Web | none |
+| ![](effects/crackle/preview.jpg) | **`crackle`** | The breathing fog, and a few cubes that spark and twitch on each note. For clicks without drums | Off | `breath_bars`, `share`, `spark` |
+| ![](effects/pistons/preview.jpg) | **`pistons`** | Every hit drives the columns in and out. The ones in front burn, the rest stay dark | Hits | `travel`, `seconds`, `cold`, `hot` |
+| ![](effects/whirl/preview.jpg) | **`whirl`** | The wall is torn into a whirlwind, faster and brighter, and slams home as the clip ends. For a build-up | Fly | `turns`, `tear`, `slam`, `glow` |
+| ![](effects/shock/preview.jpg) | **`shock`** | Every kick sends a shockwave through the wall. The snare lights cubes at random | Ripple | `speed`, `cold`, `hot` |
+| ![](effects/glitch/preview.jpg) | **`glitch`** | Rows of cubes jump sideways on each note and split into two colours. For choppy sounds without a beat | Slice | `share`, `seconds`, `one`, `two` |
+| ![](effects/echoes/preview.jpg) | **`echoes`** | A slow, soft swell rolls out on each deep hit and dies away in the dark. For an ending | Off | `breath_bars`, `speed`, `last`, `swell` |
 
 ## Laser looks
 
@@ -96,16 +104,22 @@ Any look works with any effect. `spin` and `fly` need cubes that move.
 | Setting | Meaning |
 |---|---|
 | `bars` | How long it lasts. Default 8. |
+| `at` | When it starts, in seconds of the track, for music that drifts off the beat. The clip before it runs until then. |
 | `lasers` | A look, a list of looks to play in turn, or `"none"` |
 | `laser_level` | 0 to 1, or `[from, to]` |
 | `laser_colours` | Two colours, each `[red, green, blue]` from 0 to 1 |
-| `kicks`, `snares`, `notes` | When they fall: 16 steps to a bar, `x` for a hit, repeated through the clip. `""` for none, `"x"` for one at the start. |
+| `kicks`, `snares`, `notes` | When they fall: 16 steps to a bar, `x` for a hit, repeated through the clip. `""` for none, `"x"` for one at the start. Or a list of times in the track: `[12.4, 13.1]`. |
 | `level` | Brightness, 0 to 1. Without it, a show with a track follows how loud the track sounds. |
 | `hue` | Turns the picture's colours round the wheel, in degrees |
 | `tint` | Multiplies the picture's red, green and blue |
 | `flash` | How hard the clip lands. 0 for no flash. |
 | `fade_in`, `fade_out`, `dark_end` | In bars |
+| `breath` | `"track"` makes the fog swell with the track's chords, instead of every `breath_bars` |
 | `loop` | `true` blends the end into the start, for effects without moving cubes |
+
+A show with a track can also set `end`, in seconds, and `loudness`: the decibels
+that count as dark and as full brightness, normally `[-53, -25]`. Raise them for a
+louder track.
 
 `python library.py` lists every effect's own settings and their usual values.
 
