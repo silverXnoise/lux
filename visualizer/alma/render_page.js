@@ -104,8 +104,7 @@ async function run(job) {
     }).forEach(([name, v]) => {
       const at = gl.getUniformLocation(p, name);
       if (at === null) return;
-      if (name === 'bands') gl.uniform1fv(at, v);
-      else if (Array.isArray(v)) gl[`uniform${v.length}f`](at, ...v); else gl.uniform1f(at, v);
+      if (Array.isArray(v)) gl[`uniform${v.length}f`](at, ...v); else gl.uniform1f(at, v);
     });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };

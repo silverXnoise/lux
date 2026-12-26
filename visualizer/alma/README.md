@@ -25,17 +25,23 @@ once the player says it is ready. `python player.py --now` runs it without Lux.
 
 88 BPM throughout. Bars count from the first downbeat, 0.375 s into the file.
 
+- **Without drums** the picture is dark and soft, with no edges and no lasers.
+  It breathes with the chords, which swell every two bars.
+- **With drums** everything has sharp, bright edges that fire on the hits.
+- **Louder is brighter.** `intensity` in `music.py` measures how loud the track
+  sounds, and it sets the picture's brightness all the way through.
+
 | Bars | Starts | Music | Picture | Lasers |
 |---|---|---|---|---|
-| 0–7 | 0:00 | Low drone | Stars, and a net that spreads from the big cube | Join up points |
-| 8–11 | 0:22 | Bass drops out, builds | Loose cubes build the wall, and the last one locks as the drums start | Outline cubes in flight |
-| 12–23 | 0:33 | Drums | Kick throws cubes forward, snare swings the light round | Cubes turn on kick and snare, then rings spread on the kick |
+| 0–7 | 0:00 | Rumble, then swelling chords | Dark fog that breathes around the big cube | Off |
+| 8–11 | 0:22 | Rumble drops out, chords grow | Soft lumps hang loose, breathe, and slam home on the first drum | Off |
+| 12–23 | 0:33 | Drums | The wall locks with a flash, then goes black. Each hit turns a few cubes, and only those are lit | Box in the turning cubes, in 3D |
 | 24–35 | 1:06 | Same groove | Tracks and light bars, snare lights whole cubes | Plot edges, then blink on every beat |
-| 36–43 | 1:39 | Breakdown | Dark, with amber windows that open on each hit | Flash on the hits only |
+| 36–43 | 1:39 | Breakdown | Dark fog, with windows and edges only on the hits | Flash on the hits only |
 | 44–55 | 2:00 | The big drop | Fire that surges on the kick, after one beat of darkness | Rings from the big cube |
-| 56–67 | 2:33 | Drop, second half | The wall becomes a level meter of the sound | Four level lines |
-| 68–69 | 3:06 | Last hit and tail | The wall flies apart | Outline cubes in flight |
-| 70–85 | 3:11 | Drone, fading | Blue smoke that dims with the music | Trace the wall's outline |
+| 56–67 | 2:33 | The loudest part | Every hit flips every cube over to a new colour: in rings from the big cube, then in sweeps across the wall, then all at once | Box in the cubes as they turn |
+| 68–69 | 3:06 | Last hit and tail | The wall jolts, topples from the top and lands in a heap | Outline the falling cubes, then fade |
+| 70–85 | 3:11 | Rumble and soft notes, fading | The dark fog again, with a glow for each note | Off |
 
 The file has about 33 seconds of silence at the end, which the show leaves out.
 
@@ -45,8 +51,9 @@ The file has about 33 seconds of silence at the end, which the show leaves out.
 |---|---|
 | Sections, and which hits count | `music.py` (run it to check the hits against the sound) |
 | Laser looks, by bar | `PLAN` in `lights.py`, then run it again |
-| Pictures | `scenes.glsl`, then `content.py` and `build_beam.py`. `content.py --still 44 47.5` draws single frames at those bars. |
+| Pictures | `scenes.glsl`, then `content.py` and `build_beam.py`. `content.py --still 44 47.5` draws single frames at those bars. Beam makes bright colours paler than they look there. |
 | Projector and laser levels | `show.lux.yaml`, live from Lux |
+| How the cubes breathe, turn, flip and fall | `motion.py` |
 
 The set, projectors, laser drawing and base scenes come straight from
 `isam-master`, so leave that folder as it is.

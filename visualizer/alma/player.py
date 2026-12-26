@@ -101,7 +101,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--osc", default="127.0.0.1:8010")
     p.add_argument("--to", default="127.0.0.1", help="the PC that runs Beam (default: this one)")
-    p.add_argument("--delay", type=float, default=0.085, help="seconds from choosing a video to its first frame in Beam")
+    p.add_argument("--delay", type=float, default=0.065, help="seconds from choosing a video to its first frame in Beam")
     p.add_argument("--sound-delay", type=float, default=0.0, help="seconds your speakers lag behind; raise it if the picture is early")
     p.add_argument("--volume", type=float, default=0.8, help="0 to 1")
     p.add_argument("--mute", action="store_true")

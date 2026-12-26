@@ -27,14 +27,14 @@ _master = master.load("content")
 CONTENT, FPS = music.DIST / "content", _master.FPS
 VIEWS = ["front", "left", "right"]
 # How hard each new section lands.
-IMPACT = {12: 1.6, 24: 0.7, 36: 0.5, 44: 3.0, 56: 1.2, 68: 2.0}
+IMPACT = {12: 1.6, 24: 0.8, 36: 0.5, 44: 2.4, 56: 1.6, 68: 2.4}
 
 
 def filename(view):
     return f"alma-{view}.mp4"
 
 
-def state(seconds, loud, bands):
+def state(seconds, power):
     """Everything the shader needs to know at one moment of the file."""
     since = seconds - music.START
     bar = since / music.BAR
@@ -45,6 +45,7 @@ def state(seconds, loud, bands):
     first = music.FIRST[scene - 1]
     beat = (bar * 4) % 1 * music.BEAT
     hats = 12 <= bar < 68.65
+    notes, note = music.since(music.NOTES, bar)
     slow = 1.6 if scene == 5 else 4.5  # breakdown hits hang in the air
     gain = float(motion.smooth(bar, 0, 1.5) * (1 - motion.smooth(bar, 82, 85.2)))
     if 43.75 <= bar < 44:  # dark for the beat before the big drop
@@ -52,25 +53,26 @@ def state(seconds, loud, bands):
     out = {
         "scene": scene, "bars": bar, "time": since - first * music.BAR, "span": motion.length(scene),
         "kick": math.exp(-kick * slow), "snare": math.exp(-snare * slow), "hat": math.exp(-beat * 9) if hats else 0.0,
-        "kicks": kicks % 512, "snares": snares % 512, "hits": hits % 512, "loud": float(loud), "gain": gain,
-        "impact": IMPACT.get(first, 0) * math.exp(-(bar - first) * music.BAR * 4.5), "bands": [round(float(b), 4) for b in bands],
+        "kicks": kicks % 512, "snares": snares % 512, "hits": hits % 512, "loud": float(power), "gain": gain * (0.25 + 1.1 * float(power)),
+        "breath": music.breath(bar), "notes": notes, "note": min(note, 20.0),
+        "impact": IMPACT.get(first, 0) * math.exp(-(bar - first) * music.BAR * 4.5),
     }
-    if scene in (2, 8):
-        out["time"], out["span"] = motion.assemble_time(scene, since), 24.0
     return out
 
 
 def render(times, view, folder, stills=None, supersample=2):
-    loud, bands = music.meters(FPS)
+    power = music.intensity(FPS)
     rest = _master.table((stage.CENTRES, motion.quaternion(motion._axis, np.zeros(motion.N)), np.ones(motion.N)), True)
     poses, frames = [rest], []
     for t in times:
-        i = min(len(loud) - 1, round(t * FPS))
-        s = state(t, loud[i], bands[i])
+        i = min(len(power) - 1, round(t * FPS))
+        s = state(t, power[i])
         s["pose"] = 0
         if s["scene"] in motion.MOVING:
             s["pose"] = len(poses)
-            poses.append(_master.table(motion.pose(s["scene"], t - music.START)))
+            table = _master.table(motion.pose(s["scene"], t - music.START))
+            table[2 * motion.N:, 3][np.abs(table[motion.N:2 * motion.N, 3]) < 0.9999] = 0  # no body behind a turning cube
+            poses.append(table)
         frames.append(s)
     folder = Path(folder)
     set_ = json.loads((stage.DIST / "stage.json").read_text())

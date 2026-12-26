@@ -22,15 +22,15 @@ BARS = 85.5  # the sound has died away by here; the rest of the file is silent
 LENGTH = START + BARS * BAR
 
 # (name, first bar): what the music does, and the scene that goes with it.
-SECTIONS = [("Stars", 0),      # a low drone
-            ("Assemble", 8),   # the bass drops out and it builds
-            ("Shadows", 12),   # drums come in
+SECTIONS = [("Breath", 0),     # a rumble, then chords that swell every two bars
+            ("Gather", 8),     # the rumble drops out and the chords grow
+            ("Spin", 12),      # drums come in
             ("Machine", 24),   # same groove, second half
             ("Windows", 36),   # breakdown: only a few hits
             ("Fire", 44),      # the big drop
-            ("Circuit", 56),   # the drop, second half
-            ("Scatter", 68),   # last hit, and a long tail
-            ("Smoke", 70)]     # the drone again, fading
+            ("Flip", 56),      # the drop, second half: the loudest part
+            ("Tumble", 68),    # last hit, and a long tail
+            ("Rest", 70)]      # the rumble again with a few soft notes, fading
 FIRST = [bar for _, bar in SECTIONS] + [BARS]
 
 
@@ -54,6 +54,9 @@ def _hits():
 
 KICKS, SNARES = _hits()
 HITS = np.sort(np.concatenate([KICKS, SNARES]))
+# The soft notes over the ending.
+NOTES = np.array([70.4375, 70.9375, 72.4375, 72.6875, 72.9375, 73.9375, 74.25, 74.4375, 74.9375, 75.8125, 75.9375,
+                  76.9375, 77.5, 77.9375, 78.4375, 78.9375, 79.9375, 80.75, 80.9375, 82.5, 84.0])
 
 
 def since(hits, bar):
@@ -68,32 +71,31 @@ def sound():
     return np.frombuffer(raw, np.int16) / 32768
 
 
-def meters(fps, columns=32):
-    """Per video frame: loudness 0..1, and a 32-column spectrum 0..1."""
-    x, size = sound(), 2048
-    frames = int(LENGTH * fps)
-    window, f = np.hanning(size), np.fft.rfftfreq(size, 1 / RATE)
-    edges = np.geomspace(35, 10500, columns + 1)
-    # Low columns are narrower than one FFT bin, so read the spectrum in between.
-    centres = np.sqrt(edges[1:] * edges[:-1])
-    x = np.concatenate([np.zeros(size // 2), x, np.zeros(size)])
-    power = np.empty((frames, columns))
-    loud = np.empty(frames)
-    for i in range(frames):
-        part = x[round(i / fps * RATE):][:size] * window
-        s = np.abs(np.fft.rfft(part))
-        for c in range(columns):
-            inside = (f >= edges[c]) & (f < edges[c + 1])
-            power[i, c] = s[inside].max() if inside.any() else np.interp(centres[c], f, s)
-        loud[i] = np.sqrt((part ** 2).mean())
-    db = 20 * np.log10(power + 1e-4)
-    top = np.percentile(db, 98, axis=0)
-    level = np.clip((db - top + 30) / 30, 0, 1)
-    for i in range(1, frames):  # rise at once, fall gently
-        level[i] = np.maximum(level[i], level[i - 1] - 2.6 / fps)
-    loud = np.clip((20 * np.log10(loud + 1e-6) + 42) / 24, 0, 1)
-    k = np.ones(max(1, fps // 4)) / max(1, fps // 4)
-    return np.convolve(loud, k, "same"), level
+def breath(bar):
+    """0 (empty) to 1 (full): in as each pair of bars begins, out before the next, with a small one between."""
+    slow = 0.5 + 0.5 * np.cos(np.pi * (bar - 0.25))
+    quick = 0.5 + 0.5 * np.cos(2 * np.pi * (bar - 0.2))
+    return float(0.78 * slow + 0.22 * quick)
+
+
+def intensity(fps):
+    """How loud the track sounds, 0..1 per video frame. It climbs until the last hit.
+
+    Low rumble counts for little, as it does to the ear. Each section is measured
+    by itself, so the light steps up exactly where the music does.
+    """
+    x = sound()
+    f = np.fft.rfftfreq(len(x), 1 / RATE)
+    y = np.fft.irfft(np.fft.rfft(x) * f ** 2 / (f ** 2 + 300 ** 2), len(x)) ** 2
+    total = np.concatenate([[0], np.cumsum(y)])
+    out = np.empty(int(LENGTH * fps))
+    for i in range(len(out)):
+        bar = max(0.0, (i / fps - START) / BAR)
+        n = section(bar)
+        a, b = max(bar - 1, FIRST[n - 1]), min(max(bar + 1, FIRST[n - 1] + 1), FIRST[n])
+        u, v = (min(len(y), int((START + q * BAR) * RATE)) for q in (a, b))
+        out[i] = 10 * np.log10((total[v] - total[u]) / max(1, v - u) + 1e-9)
+    return np.clip((out + 53) / 28, 0, 1) ** 2
 
 
 def check():

@@ -4,7 +4,7 @@
 
 Ripple  outlines spread from the big cube on every kick
 Hits    a few cubes flash on each drum hit, and nothing in between
-Meter   four level lines, one per laser, that follow the sound
+Spin    boxes in the cubes that are turning, and nothing else
 """
 
 import math
@@ -17,19 +17,20 @@ import master  # noqa: F401  (finds the master's modules)
 import lasers
 import motion
 import music
-from lasers import AMBER, CYAN, GREEN, ICE, OWNER, RED, WHITE, _dim, _front, _hash
-from stage import BOOTH, CENTRES, HEIGHT, WIDTH
+from lasers import AMBER, CYAN, ICE, OWNER, RED, WHITE, _box, _dim, _front, _hash
+from stage import BOOTH, CENTRES, HALVES, WIDTH
 
 FPS = 30
 FILE = music.DIST / "lasers.npz"
 _FAR = np.hypot(CENTRES[:, 0] - CENTRES[BOOTH, 0], CENTRES[:, 2] - CENTRES[BOOTH, 2])
-_meters = None
 
 # (from bar, look): what plays when Lux doesn't ask for something else.
-PLAN = [(0, "Web"), (8, "Fly"), (12, "Turn"), (18, "Ripple"), (24, "Trace"), (30, "Blink"), (36, "Hits"),
-        (44, "Ripple"), (50, "Turn"), (53, "Ripple"), (56, "Meter"), (68, "Fly"), (70, "Contour")]
+# Nothing before the drums or after the fall: a laser can only draw sharp lines.
+PLAN = [(0, None), (12, "Spin"), (24, "Trace"), (30, "Blink"), (36, "Hits"),
+        (44, "Ripple"), (56, "Spin"), (68, "Fly"), (70, None)]
+VIOLET = (0.55, 0.15, 1)
 COLOURS = {1: (ICE, WHITE), 2: (WHITE, ICE), 3: (WHITE, CYAN), 4: (ICE, WHITE), 5: (WHITE, AMBER),
-           6: (AMBER, RED), 7: (WHITE, GREEN), 8: (WHITE, ICE), 9: (CYAN, ICE)}
+           6: (AMBER, RED), 7: (WHITE, VIOLET), 8: (WHITE, ICE), 9: (CYAN, ICE)}
 
 
 def ripple(laser, scene, t, a, b):
@@ -65,21 +66,25 @@ def hits(laser, scene, t, a, b):
     return out
 
 
-def meter(laser, scene, t, a, b):
-    global _meters
-    if _meters is None:
-        _meters = music.meters(FPS)[1]
-    row = _meters[min(len(_meters) - 1, max(0, round((t + music.START) * FPS)))]
-    lo, hi = -WIDTH / 2 + laser * WIDTH / 4, -WIDTH / 2 + (laser + 1) * WIDTH / 4
-    level = row[laser * 8:laser * 8 + 8].mean()
-    _, kick = music.since(music.KICKS, t / music.BAR)
+def spin(laser, scene, t, a, b):
+    """Box in the cubes that are turning, in 3D, and flash each one as it lands. Nothing else is drawn."""
+    p, q, solid = motion.pose(scene, t)
+    away = CENTRES[:, 1] - p[:, 1]
+    slot = np.clip(((p[:, 0] + WIDTH / 2) / WIDTH * 4).astype(int), 0, 3)
+    mine = [i for i in np.argsort(-away) if slot[i] == laser and solid[i] > 0.5 and away[i] > 0.04]
     n, _ = music.since(music.HITS, t / music.BAR)
-    out = [("level", lo, hi, (0.05 + 0.9 * level ** 1.8) * HEIGHT, a)]
-    out.append(("upright", 0.0, HEIGHT, lo + (hi - lo) * _hash(n, laser, 2), _dim(b, 0.25 + math.exp(-kick * 3))))
+    if scene == 7:  # they all turn: follow a third of them
+        mine = [i for i in mine if i == BOOTH or _hash(i, n, 41) < 0.33]
+    out = []
+    for i in mine[:7]:
+        out += _box(p[i], HALVES[i], q[i], a)
+    before = CENTRES[:, 1] - motion.pose(scene, max(0.0, t - 0.2))[0][:, 1]
+    for i in np.flatnonzero((away <= 0.04) & (before > 0.04) & (solid > 0.3) & (slot == laser))[:max(0, 9 - len(mine))]:
+        out += _front(i, b)
     return out
 
 
-for name, shape in (("Ripple", ripple), ("Hits", hits), ("Meter", meter)):
+for name, shape in (("Ripple", ripple), ("Hits", hits), ("Spin", spin)):
     if name not in lasers.SHAPES:
         lasers.LOOKS.append(name)
         lasers.SHAPES[name] = shape
@@ -92,9 +97,10 @@ def look_at(bar):
 
 
 def level_at(bar):
-    """Fades in and out, and goes dark for the beat before the big drop."""
-    k = motion.smooth(bar, 0.5, 3.0) * (1 - motion.smooth(bar, 82, 85))
-    return float(0 if 43.75 <= bar < 44 else k)
+    """Brighter as the track builds, dark for the beat before the big drop, and out as the wall falls."""
+    if 43.75 <= bar < 44:
+        return 0.0
+    return float((0.5 + 0.5 * motion.smooth(bar, 12, 56)) * (1 - motion.smooth(bar, 68.6, 69.8)))
 
 
 def draw(laser, t, look=0):
@@ -104,7 +110,9 @@ def draw(laser, t, look=0):
     level = level_at(bar)
     if bar < 0 or bar >= music.BARS or level < 0.02:
         return []
-    look = look or lasers.LOOKS.index(look_at(bar))
+    look = look or (look_at(bar) and lasers.LOOKS.index(look_at(bar)))
+    if not look:
+        return []
     return [(p, _dim(c, level)) for p, c in lasers.paths(laser, music.section(bar), since, look)]
 
 

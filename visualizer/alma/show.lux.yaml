@@ -17,11 +17,11 @@ mappings:
     when: "a1 == 0"
     do: { emit: /osc/out/player/alma/play, args: ["a2"] }
 
-  # The picture drops back for the bar before each change, and the lasers carry it.
+  # Brightness follows the music inside the video, so the projectors stay full.
   - on: /clock/beat
     do:
       - set: /osc/out/player/alma/projector
-        value: "if(a1 == 18 || a1 == 24 || a1 == 36 || a1 == 50 || a1 == 56 || a1 == 68, 0.25, 1)"
+        value: "1"
       # Lasers full on the kick and snare (beats 1 and 3), softer between.
       - set: /osc/out/player/alma/laser
         value: "if(a1 >= 13 && a1 < 69 && a2 % 2 == 1, 0.65, 1)"
