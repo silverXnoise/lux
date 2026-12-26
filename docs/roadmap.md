@@ -7,9 +7,10 @@ _As of 2026-12-26. Everything here is on `develop/v0.0.1`._
 
 - **Core engine (Phase 1, merged 2026-12-25):** a Rust program with a master clock, event bus, YAML show files, a command line, and adapters for MIDI, OSC, DMX through OLA, and logging. Not yet run with a real controller and fixture.
 - **Laser output (first Phase 2 item, merged):** shapes from a show file go to laser controllers through Libera. Tested against a simulated laser only. See [lasers.md](lasers.md).
-- **grandMA3 test stage:** a virtual rig that Lux drives over OSC, for trying shows without fixtures. See [visualizer/grandma3](../visualizer/grandma3/README.md).
+- **Art-Net and sACN output (merged):** Lux sends network DMX without OLA. See [dmx.md](dmx.md).
+- **Visualizers:** Beam previews shows and Blender is where their content is designed. There's a cube set with two shows and templates for making more, and the earlier grandMA3 test stage. See [visualizer/](../visualizer/README.md).
 - **Laser controller, chosen but not built:** our fork of ILDAWaveX16V2, on a board laid out in KiCad (#67).
-- **Submodules:** nine under `inc/`, all still in place, plus `inc/ILDAWaveX16` on `main` only. The [audit](architecture/submodule-audit.md) says which should go.
+- **Submodules:** twelve under `inc/`, including the ones due for removal, plus `inc/ILDAWaveX16` on `main` only. The [audit](architecture/submodule-audit.md) says which should go.
 - **Gear:** Ableton Live + Push 2, assorted MIDI controllers, Teensy / ESP32 / nRF boards, assorted LED lights and fixtures.
 
 **Next:** the rest of Phase 2. The Phase 1 hardware check is still owed. Decisions are listed in [adr/](adr/README.md).
