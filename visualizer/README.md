@@ -13,6 +13,43 @@ without the real rig. The stage, patch, looks and videos all come from
 | [`alma/`](alma/README.md) | The same elements, in time with a music track |
 | [`cube-wall/`](cube-wall/README.md) | Every effect from these shows as a template, and the shows for `nowhere.mp3` and `drive.mp3`. Start new shows for this set here. |
 
+## Play a show in Beam
+
+In PowerShell, from the top folder of this repository. The example is `drive`; for
+another show, such as `nowhere`, change the name everywhere.
+
+**The first time**, install what the [master show](isam-master/README.md#play-it) needs
+and put the track, `drive.mp3`, in `visualizer/`. Then build the show:
+
+```powershell
+cd visualizer\cube-wall
+python build.py shows/drive.toml
+cd ..\..
+```
+
+1. Close Beam if it's running, then open it with the show:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File inc\Beam\tools\dev\launch.ps1 -Foreground -Show "$PWD\visualizer\cube-wall\dist\drive\drive.beam"
+   ```
+
+2. In Beam, open Edit → Preferences. Turn the house lights off, set their "down" level
+   to about 3, and set haze to about 6. Beam remembers these, so do this once.
+3. Play it, with the music:
+
+   ```powershell
+   cd visualizer\cube-wall
+   python play.py shows/drive.toml --now
+   ```
+
+To start it from Lux instead, leave out `--now`, then run
+`lux run dist/drive/show.lux.yaml` in a second window, in `visualizer\cube-wall`.
+
+If Beam doesn't open, the reason is in `inc\Beam\tools\dev\out\app.log`. To make or
+change a show, see [`cube-wall/`](cube-wall/README.md#make-a-show).
+
+## Why Beam and Blender
+
 The rest of this page is the comparison that led there.
 
 ![The ISAM-style show in Beam](isam/preview.jpg)
