@@ -36,6 +36,10 @@ its HTTP API:
 Open <http://localhost:9090> to patch a USB DMX interface or Art-Net/sACN
 output to universe 1.
 
+No fixtures, or on Windows without OLA? The
+[grandMA3 test stage](../visualizer/grandma3/README.md) takes OSC straight from
+Lux.
+
 ## Layout
 
 | Path | What |
@@ -44,8 +48,10 @@ output to universe 1.
 | `core/lux/` | `lux` binary: show runner CLI |
 | `adapters/` | Bridges outside the core (laser bridge, Max for Live, scripts) |
 | `tools/` | Development helpers (simulated laser) |
-| `firmware/` | Microcontroller firmware (Phase 5–6) |
-| `hardware/` | KiCad and enclosure files (Phase 5–6) |
+| `examples/` | Show files to run or copy |
+| `visualizer/` | [grandMA3 test stage](../visualizer/grandma3/README.md) |
+| `firmware/` | Microcontroller firmware (Phase 5–6); the laser controller's is in `inc/ILDAWaveX16V2` |
+| `hardware/` | KiCad and enclosure files (laser controller in Phase 2, the rest in Phase 5–6) |
 | `docs/` | Roadmap, phase docs, ADRs, architecture notes |
 | `inc/` | Upstream submodules (reference; see audit) |
 
@@ -56,6 +62,7 @@ cargo run -p lux -- validate examples/bench-log.lux.yaml
 cargo run -p lux -- run examples/bench-log.lux.yaml --duration 5        # text logs
 cargo run -p lux -- --log-format json run examples/bench-log.lux.yaml   # JSON lines, Ctrl-C to stop
 cargo run -p lux -- schema > show.schema.json                           # editor autocompletion
+cargo run -p lux -- lasers                                              # list laser controllers (needs the laser bridge)
 ```
 
 Every output event carries the timestamp of the input that caused it, so
@@ -68,7 +75,7 @@ Mapping expressions (`value:`, `args:`, `when:`) use
 arg), `a0`…`a7`, `n` (arg count), `note`/`last` (last address segment as a
 number).
 
-## Adapters (Phase 1)
+## Adapters
 
 | `adapter:` | Needs | Bus addresses |
 |---|---|---|

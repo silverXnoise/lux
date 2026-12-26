@@ -12,5 +12,8 @@ Notes:
 
 - Git can't have a branch named `develop` alongside branches under `develop/`, so the planning and phase branches use a `/main` leaf.
 - Feature branch names are short kebab-case, e.g. `develop/p1/midi-adapter`.
-- Every PR references its issue (`Closes #N`) and carries the `phase:pN` label.
-- Link PRs in the matching Notion page's **GitHub Pull Requests** field.
+- Branches made by Claude are named `claude/project-thread-*`. They follow the same merge targets.
+- Phase PRs go into `develop/v0.0.1`, never `main`.
+- Every PR title starts with its Notion ID, e.g. `[LUX-11] ADR 0001: Rust core`. Notion uses it to fill in the page's **GitHub PR** field, which can't be set by hand.
+- Every PR references its issue (`Closes #N`) and carries the `phase:pN` label. GitHub only closes issues from PRs into `main`, so close the issue by hand after merging.
+- The current docs are on `develop/v0.0.1`. `develop/main` still has the first draft from 2026-12-21.

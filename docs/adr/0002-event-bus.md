@@ -1,6 +1,6 @@
 # ADR 0002: Event bus and IPC
 
-- **Status:** Proposed (Phase 1, issue #2)
+- **Status:** Accepted, merged 2026-12-21 (Phase 1, issue #2)
 - **Date:** 2026-12-21 (revised for Rust, ADR 0001)
 
 ## Context
@@ -38,6 +38,6 @@ over UDP between processes; ZeroMQ pub/sub; MQTT; NATS.
 - No broker to install or run on stage.
 - One address scheme for logs, show files, OSC remotes and debugging tools.
 - OSC over UDP is lossy; anything that must arrive (cue GO from a remote) gets
-  an application-level ack in the OSC adapter.
+  an application-level ack in the OSC adapter. _Not built yet._
 - Address naming conventions are documented in `docs/architecture/addresses.md`
   as adapters are written.

@@ -14,7 +14,7 @@ prefix and everything under it".
 | `/clock/start` · `/clock/stop` · `/clock/continue` | — | transport |
 | `/clock/tempo` | `bpm` | tempo change |
 
-## Reserved prefixes (filled in by adapters, issue #6)
+## Adapter prefixes
 
 | Prefix | Owner |
 |---|---|
@@ -22,4 +22,5 @@ prefix and everything under it".
 | `/osc/in/<device>/...`, `/osc/out/<device>/...` | OSC adapter |
 | `/dmx/out/<device>/<channel>` | DMX/OLA adapter |
 | `/laser/out/<device>/...`, `/laser/in/<device>/...` | Laser adapter ([lasers.md](../lasers.md)) |
-| `/lux/...` | core (show runner, cues, status) |
+| `/log/out/<device>/...` | Log adapter |
+| `/lux/...` | Reserved for the core (show runner, cues, status); not used yet |

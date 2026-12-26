@@ -7,7 +7,8 @@ panels and RGB lasers added so vector shapes and video can be combined.
 Needs grandMA3 onPC **2.4 or newer** (2.4 added video on 3D surfaces).
 
 > The stage, plugin and OSC control work in grandMA3 onPC 2.5.1. The cube edges,
-> laser fans and lighter cubes are newer and haven't been seen in grandMA3 yet:
+> laser fans and lighter cubes are newer. Steve loaded them on 2026-12-24 and thinks
+> they work, but they haven't been checked one by one:
 > see [Known problems](#known-problems).
 
 ![Approximate preview of four looks](preview.jpg)

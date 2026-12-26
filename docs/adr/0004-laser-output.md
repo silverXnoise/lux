@@ -1,6 +1,6 @@
 # ADR 0004: Laser output through Libera
 
-- **Status:** Proposed (Phase 2, issue #58)
+- **Status:** Accepted, merged 2026-12-25 (Phase 2, issue #58)
 - **Date:** 2026-12-23
 
 ## Context

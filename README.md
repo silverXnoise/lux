@@ -29,7 +29,7 @@ N/A
 
 ## Build/Install Instructions
 
-Would be nice.
+Would be nice. Until there are proper ones, [docs/dev-setup.md](docs/dev-setup.md) covers building Lux and running the examples, and [docs/roadmap.md](docs/roadmap.md) says what works so far.
 
 ## License
 
