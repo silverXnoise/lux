@@ -18,7 +18,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use super::{Adapter, BoxFuture};
-use crate::bus::{Bus, Event};
+use crate::bus::{Bus, Event, Subscription};
 use crate::show::DeviceConfig;
 
 pub type Sender = Arc<dyn Fn(u16, &[u8]) -> anyhow::Result<()> + Send + Sync>;
@@ -122,7 +122,8 @@ impl Stats {
 
 pub struct OlaAdapter {
     name: String,
-    bus: Bus,
+    /// Taken at creation, so events sent before `run` gets going count too.
+    events: Subscription,
     universe: u16,
     fps: f64,
     keepalive: Duration,
@@ -131,17 +132,17 @@ pub struct OlaAdapter {
 }
 
 impl OlaAdapter {
-    pub fn new(name: &str, cfg: &DeviceConfig, bus: Bus) -> Self {
+    pub fn new(name: &str, cfg: &DeviceConfig, bus: Bus) -> anyhow::Result<Self> {
         let host = cfg.str("host").unwrap_or("localhost:9090");
-        Self {
+        Ok(Self {
             name: name.to_owned(),
-            bus,
+            events: bus.subscribe(&format!("/dmx/out/{name}/*"), 4096, format!("dmx:{name}"))?,
             universe: cfg.f64("universe").unwrap_or(1.0) as u16,
             fps: cfg.f64("fps").unwrap_or(40.0).clamp(1.0, 1000.0),
             keepalive: Duration::from_secs_f64(cfg.f64("keepalive").unwrap_or(1.0).max(0.05)),
             sender: Mutex::new(http_sender(host, Duration::from_millis(500))),
             stats: Mutex::default(),
-        }
+        })
     }
 
     /// Swap the frame sender (tests, simulators).
@@ -157,11 +158,6 @@ impl Adapter for OlaAdapter {
 
     fn run(self: Arc<Self>) -> BoxFuture {
         Box::pin(async move {
-            let sub = self.bus.subscribe(
-                &format!("/dmx/out/{}/*", self.name),
-                4096,
-                format!("dmx:{}", self.name),
-            )?;
             let mut frame = DmxFrame::default();
             let mut tick = tokio::time::interval(Duration::from_secs_f64(1.0 / self.fps));
             tick.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
@@ -174,7 +170,7 @@ impl Adapter for OlaAdapter {
             let mut last_fail_log: Option<Instant> = None;
             loop {
                 tokio::select! {
-                    ev = sub.recv() => {
+                    ev = self.events.recv() => {
                         if let Err(e) = frame.apply(&ev) {
                             tracing::warn!(device = %self.name, error = %e, "bad DMX event");
                         }
@@ -236,7 +232,7 @@ mod tests {
             r#"{{"adapter":"ola","fps":200,"keepalive":{keepalive}}}"#
         ))
         .unwrap();
-        let a = Arc::new(OlaAdapter::new("rig", &cfg, bus.clone()));
+        let a = Arc::new(OlaAdapter::new("rig", &cfg, bus.clone()).unwrap());
         let sent = Arc::new(Mutex::new(Vec::new()));
         let s2 = sent.clone();
         a.set_sender(Arc::new(move |u, d| {

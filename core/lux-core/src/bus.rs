@@ -308,6 +308,16 @@ impl Subscription {
         &self.inner.name
     }
 
+    /// Drop queued events created more than `age` ago. For outputs that were down
+    /// for a while and shouldn't replay everything they missed.
+    pub fn discard_older_than(&self, age: Duration) {
+        self.inner
+            .queue
+            .lock()
+            .expect("bus queue poisoned")
+            .retain(|ev| ev.ts.elapsed() <= age);
+    }
+
     /// Take everything currently queued.
     pub fn drain(&self) -> Vec<Event> {
         self.inner

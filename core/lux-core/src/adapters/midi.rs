@@ -27,7 +27,7 @@
 use std::sync::{Arc, Mutex};
 
 use super::{Adapter, BoxFuture};
-use crate::bus::{Bus, Event};
+use crate::bus::{Bus, Event, Subscription};
 use crate::clock::{
     Clock, MIDI_CLOCK, MIDI_CONTINUE, MIDI_SPP, MIDI_START, MIDI_STOP, MidiClockIn,
 };
@@ -107,17 +107,24 @@ pub struct MidiAdapter {
     #[cfg_attr(not(feature = "midi"), allow(dead_code))]
     cfg: DeviceConfig,
     bus: Bus,
+    #[cfg_attr(not(feature = "midi"), allow(dead_code))]
+    outgoing: Subscription,
     clock_in: Arc<Mutex<Option<MidiClockIn>>>,
 }
 
 impl MidiAdapter {
-    pub fn new(name: &str, cfg: &DeviceConfig, bus: Bus) -> Self {
-        Self {
+    pub fn new(name: &str, cfg: &DeviceConfig, bus: Bus) -> anyhow::Result<Self> {
+        Ok(Self {
             name: name.to_owned(),
             cfg: cfg.clone(),
+            outgoing: bus.subscribe(
+                &format!("/midi/out/{name}/..."),
+                1024,
+                format!("midi-out:{name}"),
+            )?,
             bus,
             clock_in: Arc::default(),
-        }
+        })
     }
 
     /// Handle one incoming message: clock bytes drive the clock, the rest is published.
@@ -227,11 +234,7 @@ impl MidiAdapter {
             .await
             .map_err(|_| anyhow::anyhow!("MIDI thread exited"))??;
 
-        let sub = self.bus.subscribe(
-            &format!("/midi/out/{}/...", self.name),
-            1024,
-            format!("midi-out:{}", self.name),
-        )?;
+        self.outgoing.discard_older_than(super::LATE);
         let clock_sub = if want_out && self.cfg.bool("send_clock").unwrap_or(false) {
             Some(self.bus.subscribe(
                 MidiClockOut::PATTERN,
@@ -244,10 +247,10 @@ impl MidiAdapter {
         loop {
             let bytes = match &clock_sub {
                 Some(cs) => tokio::select! {
-                    ev = sub.recv() => event_to_bytes(&self.name, &ev),
+                    ev = self.outgoing.recv() => event_to_bytes(&self.name, &ev),
                     ev = cs.recv() => MidiClockOut::byte_for(&ev).map(|b| vec![b]).ok_or_else(String::new),
                 },
-                None => event_to_bytes(&self.name, &sub.recv().await),
+                None => event_to_bytes(&self.name, &self.outgoing.recv().await),
             };
             match bytes {
                 Ok(b) => {
@@ -355,7 +358,7 @@ mod tests {
         let notes = bus.subscribe("/midi/in/pads/...", 64, "").unwrap();
         let clock = Clock::new(bus.clone(), 120.0, 4);
         let cfg: DeviceConfig = serde_json::from_str(r#"{"adapter":"midi"}"#).unwrap();
-        let a = MidiAdapter::new("pads", &cfg, bus);
+        let a = MidiAdapter::new("pads", &cfg, bus).unwrap();
         a.follow_clock(clock.clone());
         a.dispatch(&[MIDI_START]);
         for _ in 0..24 {

@@ -30,8 +30,7 @@ mappings:
       - { set: /osc/out/ma3/Page1/Fader207, value: "0" }
       - { set: /log/out/console/bar, value: "value + 1" }
 
-  # A look every four bars: press on beat 2, release on beat 3. Beat 1 of the
-  # very first bar goes out before the OSC output is listening.
+  # A look every four bars: press on beat 2, release on beat 3.
   - on: /clock/beat
     when: "(a2 == 1 || a2 == 2) && a1 % 24 == 0"
     do: { set: /osc/out/ma3/Page1/Key301, value: "if(a2 == 1, 1, 0)" }
