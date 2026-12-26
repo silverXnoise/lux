@@ -1,0 +1,17 @@
+name = "Laser chase"
+about = "A line of light runs over the cubes, and the big cube is outlined on every hit. Two drawn laser paths"
+
+[[clips]]
+name = "laser chase"
+effect = "rake"
+bars = 4
+kicks = "x...x...x...x..."
+snares = "........x......."
+lasers = "none"
+laser_level = [1, 1]
+laser_colours = [[1, 1, 1], [0.100000001, 0.800000012, 1]]
+flash = 0
+level = 0.419999987
+nodes = [{ type = "LuxProjectors", name = "Projectors", uid = "Projectors", at = [420, 120], values = { front = 1, left = 1, right = 1 } }, { type = "LuxLasers", name = "Lasers", uid = "Lasers", at = [420, -120], values = {  } }, { type = "LuxEffect", name = "Effect", uid = "Effect", at = [60, 200], effect = "rake", values = { bars_each = 4, way = 1, relief = 0.55, near = 0.45, reach = 1.3, pulse = 0.4, light = [1.5, 1.7, 1.9] } }, { type = "LuxLook", name = "Laser look", uid = "Laser look", at = [60, -160], look = "none", values = {  } }, { type = "LuxPathNode", name = "Laser path", uid = "Laser path", at = [60, -590], path = "Zigzag", values = { level = 1 } }, { type = "LuxPathNode", name = "Laser path.001", uid = "Laser path 2", at = [60, -920], path = "Big cube edge", values = { level = 1 } }]
+paths = [{ name = "Zigzag", lines = [[[-3.4, -1.063, 0.6], [-2.2, -0.25, 2.9], [-0.9, -1.266, 1.2], [0.3, -0.86, 2.6], [1.6, -1.672, 0.8], [3.3, -0.656, 2.7]]], colour = [0.8, 0.9, 1], level = 1, start = 0, end = 1, motion = "chase", bars = 1, length = 0.349999994, laser = "auto", air = false }, { name = "Big cube edge", lines = [[[-0.59, -1.35, 0.43], [1, -1.35, 0.43], [1, -1.35, 2.01], [-0.59, -1.35, 2.01], [-0.59, -1.35, 0.43]]], colour = [1, 0.12, 0.08], level = 1, start = 0, end = 1, motion = "hits", bars = 1, length = 0.25, laser = "auto", air = false }]
+links = [["Effect", "Picture", "Projectors", "Picture"], ["Laser look", "Light", "Lasers", "Light"], ["Laser path", "Light", "Lasers", "Light"], ["Laser path.001", "Light", "Lasers", "Light"]]

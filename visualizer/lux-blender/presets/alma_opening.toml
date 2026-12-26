@@ -1,0 +1,19 @@
+name = "Alma opening"
+about = "Breathing fog, then cubes that gather and slam home. 12 bars"
+
+[[clips]]
+name = "breath"
+effect = "breath"
+bars = 8
+laser_level = [1, 1]
+laser_colours = [[1, 1, 1], [0.100000001, 0.800000012, 1]]
+flash = 0
+fade_in = 1.5
+
+[[clips]]
+name = "gather"
+effect = "gather"
+bars = 4
+laser_level = [1, 1]
+laser_colours = [[1, 1, 1], [0.100000001, 0.800000012, 1]]
+flash = 0

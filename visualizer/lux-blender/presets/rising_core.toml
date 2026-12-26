@@ -1,0 +1,14 @@
+name = "Rising core"
+about = "The big cube wakes and grows brighter over 8 bars. Made with keyframes"
+
+[[clips]]
+name = "rising core"
+effect = "core"
+bars = 8
+kicks = "x...x...x...x..."
+snares = "........x......."
+laser_level = [1, 1]
+laser_colours = [[1, 1, 1], [0.100000001, 0.800000012, 1]]
+flash = 2
+level = 1
+keys = [{ what = "lux_clip.level|0", points = [[0, 0.15, "BEZIER"], [411, 1, "BEZIER"]] }, { what = "lux_clip.flash|0", points = [[0, 0, "BEZIER"], [411, 2, "BEZIER"]] }]

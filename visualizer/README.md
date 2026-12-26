@@ -12,6 +12,8 @@ without the real rig. The stage, patch, looks and videos all come from
 | [`isam-master/`](isam-master/README.md) | The approved copy of that show. Copy it to start a new one, and don't edit it. |
 | [`alma/`](alma/README.md) | The same elements, in time with a music track |
 | [`cube-wall/`](cube-wall/README.md) | Every effect from these shows as a template, and the shows for `nowhere.mp3` and `drive.mp3`. Start new shows for this set here. |
+| [`lux-blender/`](lux-blender/README.md) | A Blender plugin for making cube wall shows: presets, keyframes, nodes, video mapping and drawn laser paths |
+| [`lux-mcp/`](lux-mcp/README.md) | Lets Claude make a show with you, in Blender and Beam |
 
 ## Play a show in Beam
 

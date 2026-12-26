@@ -1,0 +1,22 @@
+name = "Nowhere galaxy"
+about = "A galaxy turns over the wall, and what follows it in Nowhere"
+
+[[clips]]
+name = "galaxy"
+effect = "galaxy"
+bars = 8
+kicks = ""
+transition = "zoom"
+transition_seconds = 0.899999976
+settings = { drift = 0.12, rush = 4.2, push = 0 }
+laser_level = [0.100000001, 1]
+laser_colours = [[1, 1, 1], [0.699999988, 0.400000006, 1]]
+flash = 0
+
+[[clips]]
+name = "galaxy"
+effect = "galaxy"
+bars = 8
+laser_level = [1, 1]
+laser_colours = [[1, 1, 1], [0.699999988, 0.400000006, 1]]
+flash = 0.800000012

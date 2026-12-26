@@ -1,0 +1,14 @@
+schema_version = "1.0.0"
+id = "lux"
+version = "0.1.0"
+name = "Lux"
+tagline = "Make light shows for projectors and lasers, and see them in Beam"
+maintainer = "Lux"
+type = "add-on"
+blender_version_min = "5.1.0"
+license = ["SPDX:GPL-3.0-or-later"]
+tags = ["Animation", "Lighting", "Node"]
+
+[permissions]
+files = "Reads effects and shows from the Lux folder, and writes videos for Beam"
+network = "Sends the live preview to Beam, and lets the Lux MCP server connect, on this PC only"

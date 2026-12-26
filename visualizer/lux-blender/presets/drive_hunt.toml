@@ -1,0 +1,24 @@
+name = "Drive hunt"
+about = "Something hunts across the cubes. Sharp, for hard drums"
+
+[[clips]]
+name = "hunt"
+effect = "hunt"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.449999988
+laser_level = [1, 1]
+laser_colours = [[0.600000024, 0.610000014, 0.620000005], [0.879999995, 0.899999976, 0.920000017]]
+flash = 0
+level = 0.660000026
+
+[[clips]]
+name = "blinds"
+effect = "blinds"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+laser_level = [1, 1]
+laser_colours = [[0.600000024, 0.610000014, 0.620000005], [0.879999995, 0.899999976, 0.920000017]]
+flash = 0
+level = 0.620000005

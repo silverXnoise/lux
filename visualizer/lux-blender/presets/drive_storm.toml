@@ -1,0 +1,41 @@
+name = "Drive storm"
+about = "A far storm, a fire inside the wall, then rain. Cold and slow. 16 bars"
+
+[[clips]]
+name = "storm"
+effect = "storm"
+bars = 8
+kicks = "x............... ........x......."
+snares = ""
+transition = "sink"
+transition_seconds = 2
+settings = { speed = 0.35, shape = 0.55, size = 0.8 }
+laser_level = [1, 1]
+laser_colours = [[0.600000024, 0.610000014, 0.620000005], [0.879999995, 0.899999976, 0.920000017]]
+flash = 0
+level = 0.5
+
+[[clips]]
+name = "simmer"
+effect = "simmer"
+bars = 4
+transition = "sink"
+transition_seconds = 2
+settings = { low_end = 0.15, high_end = 0.36, drifting = 0.3 }
+laser_level = [1, 1]
+laser_colours = [[1, 0.119999997, 0.02], [0.600000024, 0.039999999, 0.01]]
+flash = 0
+level = 0.5
+
+[[clips]]
+name = "rain"
+effect = "rain"
+bars = 4
+notes = "x...x........... ......x...x....."
+transition = "sink"
+transition_seconds = 1.600000024
+settings = { heavy = 0.7, behind = [0.9, 1, 1.1] }
+laser_level = [1, 1]
+laser_colours = [[0.600000024, 0.610000014, 0.620000005], [0.879999995, 0.899999976, 0.920000017]]
+flash = 0
+level = 0.620000005
