@@ -4,9 +4,15 @@ The same virtual stage in four apps, so Lux shows can be built and checked
 without the real rig. The stage, patch, looks and videos all come from
 [`grandma3/`](grandma3/README.md), and one Lux show can drive the first three.
 
-**We use Beam to play shows and Blender to design content for them.** The current
-show is [`isam/`](isam/README.md): mapped cubes, lasers and video after Amon
-Tobin's ISAM. The rest of this page is the comparison that led there.
+**We use Beam to play shows and Blender to design content for them.**
+
+| Folder | What it is |
+|---|---|
+| [`isam/`](isam/README.md) | Mapped cubes, lasers and video after Amon Tobin's ISAM, with the Blender stage |
+| [`isam-master/`](isam-master/README.md) | The approved copy of that show. Copy it to start a new one, and don't edit it. |
+| [`alma/`](alma/README.md) | The same elements, in time with a music track |
+
+The rest of this page is the comparison that led there.
 
 ![The ISAM-style show in Beam](isam/preview.jpg)
 

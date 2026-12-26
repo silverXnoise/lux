@@ -1,0 +1,29 @@
+# Alma: the mapped cubes and lasers, in step with visualizer/alma.mp3.
+# Start Beam and visualizer/alma/player.py first: see README.md.
+#
+# The track is a steady 88 BPM. Lux's bar 0 is a silent count-in, so from bar 1
+# on Lux and the music are in step: Lux bar = music bar + 1.
+lux_show: 1
+name: Alma
+clock: { bpm: 88 }
+devices:
+  player: { adapter: osc, send: "127.0.0.1:8010" }
+  console: { adapter: log }
+mappings:
+  # Clock beat args: a0 = beat, a1 = bar, a2 = beat in bar (all from 0).
+  # Start the track. The beat number goes along, so a late start still lines up,
+  # and the player ignores the repeats.
+  - on: /clock/beat
+    when: "a1 == 0"
+    do: { emit: /osc/out/player/alma/play, args: ["a2"] }
+
+  # The picture drops back for the bar before each change, and the lasers carry it.
+  - on: /clock/beat
+    do:
+      - set: /osc/out/player/alma/projector
+        value: "if(a1 == 18 || a1 == 24 || a1 == 36 || a1 == 50 || a1 == 56 || a1 == 68, 0.25, 1)"
+      # Lasers full on the kick and snare (beats 1 and 3), softer between.
+      - set: /osc/out/player/alma/laser
+        value: "if(a1 >= 13 && a1 < 69 && a2 % 2 == 1, 0.65, 1)"
+  - on: /clock/bar
+    do: { set: /log/out/console/music_bar, value: "value - 1" }
