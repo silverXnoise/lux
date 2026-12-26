@@ -7,14 +7,26 @@ shows you what it made, and asks you to choose with buttons in the Lux tab.
 ## Set it up
 
 You need [uv](https://docs.astral.sh/uv/) and the Lux plugin's
-[requirements](../lux-blender/README.md#install). From the top folder of this repository:
+[requirements](../lux-blender/README.md#install).
+
+**In the Claude desktop app**, save this as `.mcp.json` in the top folder of this
+repository, then start a new Code session there and allow the `lux` server:
+
+```json
+{
+  "mcpServers": {
+    "lux": { "command": "uv", "args": ["run", "visualizer/lux-mcp/server.py"] }
+  }
+}
+```
+
+**With the `claude` command**, run this from the top folder instead:
 
 ```powershell
 claude mcp add --scope user lux -- uv run "$PWD\visualizer\lux-mcp\server.py"
 ```
 
-Start a new Claude Code session and ask it to open Blender. For another MCP client,
-use the same `uv run` command.
+Then ask Claude to open Blender. Another MCP client can use the same `uv run` command.
 
 ## Guided workflows
 
