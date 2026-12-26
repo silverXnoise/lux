@@ -1,0 +1,53 @@
+# The Alma show, made only from templates. It is also the example for a show
+# with a track: start, bpm and the bars line the clips up with the music, and
+# brightness follows how loud the track sounds.
+name = "Alma from templates"
+track = "../../alma.mp3"
+bpm = 88
+start = 0.375  # seconds into the file where bar 0 begins
+
+[[clips]]
+effect = "breath"
+bars = 8
+fade_in = 1.5
+
+[[clips]]
+effect = "gather"  # slams home on the first drum
+bars = 4
+
+[[clips]]
+effect = "spin"
+bars = 12
+laser_level = 0.6
+
+[[clips]]
+effect = "pulse"
+bars = 12
+laser_level = 0.7
+
+[[clips]]
+effect = "rooms"
+bars = 8
+dark_end = 0.25  # dark for one beat before the big drop
+laser_level = 0.85
+
+[[clips]]
+effect = "blaze"
+bars = 12
+
+[[clips]]
+effect = "flip"
+bars = 12
+
+[[clips]]
+effect = "tumble"  # on the last drum hit
+bars = 2
+
+[[clips]]
+effect = "notes"
+bars = 15.5
+fade_out = 3.5
+# One x for each soft note in the track, 16 steps to a bar.
+notes = """.......x.......x ................ .......x...x...x ...............x ....x..x.......x .............x.x ...............x
+           ........x......x .......x.......x ...............x ............x..x ................ ........x.......
+           ................ x............... ................"""

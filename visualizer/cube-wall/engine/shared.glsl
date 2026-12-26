@@ -1,0 +1,105 @@
+// Tools for every picture. build.py puts this in front of each picture.glsl.
+//
+// A picture is `vec3 picture(Hit h, float t)`: the light on one spot of the set.
+//   h.at     the spot, as if its cube were at rest (metres: x across, y away, z up)
+//   h.now    where the spot is this moment, while its cube moves
+//   h.n      which way it faces          h.edge   distance to the nearest cube edge
+//   h.id     the cube's number           h.solid  0 to 1, how solid the cube is
+//   h.big    true on the big cube
+out vec4 colour;
+uniform sampler2D home, facing, place, real;
+uniform float time, span, done;         // seconds into the clip, its length, and 0 to 1 through it
+uniform float bar;                      // seconds in a bar
+uniform float kick, snare, hat;         // 1 on each hit, fading to 0
+uniform float kicks, snares, hits;      // how many so far
+uniform float notes, note;              // how many notes so far, and seconds since the last
+uniform float breath, loud;             // 0 to 1
+uniform float side, gain, flash, seam, hue;
+uniform vec3 tint;
+
+struct Hit { vec3 at, now, n; float edge, id, solid; bool big; };
+
+float beat() { return bar / 4.; }
+float hit(float t, float decay) { return exp(-fract(t / beat()) * decay); } // a kick on every beat
+float line(float d, float w) { return exp(-pow(d / w, 2.)); }
+float grid(Hit h) { return line(max(h.edge, 0.), .010) + .18 * line(max(h.edge, 0.), .035); }
+
+float shadow(vec3 at, vec3 n, vec3 to) {
+  int i; vec3 m;
+  strike(at + n * .004, to, 30., i, m);
+  return i < 0 ? 1. : 0.;
+}
+
+// Pale cubes with white edges under one hard, moving light.
+vec3 cubes(Hit h, vec3 sun, float ambient) {
+  float lit = max(dot(h.n, sun), 0.);
+  if (lit > 0.) lit *= shadow(h.now, h.n, sun);
+  float grain = .9 + .2 * noise(h.at * 9. + h.id);
+  vec3 face = vec3(.30, .37, .45) * grain * (h.big ? .75 : 1.);
+  vec3 c = face * (ambient * (.6 + .4 * h.n.z) * vec3(.55, .75, 1.2) + lit * vec3(1.15, 1.12, 1.05));
+  return c + vec3(.8, .92, 1.) * grid(h) * (.35 + .75 * lit + ambient);
+}
+
+vec3 sparks(vec2 p, float t, float size, float amount) {
+  vec3 c = vec3(0);
+  for (int k = 0; k < 3; k++) {
+    vec2 q = p * (9. + 5. * float(k)) + vec2(float(k) * 7.3, -t * (.35 + .2 * float(k)));
+    vec2 i = floor(q), f = fract(q) - .5 - (hash2(i) - .5) * .7;
+    float on = step(1. - amount, hash(i + 3.1));
+    float tw = pow(.5 + .5 * sin(t * (3. + 5. * hash(i + 8.)) + 40. * hash(i)), 3.);
+    c += on * tw * exp(-dot(f, f) / size);
+  }
+  return c;
+}
+
+// Something soft and dark that breathes around the big cube. It ignores the
+// cubes on purpose: no faces, no edges.
+vec3 fog(Hit h, float t, float air) {
+  vec2 q = h.at.xz - vec2(RESTS[int(booth)].xz);
+  float away = length(q * vec2(.8, 1.));
+  vec2 p = q * (.62 - .14 * air); // it swells as it breathes in
+  vec2 w = vec2(fbm(vec3(p * .9, t * .07)), fbm(vec3(p * .9 + 7.3, t * .06)));
+  float f = fbm(vec3(p * 1.1 + 2.2 * w, t * .09));
+  float body = smoothstep(.55, -.75, (away - mix(.7, 3.4, air)) * .55 + (f - .5) * 1.6);
+  float heart = exp(-away * away / mix(.35, 1.9, air));
+  vec3 c = mix(vec3(.010, .020, .085), vec3(.030, .150, .300), smoothstep(.35, .75, f)) * body * (.35 + 1.25 * air);
+  return c + vec3(.05, .16, .34) * heart * air * (.4 + f) + vec3(.12, .05, .22) * pow(f, 4.) * body * 2.;
+}
+
+vec3 flames(Hit h, float t) {
+  vec3 p = h.at * vec3(.6, .35, .55);
+  vec3 q = vec3(fbm(p * 2. + vec3(0, t * .17, -t * .2)), fbm(p * 2. + vec3(3.1, 7.7, t * .14)), fbm(p * 2.2 - t * .1));
+  float f = fbm(p * 1.3 + 1.5 * q + vec3(0, 0, -t * .25));
+  float vein = pow(1. - abs(2. * fbm(p * 2.6 + 1.2 * q + vec3(0, t * .2, -t * .3)) - 1.), 14.);
+  float swell = .06 * sin(6.2832 * t / (2. * bar) + h.at.x);
+  vec3 c = mix(vec3(.35, .012, .01), vec3(1.0, .20, .13), smoothstep(.30, .47, f + swell));
+  c = mix(c, vec3(1.35, .52, .30), smoothstep(.44, .58, f + swell));
+  c = mix(c, vec3(2.1, 1.75, 1.35), smoothstep(.55, .74, f + swell));
+  c += vec3(1.8, 1.0, .5) * vein * .8;
+  return c * (.5 + .4 * abs(h.n.y) + .3 * max(h.n.z, 0.)) * 1.05;
+}
+
+vec3 tracks(Hit h, float t) {
+  float col = floor(h.at.x / cell + 40.), third = floor(h.at.x / cell * 6.);
+  // Light bars fall down the columns.
+  float speed = .6 + 1.6 * hash(col * 3.7);
+  float fall = fract(h.at.z / setHeight * .7 + t * speed / span * 8. + hash(col));
+  float bars = pow(fall, 5.) * step(.35, hash(third + floor(t / beat()) * .37)) * step(.25, abs(h.n.y) + .3);
+  // Straight tracks run over the faces and turn corners at 45 degrees.
+  vec2 q = h.at.xz + vec2(h.at.y, h.at.y * .5);
+  float bend = abs(fract(q.x * .42) - .5) * 1.6, lane = (q.y + bend) * 11.;
+  float id = floor(lane), run = fract(q.x * .3 + hash(id) * 9. + t * (hash(id + 4.) > .5 ? .25 : -.25));
+  float track = line(fract(lane) - .5, .10) * smoothstep(.55, .95, run) * step(.45, hash(id + 1.7));
+  // A flat slab of light climbs on each bar.
+  float slab = line(h.at.z - setHeight * fract(t / bar), .05) + .3 * line(h.at.z - setHeight * fract(t / bar), .25);
+  float part = smoothstep(.0, .1, sin(6.2832 * t / span)); // tracks first, bars after
+  vec3 c = vec3(.45, .75, 1.) * (bars * 2.2 * (1. - .55 * part) + track * 2.4 * (.35 + .65 * part) + slab * .9);
+  c += vec3(.02, .035, .06) + vec3(.35, .6, 1.) * grid(h) * (.12 + .5 * hit(t, 5.) * step(.8, hash(h.id + floor(t / beat()))));
+  return c;
+}
+
+// Beam lifts the dark tones, so bright scenes need more colour and contrast than looks right here.
+vec3 punch(vec3 c, float colour_, float contrast) {
+  float l = dot(c, vec3(.3, .5, .2));
+  return pow(max(mix(vec3(l), c, colour_), 0.), vec3(contrast));
+}

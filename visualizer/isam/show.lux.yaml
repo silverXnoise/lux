@@ -1,0 +1,49 @@
+# The ISAM-style show: mapped cubes and lasers, cued by Lux, played in Beam.
+# Start Beam and visualizer/isam/player.py first: see README.md.
+#
+# Scenes are whole bars at 120 BPM, and their videos are rendered to that tempo.
+lux_show: 1
+name: ISAM cubes
+clock: { bpm: 120 }
+devices:
+  player: { adapter: osc, send: "127.0.0.1:8010" }
+  console: { adapter: log }
+mappings:
+  # Clock beat args: a0 = beat, a1 = bar, a2 = beat in bar (all from 0).
+  # Each cue goes out twice, because the very first beat leaves before the OSC
+  # output is listening. The player ignores a repeat.
+  - on: /clock/beat  # Assemble, 12 bars
+    when: "a2 <= 1 && a1 % 68 == 0"
+    do: { set: /osc/out/player/isam/scene, value: "1" }
+  - on: /clock/beat  # Shadows, 8 bars
+    when: "a2 <= 1 && a1 % 68 == 12"
+    do: { set: /osc/out/player/isam/scene, value: "2" }
+  - on: /clock/beat  # Smoke, 8 bars
+    when: "a2 <= 1 && a1 % 68 == 20"
+    do: { set: /osc/out/player/isam/scene, value: "3" }
+  - on: /clock/beat  # Fire, 8 bars
+    when: "a2 <= 1 && a1 % 68 == 28"
+    do: { set: /osc/out/player/isam/scene, value: "4" }
+  - on: /clock/beat  # Machine, 8 bars
+    when: "a2 <= 1 && a1 % 68 == 36"
+    do: { set: /osc/out/player/isam/scene, value: "5" }
+  - on: /clock/beat  # Windows, 8 bars
+    when: "a2 <= 1 && a1 % 68 == 44"
+    do: { set: /osc/out/player/isam/scene, value: "6" }
+  - on: /clock/beat  # Circuit, 8 bars
+    when: "a2 <= 1 && a1 % 68 == 52"
+    do: { set: /osc/out/player/isam/scene, value: "7" }
+  - on: /clock/beat  # Stars, 8 bars
+    when: "a2 <= 1 && a1 % 68 == 60"
+    do: { set: /osc/out/player/isam/scene, value: "8" }
+
+  # Every fourth bar the picture drops back and the lasers carry the cubes.
+  - on: /clock/beat
+    do:
+      - { set: /osc/out/player/isam/projector, value: "if(a1 % 68 >= 12 && a1 % 4 == 3, 0.25, 1)" }
+      - { set: /osc/out/player/isam/laser, value: "if(a1 % 4 == 3, 1, if(a2 % 2 == 0, 0.85, 0.55))" }
+  # The laser look follows the scene, except for one bar of plotting before each change.
+  - on: /clock/bar
+    do: { set: /osc/out/player/isam/look, value: "if(value % 68 >= 12 && value % 8 == 2, 5, 0)" }
+  - on: /clock/bar
+    do: { set: /log/out/console/bar, value: "value + 1" }
