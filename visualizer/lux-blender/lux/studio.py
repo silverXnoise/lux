@@ -431,7 +431,8 @@ def register():
 
 
 def unregister():
-    bpy.app.handlers.depsgraph_update_post.remove(on_change)
-    bpy.app.handlers.load_post.remove(on_load)
+    for calls, ours in ((bpy.app.handlers.depsgraph_update_post, on_change), (bpy.app.handlers.load_post, on_load)):
+        if ours in calls:  # they can be gone already when Blender closes
+            calls.remove(ours)
     bpy.types.SpaceView3D.draw_handler_remove(_handle.pop(), "WINDOW")
     film.close()
