@@ -4,7 +4,13 @@ The same virtual stage in four apps, so Lux shows can be built and checked
 without the real rig. The stage, patch, looks and videos all come from
 [`grandma3/`](grandma3/README.md), and one Lux show can drive the first three.
 
-**Use Beam.** It looks far better than grandMA3, runs live, and is the only one
+**We use Beam to play shows and Blender to design content for them.** The current
+show is [`isam/`](isam/README.md): mapped cubes, lasers and video after Amon
+Tobin's ISAM. The rest of this page is the comparison that led there.
+
+![The ISAM-style show in Beam](isam/preview.jpg)
+
+**Why Beam.** It looks far better than grandMA3, runs live, and is the only one
 that draws lasers point by point, including Lux's own laser output. Use Blender
 DMX when you want a polished still. Phosphor isn't a stage visualizer, but it is
 a good source of video, mapping and laser drawings to run beside Lux.
@@ -31,10 +37,9 @@ a good source of video, mapping and laser drawings to run beside Lux.
 ## Hurdles
 
 **All of them**
-- Lux can't send DMX over the network by itself. It relies on OLA, which doesn't
-  run on Windows, so Beam and Blender DMX need the stand-in console for now. An
-  Art-Net and sACN adapter in Lux would remove that step and also reach real
-  lights. This is the most useful next piece of work.
+- Beam and Blender DMX get their levels from the stand-in console here, because Lux
+  couldn't send network DMX when these demos were made. PR 69 adds Art-Net and
+  sACN output to Lux, and its sACN has been tried with Beam and works.
 
 **Beam**
 - It is alpha software (0.1.0-alpha.29), so expect changes and rough edges.
