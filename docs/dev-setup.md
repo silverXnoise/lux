@@ -50,7 +50,7 @@ Lux.
 | `adapters/` | Bridges outside the core (laser bridge, Max for Live, scripts) |
 | `tools/` | Development helpers (simulated laser) |
 | `examples/` | Show files to run or copy |
-| `visualizer/` | [grandMA3 test stage](../visualizer/grandma3/README.md) |
+| `visualizer/` | [Show previews in Beam, Blender and grandMA3](../visualizer/README.md) |
 | `firmware/` | Microcontroller firmware (Phase 5–6); the laser controller's is in `inc/ILDAWaveX16V2` |
 | `hardware/` | KiCad and enclosure files (laser controller in Phase 2, the rest in Phase 5–6) |
 | `docs/` | Roadmap, phase docs, ADRs, architecture notes |
