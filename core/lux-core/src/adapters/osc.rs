@@ -14,8 +14,8 @@ use std::sync::{Arc, Mutex};
 use rosc::{OscMessage, OscPacket, OscType};
 use tokio::net::UdpSocket;
 
-use super::{Adapter, BoxFuture};
-use crate::bus::{Bus, Event};
+use super::{Adapter, BoxFuture, LATE};
+use crate::bus::{Bus, Event, Subscription};
 use crate::show::DeviceConfig;
 use crate::value::Value;
 
@@ -60,18 +60,24 @@ pub struct OscAdapter {
     name: String,
     cfg: DeviceConfig,
     bus: Bus,
+    outgoing: Subscription,
     /// Address actually bound (useful with port 0).
     pub bound: Mutex<Option<SocketAddr>>,
 }
 
 impl OscAdapter {
-    pub fn new(name: &str, cfg: &DeviceConfig, bus: Bus) -> Self {
-        Self {
+    pub fn new(name: &str, cfg: &DeviceConfig, bus: Bus) -> anyhow::Result<Self> {
+        Ok(Self {
             name: name.to_owned(),
             cfg: cfg.clone(),
+            outgoing: bus.subscribe(
+                &format!("/osc/out/{name}/..."),
+                1024,
+                format!("osc-out:{name}"),
+            )?,
             bus,
             bound: Mutex::new(None),
-        }
+        })
     }
 
     pub fn bound(&self) -> Option<SocketAddr> {
@@ -112,11 +118,7 @@ impl Adapter for OscAdapter {
                 None => None,
             };
             let prefix = format!("/osc/out/{}", self.name);
-            let sub = self.bus.subscribe(
-                &format!("{prefix}/..."),
-                1024,
-                format!("osc-out:{}", self.name),
-            )?;
+            self.outgoing.discard_older_than(LATE);
             let mut buf = vec![0u8; 65_536];
             loop {
                 tokio::select! {
@@ -127,7 +129,7 @@ impl Adapter for OscAdapter {
                             Err(e) => tracing::warn!(device = %self.name, error = ?e, "bad OSC packet"),
                         }
                     }
-                    ev = sub.recv(), if send.is_some() => {
+                    ev = self.outgoing.recv(), if send.is_some() => {
                         let (sock, target) = send.as_ref().unwrap();
                         let addr = ev.address.strip_prefix(&prefix).filter(|a| !a.is_empty()).unwrap_or("/");
                         let msg = OscPacket::Message(OscMessage { addr: addr.to_owned(), args: ev.args.iter().map(to_osc).collect() });
@@ -155,11 +157,14 @@ mod tests {
     #[tokio::test]
     async fn udp_loopback() {
         let bus = Bus::new();
-        let rx = Arc::new(OscAdapter::new(
-            "rx",
-            &cfg(r#"{"adapter":"osc","listen":"127.0.0.1:0"}"#),
-            bus.clone(),
-        ));
+        let rx = Arc::new(
+            OscAdapter::new(
+                "rx",
+                &cfg(r#"{"adapter":"osc","listen":"127.0.0.1:0"}"#),
+                bus.clone(),
+            )
+            .unwrap(),
+        );
         let rx_task = tokio::spawn(rx.clone().run());
         let port = loop {
             if let Some(a) = rx.bound() {
@@ -168,14 +173,20 @@ mod tests {
             tokio::time::sleep(Duration::from_millis(5)).await;
         };
         let tx_cfg = format!(r#"{{"adapter":"osc","send":"127.0.0.1:{port}"}}"#);
-        let tx = Arc::new(OscAdapter::new("tx", &cfg(&tx_cfg), bus.clone()));
-        let tx_task = tokio::spawn(tx.run());
+        let tx = Arc::new(OscAdapter::new("tx", &cfg(&tx_cfg), bus.clone()).unwrap());
         let inbox = bus.subscribe("/osc/in/rx/...", 16, "").unwrap();
-        tokio::time::sleep(Duration::from_millis(50)).await;
+        // Older than the outage limit, so it must not go out.
+        let mut stale = Event::new("/osc/out/tx/stale", vec![]);
+        if let Some(ts) = stale.ts.checked_sub(LATE * 2) {
+            stale.ts = ts;
+            bus.publish(stale);
+        }
+        // Sent before the output opens, like the first beat of a show.
         bus.emit(
             "/osc/out/tx/lux/go",
             vec![1.into(), 0.5.into(), "hi".into()],
         );
+        let tx_task = tokio::spawn(tx.run());
         let ev = tokio::time::timeout(Duration::from_secs(2), inbox.recv())
             .await
             .unwrap();

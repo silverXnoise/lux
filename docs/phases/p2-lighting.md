@@ -11,6 +11,7 @@
 - [ ] **Fixture model and patching with Open Fixture Library import**: Fixture/channel model, universe patching, and importing fixture definitions from Open Fixture Library.
 - [ ] **Scenes, chases and cue lists with fades**: Scene and chase primitives and an ordered cue list with fade times and follow/wait behaviour.
 - [ ] **Tempo-synced effect generators**: LFOs, function generators and envelopes locked to the master clock, assignable to any fixture parameter.
+- [x] **Art-Net and sACN output**: Lux sends network DMX itself, for visualizers and real lights, without OLA. See [dmx.md](../dmx.md).
 - [ ] **Pixel mapping for LED strips and matrices**: Map effects onto pixel layouts and send to ESP32 nodes over Art-Net, sACN or DDP.
 - [ ] **Color handling**: In Rust with the `palette` crate; luxpy is only a reference for checking results. Per-fixture gamut and white-balance correction so the same color looks consistent across fixtures.
 - [ ] **2D visualizer**: Simple visualizer for programming and testing cues without the physical rig. Until it exists, the [grandMA3 test stage](../../visualizer/grandma3/README.md) and the simulated laser cover some of this.

@@ -16,15 +16,21 @@ use crate::show::DeviceConfig;
 pub mod laser;
 pub mod log;
 pub mod midi;
+pub mod netdmx;
 pub mod ola;
 pub mod osc;
+
+/// How old an event may be and still go out once an OSC or MIDI output opens:
+/// long enough for the first cue of a show, too short to replay an outage.
+const LATE: Duration = Duration::from_secs(2);
 
 pub type BoxFuture = Pin<Box<dyn Future<Output = anyhow::Result<()>> + Send + 'static>>;
 
 /// One device. Talks to the rest of Lux only through the bus.
 ///
 /// Inputs publish under `/<kind>/in/<device>/...`; outputs subscribe to
-/// `/<kind>/out/<device>/...`.
+/// `/<kind>/out/<device>/...`. Outputs subscribe when they are created, not in
+/// `run`, or a show's first cue would be lost while the device is still opening.
 pub trait Adapter: Send + Sync + 'static {
     fn name(&self) -> &str;
     /// Run until done or failed. Called again (on the same instance) after a crash.
@@ -36,11 +42,16 @@ pub trait Adapter: Send + Sync + 'static {
 /// Create the adapter a device config asks for.
 pub fn create(name: &str, cfg: &DeviceConfig, bus: &Bus) -> anyhow::Result<Arc<dyn Adapter>> {
     match cfg.adapter.as_str() {
+        "artnet" | "sacn" => Ok(Arc::new(netdmx::NetDmxAdapter::new(
+            name,
+            cfg,
+            bus.clone(),
+        )?)),
         "laser" => Ok(Arc::new(laser::LaserAdapter::new(name, cfg, bus.clone())?)),
         "log" => Ok(Arc::new(log::LogAdapter::new(name, bus.clone())?)),
-        "midi" => Ok(Arc::new(midi::MidiAdapter::new(name, cfg, bus.clone()))),
-        "ola" => Ok(Arc::new(ola::OlaAdapter::new(name, cfg, bus.clone()))),
-        "osc" => Ok(Arc::new(osc::OscAdapter::new(name, cfg, bus.clone()))),
+        "midi" => Ok(Arc::new(midi::MidiAdapter::new(name, cfg, bus.clone())?)),
+        "ola" => Ok(Arc::new(ola::OlaAdapter::new(name, cfg, bus.clone())?)),
+        "osc" => Ok(Arc::new(osc::OscAdapter::new(name, cfg, bus.clone())?)),
         other => anyhow::bail!("device {name:?}: unknown adapter {other:?}"),
     }
 }

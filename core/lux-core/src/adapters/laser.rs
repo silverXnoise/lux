@@ -34,7 +34,7 @@ use tokio::io::{AsyncBufReadExt, AsyncRead, AsyncWrite, AsyncWriteExt, BufReader
 use tokio::process::{Child, Command};
 
 use super::{Adapter, BoxFuture};
-use crate::bus::{Bus, Event};
+use crate::bus::{Bus, Event, Subscription};
 use crate::laser::{self, Layer, Limiter, Point};
 use crate::show::DeviceConfig;
 
@@ -376,6 +376,9 @@ pub struct LaserAdapter {
     limiter: Limiter,
     connector: Mutex<Connector>,
     picture: Mutex<Picture>,
+    /// Shape and brightness changes. Taken at creation, so the first ones aren't
+    /// lost; `run` subscribes to arming itself, so no old request can arm.
+    changes: Subscription,
     /// The rate in use, which the controller can cap below the configured one.
     rate: AtomicU32,
 }
@@ -387,6 +390,11 @@ impl LaserAdapter {
         let spawn_cfg = cfg.clone();
         Ok(Self {
             name: name.to_owned(),
+            changes: bus.subscribe(
+                &format!("/laser/out/{name}/..."),
+                4096,
+                format!("laser:{name}"),
+            )?,
             bus,
             limiter: Limiter {
                 max_brightness: cfg.max_brightness as f32,
@@ -501,11 +509,6 @@ impl Adapter for LaserAdapter {
                 256,
                 format!("laser-safety:{}", self.name),
             )?;
-            let changes = self.bus.subscribe(
-                &format!("/laser/out/{}/...", self.name),
-                4096,
-                format!("laser:{}", self.name),
-            )?;
             // Disarmed until told otherwise, also after a restart.
             self.report("armed", false);
             let connector = self.connector.lock().expect("poisoned").clone();
@@ -546,7 +549,7 @@ impl Adapter for LaserAdapter {
                             tracing::debug!(device = %self.name, latency_ms = o.elapsed().as_secs_f64() * 1e3, "laser frame");
                         }
                     }
-                    ev = changes.recv() => {
+                    ev = self.changes.recv() => {
                         if matches!(ev.last_part(), "arm" | "blackout") && ev.parts().count() == 4 {
                             continue; // handled above
                         }

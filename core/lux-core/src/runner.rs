@@ -246,8 +246,8 @@ mappings:
             }
         }
         r.replace_adapter("pads", Arc::new(Idle));
-        let pads = MidiAdapter::new("pads", &s.devices["pads"], r.bus.clone());
-        let ola = Arc::new(OlaAdapter::new("rig", &s.devices["rig"], r.bus.clone()));
+        let pads = MidiAdapter::new("pads", &s.devices["pads"], r.bus.clone()).unwrap();
+        let ola = Arc::new(OlaAdapter::new("rig", &s.devices["rig"], r.bus.clone()).unwrap());
         let sent = Arc::new(Mutex::new(Vec::<Vec<u8>>::new()));
         let s2 = sent.clone();
         ola.set_sender(Arc::new(move |_, d| {

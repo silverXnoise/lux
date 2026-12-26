@@ -19,7 +19,7 @@ _As of 2026-12-26. Everything here is on `develop/v0.0.1`._
 ```
  Inputs                        Lux Core                         Outputs
  ------                        --------                         -------
- Ableton Live (Link, OSC) ─┐   ┌───────────────────────────┐   ┌─ DMX / Art-Net / sACN (via OLA)
+ Ableton Live (Link, OSC) ─┐   ┌───────────────────────────┐   ┌─ DMX (via OLA), Art-Net, sACN
  Push 2 (pads, display)  ──┤   │ Clock: Link, MIDI clock,  │   ├─ LED pixels (ESP32: Art-Net/DDP)
  MIDI controllers        ──┼──▶│   MTC/LTC, beat tracker   │──▶├─ MIDI out (patch/preset changes)
  Custom devices          ──┤   │ Event bus (OSC-shaped)    │   ├─ OSC out (Live, other apps)
@@ -51,6 +51,7 @@ Branches: `develop/pN/main` per phase, features on `develop/pN/<feature>`, phase
 - [ ] Fixture model and patching, importing Open Fixture Library definitions
 - [ ] Scenes, chases, cue lists with fades
 - [ ] Effect generators: LFOs, function generators, envelopes, all tempo-synced
+- [x] Art-Net and sACN output from Lux itself ([dmx.md](dmx.md))
 - [ ] Pixel mapping for LED strips/matrices (ESP32 nodes over Art-Net/sACN/DDP)
 - [ ] Color handling in Rust with the `palette` crate (gamut, white balance per fixture); luxpy is only a reference
 - [ ] Simple 2D visualizer for programming without the rig
