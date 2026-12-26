@@ -1,0 +1,26 @@
+# DMX over the network, with no controller or OLA: a dimmer + RGB light on
+# channels 1-4 of universe 1 that pulses on the beat and changes colour each bar.
+#
+#   cargo run --release -p lux -- run examples/network-dmx.lux.yaml
+#
+# It sends to this computer only, for a visualizer such as Beam. To reach real
+# lights, take out `send` (sACN then goes to the whole network) or put the
+# address of the DMX box there. Every option is in docs/dmx.md.
+lux_show: 1
+name: Network DMX
+clock: { bpm: 120 }
+devices:
+  rig: { adapter: sacn, universe: 1, send: "127.0.0.1" }
+  # The same over Art-Net, where the first universe is 0:
+  # rig: { adapter: artnet, universe: 0, send: "127.0.0.1" }
+mappings:
+  # Clock beat args: a0 = beat, a1 = bar, a2 = beat in bar (all from 0).
+  - on: /clock/beat
+    do: { set: /dmx/out/rig/1, value: "255 - a2 * 60" }
+  - on: /clock/bar
+    do:
+      emit: /dmx/out/rig/2 # red, green and blue: channels 2, 3 and 4
+      args:
+        - "if(value % 3 == 0, 255, 0)"
+        - "if(value % 3 == 1, 255, 0)"
+        - "if(value % 3 == 2, 255, 40)"

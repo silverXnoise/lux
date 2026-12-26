@@ -25,8 +25,9 @@ skips them (see `docs/architecture/submodule-audit.md`).
 
 ## DMX output (OLA)
 
-DMX goes through the Open Lighting Architecture daemon, which Lux talks to over
-its HTTP API:
+Lux sends sACN and Art-Net by itself, with nothing to install: see
+[dmx.md](dmx.md). USB DMX interfaces go through the Open Lighting Architecture
+daemon, which Lux talks to over its HTTP API:
 
 - Debian/Ubuntu/Raspberry Pi OS: `sudo apt install ola`
 - macOS: `brew install ola`
@@ -75,6 +76,7 @@ number).
 | `midi` | default `midi` feature (midir; ALSA headers on Linux) | `/midi/in/<dev>/note/<n>`, `cc/<n>`, `pc`, `pitch`, `aftertouch`; same under `/midi/out/<dev>/` |
 | `osc` | nothing | `/osc/in/<dev>/<addr>`, `/osc/out/<dev>/<addr>` |
 | `ola` | a running `olad` (HTTP on :9090) | `/dmx/out/<dev>/<channel> value…` |
+| `sacn`, `artnet` | nothing ([dmx.md](dmx.md)) | `/dmx/out/<dev>/<channel> value…`, `/dmx/out/<dev>/<universe>/<channel> value…` |
 | `laser` | `lux-laser-bridge` (C++, see [lasers.md](lasers.md)) | `/laser/out/<dev>/arm`, `blackout`, `brightness`, `<layer>/<setting>` |
 | `log` | nothing | `/log/out/<dev>/...` |
 

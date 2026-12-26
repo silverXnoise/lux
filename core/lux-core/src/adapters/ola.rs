@@ -91,6 +91,35 @@ pub struct Stats {
     pub latencies: Vec<Duration>,
 }
 
+impl Stats {
+    /// Note the time from an input to the frame that carried it.
+    pub fn record(&mut self, device: &str, latency: Duration) {
+        tracing::debug!(
+            device,
+            latency_ms = latency.as_secs_f64() * 1e3,
+            "DMX frame"
+        );
+        self.latencies.push(latency);
+    }
+
+    /// Log a latency summary, at most every 10 s.
+    pub fn report(&mut self, device: &str, last: &mut Instant) {
+        if last.elapsed() < Duration::from_secs(10) || self.latencies.is_empty() {
+            return;
+        }
+        let mut l = std::mem::take(&mut self.latencies);
+        l.sort();
+        tracing::info!(
+            device,
+            frames = self.frames_sent,
+            p50_ms = l[l.len() / 2].as_secs_f64() * 1e3,
+            max_ms = l[l.len() - 1].as_secs_f64() * 1e3,
+            "DMX latency"
+        );
+        *last = Instant::now();
+    }
+}
+
 pub struct OlaAdapter {
     name: String,
     bus: Bus,
@@ -181,22 +210,9 @@ impl Adapter for OlaAdapter {
                         let mut st = self.stats.lock().expect("poisoned");
                         st.frames_sent += 1;
                         if let Some(o) = origin {
-                            let lat = o.elapsed();
-                            tracing::debug!(device = %self.name, latency_ms = lat.as_secs_f64() * 1e3, "DMX frame");
-                            st.latencies.push(lat);
+                            st.record(&self.name, o.elapsed());
                         }
-                        if last_report.elapsed() >= Duration::from_secs(10) && !st.latencies.is_empty() {
-                            let mut l = std::mem::take(&mut st.latencies);
-                            l.sort();
-                            tracing::info!(
-                                device = %self.name,
-                                frames = st.frames_sent,
-                                p50_ms = l[l.len() / 2].as_secs_f64() * 1e3,
-                                max_ms = l[l.len() - 1].as_secs_f64() * 1e3,
-                                "DMX latency"
-                            );
-                            last_report = Instant::now();
-                        }
+                        st.report(&self.name, &mut last_report);
                     }
                 }
             }
