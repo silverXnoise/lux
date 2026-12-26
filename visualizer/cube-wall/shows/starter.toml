@@ -1,0 +1,39 @@
+# Copy this file to start a new show. `python library.py` lists every template
+# and its settings. README.md explains the rest.
+name = "Starter"
+bpm = 120
+# track = "my-track.mp3"  # beside this file. Without one, the show is silent.
+# start = 0.0             # seconds into the track where bar 0 begins
+
+[[clips]]
+effect = "breath"
+bars = 4
+fade_in = 1
+
+[[clips]]
+effect = "gather"
+bars = 4
+
+[[clips]]
+effect = "spin"
+bars = 4
+kicks = "x.....x...x....."  # 16 steps to a bar, repeated
+snares = "....x.......x..."
+
+[[clips]]
+effect = "flip"
+bars = 4
+lasers = ["spin", "ripple"]  # one after the other
+[clips.settings]
+paint_2 = [0.02, 1.2, 0.9]
+
+[[clips]]
+effect = "smoke"
+bars = 4
+hue = 60  # turn all its colours round the wheel, in degrees
+lasers = "web"
+
+[[clips]]
+effect = "tumble"
+bars = 3
+fade_out = 0.5

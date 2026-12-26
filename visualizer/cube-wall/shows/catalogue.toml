@@ -1,0 +1,73 @@
+# Every effect template in turn, on the same drum pattern. This is where the
+# pictures in README.md come from.
+name = "Catalogue"
+bpm = 100
+
+[[clips]]
+effect = "breath"
+bars = 4
+
+[[clips]]
+effect = "gather"
+bars = 4
+
+[[clips]]
+effect = "spin"
+bars = 4
+
+[[clips]]
+effect = "pulse"
+bars = 4
+
+[[clips]]
+effect = "rooms"
+bars = 4
+
+[[clips]]
+effect = "blaze"
+bars = 4
+
+[[clips]]
+effect = "flip"
+bars = 4
+
+[[clips]]
+effect = "tumble"
+bars = 4
+
+[[clips]]
+effect = "notes"
+bars = 4
+notes = "x.......x....... ....x.......x..."
+
+[[clips]]
+effect = "assemble"
+bars = 8
+
+[[clips]]
+effect = "shadows"
+bars = 4
+
+[[clips]]
+effect = "smoke"
+bars = 4
+
+[[clips]]
+effect = "fire"
+bars = 4
+
+[[clips]]
+effect = "machine"
+bars = 4
+
+[[clips]]
+effect = "windows"
+bars = 4
+
+[[clips]]
+effect = "circuit"
+bars = 4
+
+[[clips]]
+effect = "stars"
+bars = 4
