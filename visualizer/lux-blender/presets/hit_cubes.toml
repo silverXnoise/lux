@@ -1,0 +1,15 @@
+name = "Hit cubes"
+about = "Fire in a few cubes over a dark storm, and other cubes on every hit. Two effects joined with nodes"
+
+[[clips]]
+name = "hit cubes"
+effect = "furnace"
+bars = 4
+kicks = "x...x...x...x..."
+snares = "........x......."
+laser_level = [1, 1]
+laser_colours = [[0.850000024, 0.920000017, 1], [0.600000024, 0.699999988, 0.850000024]]
+flash = 0
+nodes = [{ type = "LuxProjectors", name = "Projectors", uid = "Projectors", at = [420, 120], values = { front = 1, left = 1, right = 1 } }, { type = "LuxLasers", name = "Lasers", uid = "Lasers", at = [420, -120], values = {  } }, { type = "LuxEffect", name = "Effect", uid = "Effect", at = [60, 200], effect = "storm", values = { speed = 0.5, low = 0, low_end = 0.35, shape = 0.8, size = 1, forks = 0, flare = [1.7, 1.85, 2.1], glow = [0.2, 0.23, 0.27] } }, { type = "LuxLook", name = "Laser look", uid = "Laser look", at = [60, -160], look = "auto", values = {  } }, { type = "LuxBeat", name = "beat", uid = "Beat", at = [-240, 260], values = {  } }, { type = "LuxEffect", name = "fire", uid = "Effect 2", at = [-270, 70], effect = "furnace", values = { share = 0.16, big = 1, seconds = 0.5, out = 0.35, ember = [1.7, 0.3, 0.04], white = [2, 1, 0.3] } }, { type = "LuxCubes", name = "choose", uid = "Choose cubes", at = [-300, -120], pick = "0", values = { share = 0.3, seed = 0, rest = 1 } }]
+paths = []
+links = [["Laser look", "Light", "Lasers", "Light"], ["beat", "Hits", "choose", "Seed"], ["fire", "Picture", "choose", "Chosen"], ["Effect", "Picture", "choose", "Others"], ["choose", "Picture", "Projectors", "Picture"]]

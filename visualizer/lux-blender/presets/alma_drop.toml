@@ -1,0 +1,18 @@
+name = "Alma drop"
+about = "Fire over the whole wall, then cubes that flip with the drums. 24 bars"
+
+[[clips]]
+name = "blaze"
+effect = "blaze"
+bars = 12
+laser_level = [1, 1]
+laser_colours = [[1, 0.449999988, 0.050000001], [1, 0.119999997, 0.050000001]]
+flash = 2.400000095
+
+[[clips]]
+name = "flip"
+effect = "flip"
+bars = 12
+laser_level = [1, 1]
+laser_colours = [[1, 1, 1], [0.550000012, 0.150000006, 1]]
+flash = 1.600000024
