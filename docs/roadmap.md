@@ -3,9 +3,16 @@
 
 ## What exists today
 
-- `silverXnoise/lux` has a README (feature wishlist) and nine submodules under `inc/`: OLA, midimonster, PyDMXControl, luxpy, cedarserver, glight, QLC+, and the laser controllers GalvOS and ILDAWaveX16V2.
-- Notion: "Lux - Live Performance Platform" page with the empty **Lux Development** database (Name, Status, ID, GitHub Pull Requests relation).
-- Gear: Ableton Live + Push 2, assorted MIDI controllers, Teensy / ESP32 / nRF boards, assorted LED lights and fixtures.
+_As of 2026-12-26. Everything here is on `develop/v0.0.1`._
+
+- **Core engine (Phase 1, merged 2026-12-25):** a Rust program with a master clock, event bus, YAML show files, a command line, and adapters for MIDI, OSC, DMX through OLA, and logging. Not yet run with a real controller and fixture.
+- **Laser output (first Phase 2 item, merged):** shapes from a show file go to laser controllers through Libera. Tested against a simulated laser only. See [lasers.md](lasers.md).
+- **grandMA3 test stage:** a virtual rig that Lux drives over OSC, for trying shows without fixtures. See [visualizer/grandma3](../visualizer/grandma3/README.md).
+- **Laser controller, chosen but not built:** our fork of ILDAWaveX16V2, on a board laid out in KiCad (#67).
+- **Submodules:** nine under `inc/`, all still in place, plus `inc/ILDAWaveX16` on `main` only. The [audit](architecture/submodule-audit.md) says which should go.
+- **Gear:** Ableton Live + Push 2, assorted MIDI controllers, Teensy / ESP32 / nRF boards, assorted LED lights and fixtures.
+
+**Next:** the rest of Phase 2. The Phase 1 hardware check is still owed. Decisions are listed in [adr/](adr/README.md).
 
 ## Architecture at a glance
 
@@ -30,14 +37,14 @@ Branches: `develop/pN/main` per phase, features on `develop/pN/<feature>`, phase
 
 ### Phase 1: Foundations and core engine
 **Goal:** a skeleton that turns a MIDI note into a light change through the core.
-- [ ] Decide core language (Python for speed of prototyping vs. Rust/C++ for timing) and write it up as an ADR
-- [ ] Decide event bus / IPC (internal OSC, ZeroMQ, or similar) and show-file format (YAML/JSON)
-- [ ] Repo layout (`core/`, `adapters/`, `firmware/`, `hardware/`, `docs/`), dev setup, CI
-- [ ] Audit existing submodules: keep, replace, or drop each (OLA, midimonster, PyDMXControl, luxpy, cedarserver, glight, QLC+)
-- [ ] Master clock with internal tempo + MIDI clock in/out
-- [ ] Adapters MVP: MIDI in/out, OSC in/out, DMX out via OLA
-- [ ] Logging and a CLI to run a show file
-**Exit check:** pressing a pad on a MIDI controller changes a real fixture, with latency logged.
+- [x] Core language: Rust on tokio ([ADR 0001](adr/0001-core-language.md))
+- [x] Event bus and show-file format: in-process bus with OSC-style addresses ([ADR 0002](adr/0002-event-bus.md)), YAML 1.2 ([ADR 0003](adr/0003-show-file-format.md))
+- [x] Repo layout (`core/`, `adapters/`, `firmware/`, `hardware/`, `docs/`), dev setup, CI
+- [x] Audit existing submodules: keep, replace, or drop each (OLA, midimonster, PyDMXControl, luxpy, cedarserver, glight, QLC+)
+- [x] Master clock with internal tempo + MIDI clock in/out
+- [x] Adapters MVP: MIDI in/out, OSC in/out, DMX out via OLA
+- [x] Logging and a CLI to run a show file
+**Exit check:** pressing a pad on a MIDI controller changes a real fixture, with latency logged. _Not run on real hardware yet._
 
 ### Phase 2: Lighting and LED control
 **Goal:** run a full song's light show from a cue list.
@@ -45,9 +52,12 @@ Branches: `develop/pN/main` per phase, features on `develop/pN/<feature>`, phase
 - [ ] Scenes, chases, cue lists with fades
 - [ ] Effect generators: LFOs, function generators, envelopes, all tempo-synced
 - [ ] Pixel mapping for LED strips/matrices (ESP32 nodes over Art-Net/sACN/DDP)
-- [ ] Color handling with luxpy (gamut, white balance per fixture)
+- [ ] Color handling in Rust with the `palette` crate (gamut, white balance per fixture); luxpy is only a reference
 - [ ] Simple 2D visualizer for programming without the rig
-- [ ] RGB galvo laser output through Libera ([lasers.md](lasers.md)), then our own controller board and firmware, commissioning on real hardware, then ILDA, SVG and text content
+- [x] RGB galvo laser output through Libera ([lasers.md](lasers.md)), tested on a simulated laser (#58)
+- [ ] Our own laser controller board and firmware (#67), later in this phase
+- [ ] Laser commissioning on real hardware (#59), after #67
+- [ ] Laser content: ILDA files, SVG, text, and cube outlines drawn by laser (#60)
 **Exit check:** one song plays start to finish from a cue list with beat-synced effects.
 
 ### Phase 3: Ableton Live and Push 2
@@ -73,13 +83,13 @@ Branches: `develop/pN/main` per phase, features on `develop/pN/<feature>`, phase
 - [ ] Device protocol spec (discovery, identity, messages) for all custom hardware
 - [ ] Shared firmware base: Teensy (USB-MIDI), ESP32 (Wi-Fi/ESP-NOW, OSC), nRF (BLE-MIDI)
 - [ ] First prototypes, e.g. foot controller and an instrument-mounted sensor
-- [ ] Schematics/PCBs (KiCad) and enclosures under `hardware/`
+- [ ] Schematics/PCBs (KiCad) and enclosures under `hardware/` (the laser controller board is in Phase 2)
 - [ ] Measure latency and dropout on stage-like RF conditions
 **Exit check:** two custom devices control the show reliably, latency documented.
 
 ### Phase 6: Custom fixtures
 **Goal:** your own LED fixtures in the rig.
-- [ ] Driver board design (ESP32/Teensy), DMX and Art-Net/sACN receive
+- [ ] LED driver board design (ESP32/Teensy), DMX and Art-Net/sACN receive
 - [ ] Power, thermal and safety design notes
 - [ ] Fixture definitions for your own builds (Open Fixture Library format)
 - [ ] Build, burn-in and test a small batch

@@ -1,6 +1,6 @@
 # ADR 0003: Show-file format
 
-- **Status:** Proposed (Phase 1, issue #2)
+- **Status:** Accepted, merged 2026-12-21 (Phase 1, issue #2)
 - **Date:** 2026-12-21 (revised for Rust, ADR 0001)
 
 ## Context
@@ -22,7 +22,7 @@ Options: YAML, JSON, TOML, a SQLite file (QLC+-style XML was ruled out).
   autocompletion, so the two can't drift.
 - The file carries `lux_show: <schema version>` so old files can be migrated.
 - Large or generated data (fixture libraries, pixel maps) can live in separate
-  files referenced with `include:` paths.
+  files referenced with `include:` paths. _Not built yet._
 
 Minimal Phase 1 example:
 

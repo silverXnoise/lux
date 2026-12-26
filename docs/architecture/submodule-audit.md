@@ -20,20 +20,27 @@ being built or imported.
 | `inc/GalvOS` | Andre1Becker/GalvOS | C++ (ESP32-S3) / GPL-3.0, hardware CERN-OHL-S | Beta | **Keep as hardware reference** | Added 2026-12-24 at Steve's request. It was the first plan for the laser controller, until Steve chose ILDAWaveX16V2 on 2026-12-25. |
 | `inc/ILDAWaveX16V2` | stanleyondrus/ILDAWaveX16V2 | C (ESP32-S3 + RP2354) / GPL-3.0 firmware, schematic only for the hardware, not licensed for commercial making | Firmware 0.2.0 (Oct 2026) | **Keep: the laser controller** | Added 2026-12-24, and chosen on 2026-12-25 as Lux's laser controller, changed in our fork as needed. Lux never links it: it talks to the board over the network through Libera, see [ADR 0004](../adr/0004-laser-output.md). |
 
+`main` also has a tenth submodule, `inc/ILDAWaveX16` (our fork of the first,
+fully open version of the board), added there directly on 2026-12-25. It isn't on
+`develop/v0.0.1` yet. It is a possible cleaner starting point for the KiCad board
+(#67). `main` and `develop/v0.0.1` both added submodules, so `.gitmodules` will
+conflict when they merge.
+
 ## Licence note
 
 With the Rust core nothing GPL is linked in: OLA runs as a separate process.
-GalvOS and
-ILDAWaveX16V2 run on their own boards, so their GPL code stays out of Lux too.
+GalvOS and ILDAWaveX16V2 run on their own boards, so their GPL code stays out of
+Lux too. ILDAWaveX16V2's hardware design may not be made or sold commercially
+without its designer's permission, so ask before sharing board files.
 Porting routines from luxpy (GPL-3.0) would carry its licence, so prefer
 clean-room implementations from the published colour science. Pick a project
 licence before any public release.
 
-## Follow-up (not done in this PR)
+## Follow-up
 
-Removing submodules changes every existing clone, so it's a separate,
-reviewable change once these verdicts are agreed:
+Removing submodules changes every existing clone, so it's a separate change.
 
-1. `git rm` the submodules marked **drop** and update `.gitmodules`.
-2. Add the `ola` install step to `docs/dev-setup.md` (issue #3).
-3. Keep links to the forks in `docs/architecture/references.md`.
+- [ ] `git rm` the submodules marked **drop** and update `.gitmodules`. All nine
+  are still there as of 2026-12-26.
+- [ ] Keep links to the forks in `docs/architecture/references.md`.
+- [x] Add the `ola` install step to [dev-setup.md](../dev-setup.md).
