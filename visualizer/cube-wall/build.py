@@ -24,10 +24,11 @@ import master
 import lasers
 import motion
 import stage
-from library import CENTRES, FPS, HERE, N, Now, Show, look, smooth
+from library import CENTRES, FPS, HALVES, HERE, N, WIDTH, Change, Now, Show, look, smooth
 
 _content = master.load("content")
 VIEWS = ["front", "left", "right"]
+DATA = 256  # rows of four numbers an effect's data() can send to its picture
 
 
 # --- Pictures -----------------------------------------------------------------
@@ -40,9 +41,13 @@ def values(now, loud):
         "kick": math.exp(-now.kick_ago * c.effect.DECAY), "snare": math.exp(-now.snare_ago * c.effect.DECAY),
         "hat": math.exp(-(now.beat % 1) * now.BEAT * 9),
         "kicks": now.kicks % 512, "snares": now.snares % 512, "hits": now.hits % 512, "notes": now.notes, "note": first_note,
-        "breath": now.breath, "loud": float(loud), "gain": now.lit * (0.25 + 1.1 * float(loud)),
-        "flash": c.flash * math.exp(-max(0.0, now.t) * 4.5), "seam": float(c.loop), "hue": c.hue, "tint": c.tint,
+        "low": now.low, "voice": now.voice, "hiss": now.hiss, "noisy": now.noise, "breath": now.breath, "loud": float(loud), "gain": now.lit * (0.25 + 1.1 * float(loud)),
+        "flash": c.flash * math.exp(-now.t * 4.5) if now.t >= 0 else 0.0, "seam": float(c.loop), "hue": c.hue, "noir": now.show.noir, "tint": c.tint,
     }
+    if c.effect.uniforms:
+        c = c.effect.uniforms(now)
+        out.update({k: list(map(float, v)) if isinstance(v, (list, tuple, np.ndarray)) else float(v) for k, v in c.items()})
+        c = now.clip
     out.update({k: list(v) if isinstance(v, (list, tuple)) else float(v) for k, v in c.settings.items()})
     return out
 
@@ -58,12 +63,31 @@ def render(show, times, view, folder, codec, stills=None):
     loud = show.loudness()
     names = sorted({c.name for c in show.clips})
     poses = [_content.table((CENTRES, motion.quaternion(motion._axis, np.zeros(N)), np.ones(N)), True)]
-    frames = []
+    frames, extra = [], []
+
+    def one(now, level):
+        f = values(now, level)
+        f.update(picture=names.index(now.clip.name), extra=-1)
+        if now.clip.effect.data:
+            f["extra"] = len(extra)
+            rows = np.zeros((DATA, 4), np.float32)
+            got = np.asarray(now.clip.effect.data(now), np.float32).reshape(-1, 4)[:DATA]
+            rows[:len(got)] = got
+            f["rows"] = len(got)
+            extra.append(rows)
+        return f
+
     for t in times:
         now = Now(show, t)
-        f = values(now, loud[min(len(loud) - 1, round(t * FPS))])
-        f.update(picture=names.index(now.clip.name), pose=0)
-        if now.clip.effect.pose:
+        f = one(now, loud[min(len(loud) - 1, round(t * FPS))])
+        f["pose"] = 0
+        if now.changing:
+            change = Change(now)
+            f["to"] = one(change.b, loud[min(len(loud) - 1, math.ceil(change.b.clip.start * FPS) + 1)])
+            f["over"] = [*map(float, change.w), *change.colour]
+            f["pose"] = len(poses)
+            poses.append(table(change.pose))
+        elif now.clip.effect.pose:
             f["pose"] = len(poses)
             poses.append(table(now.pose()))
         frames.append(f)
@@ -72,7 +96,8 @@ def render(show, times, view, folder, codec, stills=None):
     if view != "front":
         set_["projector"] = stage.SIDE_PROJECTORS[view].tolist()
     (folder / f"poses-{view}.bin").write_bytes(np.concatenate(poses).astype(np.float32).tobytes())
-    job = {"master": str(master.ROOT), "pictures": [str(HERE / "effects" / n / "picture.glsl") for n in names], "frames": frames,
+    (folder / f"extra-{view}.bin").write_bytes(np.concatenate(extra or [np.zeros((DATA, 4), np.float32)]).tobytes())
+    job = {"extra": str(folder / f"extra-{view}.bin"), "master": str(master.ROOT), "pictures": [str(HERE / "effects" / n / "picture.glsl") for n in names], "frames": frames,
            "poses": str(folder / f"poses-{view}.bin"), "size": _content.SIZE if view == "front" else _content.SIDE_SIZE,
            "side": view != "front", "fps": FPS, "supersample": 2, "codec": codec, "out": str(video(show, view)),
            "stills": [str(s) for s in stills] if stills else None, "stage": set_}
@@ -117,8 +142,10 @@ TEMPLATE = lasers.LOOKS.index("template")
 def draw(laser, now, name=None):
     """[(points on the set, rgb)] for one laser. `name` plays a look the show didn't ask for."""
     c = now.clip
-    if not 0 <= now.show_bar < now.show.bars:
+    if not now.show.start <= now.seconds_in < now.show.length:
         return []
+    if now.changing and not name:
+        return crossing(laser, Change(now))
     name = name or c.looks[min(len(c.looks) - 1, int(now.done * len(c.looks)))]
     level = now.lit * (c.laser_level[0] + (c.laser_level[1] - c.laser_level[0]) * float(smooth(now.done, 0, 1)))
     if not name or level < 0.02:
@@ -126,6 +153,19 @@ def draw(laser, now, name=None):
     _current.update(look=look(name), now=now)
     lasers.COLOURS[0] = tuple(map(tuple, c.laser_colours))
     return [(p, tuple(v * level for v in rgb)) for p, rgb in lasers.paths(laser, 0, now.t, TEMPLATE)]
+
+
+def crossing(laser, change):
+    """The lasers during a transition: boxes round the cubes that are changing over."""
+    p, q, solid = change.pose
+    slot = np.clip(((p[:, 0] + WIDTH / 2) / WIDTH * 4).astype(int), 0, 3)
+    near = np.abs(change.w - 0.5)
+    out = []
+    level = max(0.45, change.b.clip.laser_level[0])
+    for i in [i for i in np.argsort(near) if slot[i] == laser and near[i] < 0.42 and solid[i] > 0.4][:7]:
+        k = level * (1 - near[i] * 1.6)
+        out += lasers._box(p[i], HALVES[i], q[i], tuple(min(1.0, v) * k for v in change.colour))
+    return out
 
 
 def _begin(path):
@@ -206,7 +246,7 @@ def main():
         stage.export()
     show = Show(args.show)
     show.dist.mkdir(parents=True, exist_ok=True)
-    print(f"{show.name}: {len(show.clips)} clips, {show.bars:g} bars at {show.bpm:g} BPM, {show.length:.0f} s", flush=True)
+    print(f"{show.name}: {len(show.clips)} clips at {show.bpm:g} BPM, {show.length:.0f} s", flush=True)
     if args.still:
         return stills(show, args.still)
     began = time.perf_counter()

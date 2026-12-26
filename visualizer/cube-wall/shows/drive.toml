@@ -1,0 +1,996 @@
+# A show for "drive.mp3": a black sky, and something in it that is never shown. The
+# light goes missing where it is, and the cubes move as it passes. It comes closer at
+# each key moment: over the melody at 1:36, right on top of the wall when the bass
+# drops out at 2:58, and all through the finale at 4:17. All the while a fire simmers
+# inside the wall, and at 5:02 it goes out.
+#
+# The track is exactly 140 BPM all the way through, so every clip is in bars.
+name = "Drive"
+track = "../../drive.mp3"
+bpm = 140
+start = 0.011
+end = 321.9
+noir = 1  # only cold white and the red of embers, whatever the effects' own colours are
+
+[[drums]]  # bars 32 to 48
+at = 54.8681429
+end = 82.2967143
+kicks = "x...x...x...x..."
+snares = "........x......."
+
+[[drums]]  # bars 56 to 88
+at = 96.0110000
+end = 150.8681429
+kicks = "x...x........... ......x...x....."
+snares = "........x......."
+
+[[drums]]  # bars 88 to 104
+at = 150.8681429
+end = 178.2967143
+kicks = "x...x...x...x..."
+snares = "........x......."
+
+[[drums]]  # bars 107 to 128
+at = 183.4395714
+end = 219.4395714
+kicks = "x...x...x...x..."
+snares = "........x......."
+
+[[drums]]  # bars 128 to 136
+at = 219.4395714
+end = 233.1538571
+kicks = "x...x........... ......x...x....."
+snares = "........x......."
+
+[[drums]]  # bars 136 to 176
+at = 233.1538571
+end = 301.7252857
+kicks = "x...x.......x... x.....x...x....."
+snares = "........x......."
+
+
+# --- 0:00  A dark sky ----------------------------------------------------------
+
+[[clips]]
+effect = "rake"
+bars = 4  # one lamp, very close, very slow
+level = 0.42
+fade_in = 2
+settings = { bars_each = 4, relief = 0.35, pulse = 0, reach = 1.1 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "storm"
+bars = 8  # the sky comes in. Far off, lightning, and a part of the sky that stays dark
+transition = "sink"
+transition_seconds = 2.0
+level = 0.5
+kicks = "x............... ........x......."
+snares = ""
+settings = { speed = 0.35, low = 0, low_end = 0.35, shape = 0.55, size = 0.8 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "simmer"
+bars = 4  # and inside the wall, a fire that has not gone out
+transition = "sink"
+transition_seconds = 2.0
+level = 0.5
+settings = { low_end = 0.15, high_end = 0.36, drifting = 0.3 }
+
+[[clips]]
+effect = "rain"
+bars = 4
+transition = "sink"
+transition_seconds = 1.6
+level = 0.62
+notes = "x...x........... ......x...x....."
+settings = { heavy = 0.7, behind = [0.9, 1.0, 1.1] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "impulse"
+bars = 4  # sparks run to the big cube
+transition = "impulse"
+transition_seconds = 1.5
+level = 0.62
+notes = "x...x........... ......x...x....."
+settings = { to_middle = 1, seconds = 0.9, fog_level = 0.35, spark = [1.6, 1.75, 1.9] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "presence"
+bars = 4  # it passes overhead
+transition = "sink"
+transition_seconds = 1.4
+level = 0.6
+kicks = "x...x........... ......x...x....."
+snares = ""
+settings = { side = -4, side_end = 4, above = 1.5, above_end = 0.5 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "seams"
+bars = 4  # it pushes from behind, harder and harder
+transition = "inward"
+transition_seconds = 0.9
+level = 0.6
+kicks = "x...x........... ......x...x....."
+snares = ""
+settings = { on_hits = 0.5, strain = 1, low_end = 0.3, high_end = 1.9 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+
+# --- 0:55  First drums: every hit is one hard light ----------------------------
+
+[[clips]]
+effect = "strobe"
+bars = 2
+flash = 0.6
+level = 0.72
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "hunt"
+bars = 1  # a light comes down to look
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.66
+settings = { lights = 1 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "blinds"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.62
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "tide"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+level = 0.68
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "pistons"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.55
+settings = { cold = [0.05, 0.055, 0.06], hot = [0.3, 0.33, 0.36] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "split"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.6
+settings = { heat = [1.6, 1.75, 1.9], skin = [0.05, 0.055, 0.06] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "core"
+bars = 2
+transition = "zoom"
+transition_seconds = 0.45
+flash = 0.5
+level = 0.68
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "storm"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+level = 0.66
+settings = { low = 0.3, low_end = 0.5, forks = 1, speed = 0.9 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "strobe"
+bars = 1
+transition = "shuffle"
+transition_seconds = 0.5
+level = 0.72
+settings = { share = 0.6, decay = 7, relief = 0.95 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "overhang"
+bars = 1
+transition = "drop"
+transition_seconds = 0.5
+level = 0.68
+settings = { low = 0.3, high = 0.9, under = [0.05, 0.055, 0.06] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "cascade"
+bars = 1
+transition = "overtake"
+transition_seconds = 0.6
+level = 0.55
+settings = { key = [0.8, 0.88, 0.95], land = [0.05, 0.055, 0.06] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "seams"
+bars = 1
+transition = "inward"
+transition_seconds = 0.5
+level = 0.72
+settings = { on_hits = 1, strain = 1, gap = 0.16 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+
+# --- 1:22  One crash, and it all goes quiet ------------------------------------
+
+[[clips]]
+effect = "shock"
+bars = 1
+flash = 0.7
+level = 0.55
+kicks = "x"
+snares = ""
+fade_out = 0.9
+settings = { speed = 5, cold = [0.05, 0.055, 0.06], hot = [1.6, 1.75, 1.9] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "solo"
+bars = 3  # one cube, one lamp
+level = 0.5
+fade_in = 0.8
+kicks = ""
+snares = ""
+settings = { turn = 0.12 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "presence"
+bars = 2  # it is still there
+transition = "sink"
+transition_seconds = 1.4
+level = 0.55
+kicks = "x...x........... ......x...x....."
+snares = ""
+settings = { side = 3, side_end = -1, above = 1.1, above_end = 0.4 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "simmer"
+bars = 2  # somebody breathes on it
+transition = "inward"
+transition_seconds = 0.9
+level = 0.62
+kicks = "x...x........... ......x...x....."
+snares = ""
+settings = { low_end = 0.3, high_end = 0.9 }
+
+
+# --- 1:36  The melody: red in the cracks ---------------------------------------
+
+[[clips]]
+effect = "fracture"
+bars = 4  # every kick drives them further
+flash = 0.4
+level = 0.64
+settings = { low_end = 0.7, high_end = 3.6 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "hunt"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.68
+settings = { lights = 2 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "slabs"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.62
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "tide"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+level = 0.68
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "storm"
+bars = 2  # lower
+transition = "shuffle"
+transition_seconds = 0.5
+level = 0.7
+settings = { low = 0.4, low_end = 0.7, forks = 1, speed = 1, size = 1.1 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "snake"
+bars = 1
+transition = "ring"
+transition_seconds = 0.5
+level = 0.6
+settings = { heads = 3, speed = 0.8, one = [1.6, 1.75, 1.9], two = [0.92, 0.035, 0.02] }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "furnace"
+bars = 1  # doors open on the fire
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.62
+settings = { share = 0.1 }
+
+[[clips]]
+effect = "presence"
+bars = 2  # the first time it comes down to the wall
+transition = "drop"
+transition_seconds = 0.8
+level = 0.7
+settings = { side = -4, side_end = 3, above = 0.7, above_end = 0.1 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "split"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.62
+settings = { upright = 0, gap = 0.6, heat = [0.92, 0.035, 0.02], skin = [0.05, 0.055, 0.06] }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "simmer"
+bars = 1
+transition = "ring"
+transition_seconds = 0.5
+level = 0.62
+settings = { low_end = 0.6, high_end = 0.75, from_floor = 1 }
+
+[[clips]]
+effect = "fracture"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+level = 0.64
+settings = { low_end = 2.5, high_end = 4, heave = 0.6 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "strobe"
+bars = 1  # red on the snare
+transition = "shuffle"
+transition_seconds = 0.5
+level = 0.7
+settings = { snare_light = [2.0, 0.1, 0.03] }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "rake"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.64
+settings = { bars_each = 0.5, relief = 0.8, reach = 1.8 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "overhang"
+bars = 2  # the top of the wall leans out over the crowd
+transition = "drop"
+transition_seconds = 0.6
+level = 0.7
+settings = { low = 0.1, high = 1.1 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "furnace"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.64
+settings = { share = 0.18, big = 0 }
+
+[[clips]]
+effect = "sweep"
+bars = 1
+transition = "overtake"
+transition_seconds = 0.6
+level = 0.58
+settings = { way = 4, bars_each = 0.5, blade = [1.6, 1.75, 1.9], wake = [0.7, 0.03, 0.01] }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "storm"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+level = 0.74
+settings = { low = 0.6, low_end = 0.9, forks = 1, speed = 1.3, size = 1.25 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "blinds"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.62
+settings = { bars_wide = 0.3, speed = 2, light = [2.0, 0.1, 0.03] }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "simmer"
+bars = 1
+transition = "overtake"
+transition_seconds = 0.6
+level = 0.64
+settings = { low_end = 0.75, high_end = 0.9 }
+
+[[clips]]
+effect = "presence"
+bars = 2  # closer
+transition = "shuffle"
+transition_seconds = 0.5
+level = 0.74
+settings = { side = 4, side_end = -3, above = 0.4, above_end = -0.4, crowd = 0.5 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "seams"
+bars = 2  # it can hardly hold
+transition = "inward"
+transition_seconds = 0.9
+level = 0.72
+settings = { on_hits = 0.8, strain = 1.6, gap = 0.18, low_end = 0.4, high_end = 1.6, light = [2.0, 0.1, 0.03] }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+
+# --- 2:31  The bass: the wall is blown apart, and sucked back in ---------------
+
+[[clips]]
+effect = "blast"
+bars = 2
+flash = 0.8
+level = 0.76
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "strobe"
+bars = 1
+flash = 0.6
+level = 0.76
+settings = { snare_light = [2.0, 0.1, 0.03], share = 0.6 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "furnace"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.7
+settings = { share = 0.2 }
+
+[[clips]]
+effect = "blast"
+bars = 2
+flash = 0.8
+level = 0.78
+settings = { force = 1.15, turn = 1 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "fracture"
+bars = 1
+flash = 0.5
+level = 0.68
+settings = { low_end = 4, high_end = 5, heave = 0.8 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "storm"
+bars = 1
+transition = "ring"
+transition_seconds = 0.5
+level = 0.76
+settings = { low = 0.8, low_end = 0.9, forks = 1, speed = 1.6, size = 1.4 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "blast"
+bars = 2
+flash = 0.8
+level = 0.8
+settings = { force = 1.3, turn = 1.2 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "overhang"
+bars = 1
+flash = 0.5
+level = 0.74
+settings = { low = 0.6, high = 1.3, reach = 2.2 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "simmer"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.72
+settings = { low_end = 1, high_end = 1.1, from_floor = 1 }
+
+[[clips]]
+effect = "blast"
+bars = 2
+flash = 0.8
+level = 0.82
+settings = { force = 1.5, turn = 1.5 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "hunt"
+bars = 1
+flash = 0.5
+level = 0.74
+settings = { lights = 3, wide = 0.7 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "simmer"
+bars = 1  # everything is pulled in, white hot
+transition = "inward"
+transition_seconds = 0.5
+level = 0.76
+settings = { low_end = 0.8, high_end = 1.25, swell = 0.3 }
+
+
+# --- 2:58  The bass drops out: it comes down -----------------------------------
+
+[[clips]]
+effect = "presence"
+bars = 3  # only the sky is left, and then that goes out too
+level = 0.62
+kicks = "x...x..........."
+snares = ""
+settings = { side = -2.5, side_end = 0, above = 1, above_end = -0.9, crowd = 0.6 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "solo"
+bars = 1  # one cube, and four hits
+level = 0.6
+settings = { turn = 0.05, knock = 0.12, out = 1.2, rim = [0.9, 0.03, 0.01] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "storm"
+bars = 2  # the bass is back, and the sky breaks
+flash = 1
+level = 0.86
+settings = { low = 0.8, low_end = 1, forks = 1, speed = 1.6, size = 1.4, shape = 0.9 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+
+# --- 3:08  Under it ------------------------------------------------------------
+
+[[clips]]
+effect = "gears"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.6
+settings = { notch = 0.09, one = [0.8, 0.88, 0.95], two = [0.05, 0.055, 0.06] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "hunt"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.7
+settings = { lights = 3 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "slabs"
+bars = 2
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.68
+settings = { gap_light = [1.6, 1.75, 1.9], travel = 1.2 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "sweep"
+bars = 1
+transition = "overtake"
+transition_seconds = 0.6
+level = 0.6
+settings = { way = 3, bars_each = 0.5, blade = [1.6, 1.75, 1.9], wake = [0.3, 0.33, 0.36] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "snake"
+bars = 1
+transition = "ring"
+transition_seconds = 0.5
+level = 0.62
+settings = { heads = 5, long = 0.07, speed = 1.2, one = [1.6, 1.75, 1.9], two = [0.3, 0.33, 0.36] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "overhang"
+bars = 2
+transition = "drop"
+transition_seconds = 0.6
+level = 0.74
+settings = { low = 0.2, high = 1.2, under = [1.6, 1.75, 1.9] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "pistons"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.6
+settings = { cold = [0.05, 0.055, 0.06], hot = [0.3, 0.33, 0.36], travel = 1.1 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "storm"
+bars = 1
+transition = "ring"
+transition_seconds = 0.5
+level = 0.74
+settings = { low = 0.7, low_end = 0.8, forks = 1, speed = 1.5, size = 1.2 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "strobe"
+bars = 2
+transition = "shuffle"
+transition_seconds = 0.5
+level = 0.76
+settings = { share = 0.7, relief = 1.1, decay = 6 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "blinds"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.66
+settings = { bars_wide = 0.3, speed = 3, tilt = 0.6 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "split"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.66
+settings = { upright = 0, gap = 0.8, heat = [1.6, 1.75, 1.9], skin = [0.05, 0.055, 0.06] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "core"
+bars = 2
+transition = "zoom"
+transition_seconds = 0.45
+level = 0.76
+settings = { turn = 1, swing = 1.3 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "presence"
+bars = 2
+transition = "inward"
+transition_seconds = 0.9
+level = 0.76
+settings = { side = -4, side_end = 0, above = 0.6, above_end = -0.8, crowd = 0.7 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+
+# --- 3:39  Weightless ----------------------------------------------------------
+
+[[clips]]
+effect = "shock"
+bars = 0.5  # two hits, then the lights go out for a moment
+flash = 0.9
+level = 0.74
+snares = ""
+dark_end = 0.2
+settings = { speed = 12, cold = [0.05, 0.055, 0.06], hot = [1.6, 1.75, 1.9] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "float"
+bars = 5.5  # nothing holds the cubes. Under them, only embers
+flash = 0.25
+level = 0.56
+settings = { loose = 0.7, land = 1.6, light = [0.95, 0.16, 0.02], cloud = [0.2, 0.22, 0.24] }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+[[clips]]
+effect = "storm"
+bars = 2  # far off again
+transition = "sink"
+transition_seconds = 1.0
+level = 0.56
+settings = { low = 0, low_end = 0.2, speed = 0.4, size = 0.8 }
+laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
+
+
+# --- 3:53  It starts again, from a spark ---------------------------------------
+
+[[clips]]
+effect = "fracture"
+bars = 2  # the red is back
+transition = "inward"
+transition_seconds = 0.9
+level = 0.6
+settings = { low_end = 0.2, high_end = 1.6 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "hunt"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+level = 0.68
+settings = { lights = 2 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "blinds"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.62
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "simmer"
+bars = 1
+transition = "ring"
+transition_seconds = 0.5
+level = 0.62
+settings = { low_end = 0.45, high_end = 0.6 }
+
+[[clips]]
+effect = "presence"
+bars = 2  # it comes back
+transition = "drop"
+transition_seconds = 0.8
+level = 0.7
+settings = { side = 4, side_end = -3, above = 1.1, above_end = 0 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "slabs"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.66
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "strobe"
+bars = 1
+transition = "shuffle"
+transition_seconds = 0.5
+level = 0.72
+settings = { snare_light = [2.0, 0.1, 0.03] }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "overhang"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.7
+settings = { low = 0.3, high = 1.1 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "furnace"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.68
+settings = { share = 0.2 }
+
+[[clips]]
+effect = "whirl"
+bars = 2  # everything is swept up, and slams home on the bass
+transition = "spiral"
+transition_seconds = 0.7
+level = 0.72
+settings = { glow = [1.6, 1.75, 1.9], turns = 2, tear = 0.8, slam = 0.5 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+
+# --- 4:17  The bass returns: all of it -----------------------------------------
+
+[[clips]]
+effect = "blast"
+bars = 2
+flash = 1
+level = 0.88
+settings = { force = 1.4, turn = 1.2 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "storm"
+bars = 2  # the sky is right on top of the wall
+flash = 0.5
+level = 0.86
+settings = { low = 0.9, low_end = 1.1, forks = 1, speed = 1.8, size = 1.5, shape = 0.9 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "strobe"
+bars = 1
+transition = "shuffle"
+transition_seconds = 0.5
+level = 0.8
+settings = { snare_light = [2.0, 0.1, 0.03], share = 0.6, relief = 1 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "slabs"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.74
+settings = { travel = 1.4 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "fracture"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+level = 0.74
+settings = { low_end = 2, high_end = 5, heave = 0.7 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "furnace"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.76
+settings = { share = 0.28 }
+
+[[clips]]
+effect = "snake"
+bars = 1
+transition = "ring"
+transition_seconds = 0.5
+level = 0.7
+settings = { heads = 5, long = 0.08, speed = 1.2, one = [1.6, 1.75, 1.9], two = [0.92, 0.035, 0.02] }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "presence"
+bars = 2
+transition = "drop"
+transition_seconds = 0.6
+level = 0.84
+settings = { side = -4, side_end = 4, above = 0.2, above_end = -1.1, crowd = 0.8 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "simmer"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+level = 0.8
+settings = { low_end = 1, high_end = 1.15, from_floor = 1, swell = 0.3 }
+
+[[clips]]
+effect = "hunt"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.76
+settings = { lights = 3, wide = 0.75, light = [2.0, 0.1, 0.03] }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "blast"
+bars = 2
+flash = 0.7
+level = 0.88
+settings = { force = 1.6, turn = 1.6 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "blinds"
+bars = 1
+flash = 0.4
+level = 0.74
+settings = { bars_wide = 0.4, speed = 2, light = [2.0, 0.1, 0.03], tilt = 0.6 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "furnace"
+bars = 1
+transition = "overtake"
+transition_seconds = 0.6
+level = 0.78
+settings = { share = 0.35, seconds = 0.3 }
+
+[[clips]]
+effect = "core"
+bars = 2
+transition = "zoom"
+transition_seconds = 0.45
+level = 0.86
+settings = { deep = [2.0, 0.1, 0.03], reach = 3, relief = 1, turn = 1, swing = 1.3 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "storm"
+bars = 1
+transition = "ring"
+transition_seconds = 0.5
+level = 0.86
+settings = { low = 1, low_end = 1.1, forks = 1, speed = 2, size = 1.6, shape = 0.9 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "overhang"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.8
+settings = { low = 0.5, high = 1.4, reach = 2.3 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "fracture"
+bars = 2  # split from end to end
+transition = "ring"
+transition_seconds = 0.5
+flash = 0.4
+level = 0.82
+settings = { low_end = 5, high_end = 6, heave = 1, wide = 0.045 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+[[clips]]
+effect = "whirl"
+bars = 2
+transition = "spiral"
+transition_seconds = 0.7
+level = 0.82
+settings = { glow = [1.9, 0.35, 0.05], turns = 2.6, tear = 0.7, slam = 0.45 }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
+
+
+# --- 5:02  Stopped dead --------------------------------------------------------
+
+[[clips]]
+effect = "cooling"
+bars = 11.77  # it stutters, and goes cold. Then a few last ticks
+flash = 1
+level = 0.6
+fade_out = 0.6
+kicks = [304.7, 306.13, 307.43, 307.66, 307.82, 307.99, 309.39, 310.01]
+notes = [304.09, 305.14, 307.52, 308.59, 310.95, 312.02, 314.38, 315.45, 317.81, 318.88, 321.24]
+settings = { warm = 1.15, metal = [1.7, 0.3, 0.04], spark = [1.6, 1.75, 1.9] }
+laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]

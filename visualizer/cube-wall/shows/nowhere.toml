@@ -1,0 +1,638 @@
+# A show for "nowhere.mp3", told as one journey. Impulses in the dark turn into
+# constellations. A crash zoom leads into galaxies and star systems, then at
+# light speed to the black hole that swallows the whole wall at 4:44.
+#
+# The track drifts between its drum loops, so every clip starts "at" a time in
+# the track, in seconds. The drums are a steady 120 BPM: a measure is 2 seconds.
+name = "Nowhere"
+track = "../../nowhere.mp3"
+bpm = 120
+end = 319.4
+loudness = [-50, -18]  # decibels: dark, and full brightness
+
+[[drums]]  # the clips below follow these, unless they have their own
+at = 61.47
+end = 93.97
+kicks = "x...x........... ........x......."
+snares = "................ ...........x...."
+
+[[drums]]
+at = 101.47
+end = 167
+kicks = "x...x........... ..x.....x......."
+snares = "............x... ....x..........."
+
+[[drums]]
+at = 212.05
+end = 276.55
+kicks = "x...x........... ..x.....x......."
+snares = "............x... ....x..........."
+
+
+# --- 0:00  In the dark ---------------------------------------------------------
+
+[[clips]]
+effect = "impulse"
+at = 0  # one impulse for each of the main clicks
+fade_in = 1
+breath = "track"
+notes = [
+    1.18, 2.63, 4, 5.69, 6.98, 8.86, 10.31, 11.68, 13.37, 14.66,
+]
+settings = { seconds = 1.5 }
+
+[[clips]]
+effect = "murk"
+at = 15.47  # the signal breaks up
+transition = "impulse"
+transition_seconds = 2.0
+breath = "track"
+notes = [
+    16.55, 17.46, 18, 18.22, 18.37, 19.37, 19.77, 20.05, 21.06, 21.32, 21.47, 21.97, 22.35, 23.16, 24.23, 25.14,
+    25.69, 25.91, 27.05, 27.45, 27.74, 28.75, 29, 29.15, 29.65, 30.03,
+]
+
+[[clips]]
+effect = "impulse"
+at = 30.72  # the impulses find the big cube
+transition = "sink"
+transition_seconds = 1.6
+breath = "track"
+hue = 35
+notes = [
+    30.85, 31.5, 31.95, 32.86, 33.4, 33.77, 34.2, 34.77, 35.17, 35.45,
+]
+settings = { to_middle = 1, seconds = 0.9, fog_level = 0.5 }
+
+[[clips]]
+effect = "constellation"
+at = 36.1  # the melody enters: each note is a star
+transition = "inward"
+transition_seconds = 1.2
+breath = "track"
+notes = [
+    36.42, 36.72, 37.2, 37.68, 37.98, 38.4, 38.9, 39.3, 39.66, 40.2, 40.7, 41.16, 41.94, 42.42, 42.84, 43.14,
+    43.6, 44.16, 44.76, 45.1, 45.48, 46.26, 46.62, 47, 47.4, 47.8, 48.24, 48.7, 49.02, 50.16, 50.58, 50.88,
+    51.84, 52.26,
+]
+settings = { ready = 3 }
+
+[[clips]]
+effect = "gather"
+at = 53.78  # everything slams home on the first drum
+transition = "sink"
+transition_seconds = 1.6
+breath = "track"
+hue = 35
+
+
+# --- 1:01  First verse: a new effect for each measure --------------------------
+
+[[clips]]
+effect = "split"
+at = 61.47
+
+[[clips]]
+effect = "pistons"
+at = 63.47
+transition = "domino"
+transition_seconds = 0.5
+
+[[clips]]
+effect = "checker"
+at = 65.47
+transition = "shuffle"
+transition_seconds = 0.5
+settings = { one = [0.05, 0.35, 1.9], two = [0.45, 0.1, 1.7] }
+
+[[clips]]
+effect = "sweep"
+at = 67.47
+transition = "ring"
+transition_seconds = 0.5
+
+[[clips]]
+effect = "spin"
+at = 69.47
+transition = "domino"
+transition_seconds = 0.5
+snares = "..x...x...x...x."
+settings = { share = 0.45, seconds = 0.45, whole = 0, edges = [0.3, 0.7, 1.6] }
+
+[[clips]]
+effect = "cascade"
+at = 71.47
+transition = "shuffle"
+transition_seconds = 0.5
+
+[[clips]]
+effect = "snake"
+at = 73.47
+transition = "ring"
+transition_seconds = 0.5
+
+[[clips]]
+effect = "sweep"
+at = 75.47
+transition = "drop"
+transition_seconds = 0.8
+settings = { way = 1 }
+
+[[clips]]
+effect = "split"
+at = 77.47
+transition = "domino"
+transition_seconds = 0.5
+settings = { upright = 0, heat = [0.1, 0.9, 1.9], skin = [0.22, 0.03, 0.38] }
+
+[[clips]]
+effect = "shadows"
+at = 79.47
+transition = "shuffle"
+transition_seconds = 0.5
+tint = [0.25, 0.55, 1.9]
+
+[[clips]]
+effect = "flip"
+at = 81.47
+transition = "ring"
+transition_seconds = 0.5
+lasers = "spin"
+settings = { seconds = 0.45 }
+
+[[clips]]
+effect = "checker"
+at = 83.47
+transition = "domino"
+transition_seconds = 0.5
+settings = { size = 2, one = [0.05, 0.9, 1.3], two = [0.6, 0.05, 1.7] }
+
+[[clips]]
+effect = "pulse"
+at = 85.47
+transition = "spiral"
+transition_seconds = 0.5
+tint = [0.4, 0.8, 1.6]
+
+[[clips]]
+effect = "cascade"
+at = 87.47
+transition = "domino"
+transition_seconds = 0.5
+settings = { key = [0.55, 0.1, 1.8], land = [0.05, 0.7, 1.7] }
+
+[[clips]]
+effect = "snake"
+at = 89.47
+transition = "ring"
+transition_seconds = 0.5
+hue = 90
+settings = { heads = 4, long = 0.08, speed = 0.8 }
+
+[[clips]]
+effect = "orbits"
+at = 91.47
+transition = "drop"
+transition_seconds = 0.8
+settings = { gather = 0.5, sun = [0.5, 0.9, 2.0] }
+
+
+# --- 1:34  Crash zoom, up to the first drop ------------------------------------
+
+[[clips]]
+effect = "galaxy"
+at = 93.97  # the drums stop: diving, faster and faster
+transition = "zoom"
+transition_seconds = 0.9
+kicks = ""
+settings = { drift = 0.12, rush = 4.2, push = 0.0 }
+laser_level = [0.1, 1.0]
+
+
+# --- 1:41  First drop: galaxies and star systems -------------------------------
+
+[[clips]]
+effect = "galaxy"
+at = 101.47  # a punch into the next galaxy on every kick
+flash = 0.8
+
+[[clips]]
+effect = "checker"
+at = 105.47
+transition = "zoom"
+transition_seconds = 0.6
+
+[[clips]]
+effect = "sweep"
+at = 107.47
+transition = "domino"
+transition_seconds = 0.5
+settings = { way = 2 }
+
+[[clips]]
+effect = "shock"
+at = 109.47
+transition = "ring"
+transition_seconds = 0.5
+
+[[clips]]
+effect = "cascade"
+at = 113.47
+transition = "shuffle"
+transition_seconds = 0.5
+
+[[clips]]
+effect = "split"
+at = 115.47
+transition = "domino"
+transition_seconds = 0.5
+
+[[clips]]
+effect = "orbits"
+at = 117.47  # a sun, and its planets
+transition = "inward"
+transition_seconds = 1.0
+
+[[clips]]
+effect = "flip"
+at = 121.47
+transition = "domino"
+transition_seconds = 0.5
+lasers = "spin"
+settings = { seconds = 0.45 }
+
+[[clips]]
+effect = "snake"
+at = 123.47
+transition = "ring"
+transition_seconds = 0.5
+settings = { heads = 3, speed = 0.8 }
+
+[[clips]]
+effect = "galaxy"
+at = 125.47
+transition = "zoom"
+transition_seconds = 0.6
+settings = { first = 2.4 }
+
+[[clips]]
+effect = "pistons"
+at = 129.47
+transition = "domino"
+transition_seconds = 0.5
+
+[[clips]]
+effect = "split"
+at = 131.47
+transition = "shuffle"
+transition_seconds = 0.5
+settings = { upright = 0, gap = 0.6, heat = [1.8, 0.1, 0.9], skin = [0.03, 0.08, 0.45] }
+
+[[clips]]
+effect = "orbits"
+at = 133.47
+transition = "inward"
+transition_seconds = 1.0
+settings = { speed = 1.8, planets = 0.34, sun = [0.45, 0.8, 2.1], world = [1.5, 0.3, 0.1] }
+
+[[clips]]
+effect = "checker"
+at = 137.47
+transition = "domino"
+transition_seconds = 0.5
+settings = { size = 2 }
+
+[[clips]]
+effect = "sweep"
+at = 139.47
+transition = "ring"
+transition_seconds = 0.5
+settings = { way = 3 }
+
+[[clips]]
+effect = "shock"
+at = 141.47
+transition = "ring"
+transition_seconds = 0.5
+hue = 60
+
+[[clips]]
+effect = "cascade"
+at = 143.47
+transition = "shuffle"
+transition_seconds = 0.5
+settings = { key = [1.7, 0.08, 0.5], land = [0.1, 0.4, 1.9] }
+
+[[clips]]
+effect = "pulse"
+at = 145.47
+transition = "spiral"
+transition_seconds = 0.8
+tint = [1.5, 0.4, 1.4]
+
+[[clips]]
+effect = "spin"
+at = 147.47
+transition = "domino"
+transition_seconds = 0.5
+snares = "..x...x...x...x."
+settings = { share = 0.6, seconds = 0.45, whole = 0, edges = [1.5, 0.3, 1.3] }
+
+[[clips]]
+effect = "galaxy"
+at = 149.47  # the longest dive
+transition = "zoom"
+transition_seconds = 0.6
+settings = { first = 5.2, rush = 1.5 }
+
+[[clips]]
+effect = "blaze"
+at = 157.47
+transition = "ring"
+transition_seconds = 0.5
+flash = 0.9
+
+[[clips]]
+effect = "snake"
+at = 159.47
+transition = "domino"
+transition_seconds = 0.5
+settings = { heads = 5, long = 0.07, speed = 1.0, one = [2.0, 0.5, 0.08], two = [1.2, 0.05, 0.8] }
+
+[[clips]]
+effect = "flip"
+at = 161.47
+transition = "shuffle"
+transition_seconds = 0.5
+lasers = "spin"
+flash = 0.4
+settings = { seconds = 0.4 }
+
+[[clips]]
+effect = "warp"
+at = 163.47  # flung out of the galaxy
+transition = "zoom"
+transition_seconds = 0.5
+kicks = ""
+snares = ""
+settings = { slow = 1.5, fast = 4.0 }
+
+
+# --- 2:47  The bass drops out: only the voice ----------------------------------
+
+[[clips]]
+effect = "voice"
+at = 167  # the line is the track itself
+
+[[clips]]
+effect = "glitch"
+at = 174.2  # a wall of noise
+transition = "shuffle"
+transition_seconds = 0.4
+breath = "track"
+notes = "x...x..x..x.x..."
+
+[[clips]]
+effect = "voice"
+at = 179.75
+transition = "impulse"
+transition_seconds = 0.5
+settings = { one = [1.9, 0.45, 0.05], two = [0.5, 0.05, 1.8] }
+
+
+# --- 3:03  Sudden silence: something is out there ------------------------------
+
+[[clips]]
+effect = "murk"
+at = 183.1
+breath = "track"
+notes = [
+    183.66, 184.21, 184.43, 185.57, 185.97, 186.25, 187.27, 187.52, 187.67, 188.17, 188.55, 189.37,
+]
+hue = 20
+
+[[clips]]
+effect = "impulse"
+at = 190.46  # every impulse runs to the same place
+transition = "impulse"
+transition_seconds = 1.4
+breath = "track"
+notes = [190.46, 191.36, 191.91, 193.28, 193.96, 194.97, 195.87, 196.4]
+settings = { to_middle = 1, seconds = 1.1, spark = [1.9, 0.65, 0.2] }
+
+[[clips]]
+effect = "blackhole"
+at = 197.1  # the black hole, far away
+transition = "sink"
+transition_seconds = 2.0
+settings = { size = 0.04, size_end = 0.22, speed = 0.6 }
+laser_level = 0.4
+
+[[clips]]
+effect = "warp"
+at = 204.95  # light speed, straight at it
+transition = "inward"
+transition_seconds = 1.2
+laser_colours = [[1, 1, 1], [1, 0.4, 0.1]]
+settings = { cold = [1.9, 0.45, 0.08], hot = [0.9, 0.08, 1.5] }
+
+
+# --- 3:32  Second drop: falling toward it --------------------------------------
+
+[[clips]]
+effect = "blackhole"
+at = 212.05  # there it is
+flash = 0.5
+settings = { size = 0.5, size_end = 0.66 }
+
+[[clips]]
+effect = "split"
+at = 216.05
+transition = "ring"
+transition_seconds = 0.5
+
+[[clips]]
+effect = "checker"
+at = 218.05
+transition = "domino"
+transition_seconds = 0.5
+settings = { one = [1.9, 0.45, 0.05], two = [1.5, 0.05, 0.12] }
+
+[[clips]]
+effect = "sweep"
+at = 220.05
+transition = "shuffle"
+transition_seconds = 0.5
+settings = { way = 0, blade = [1.9, 1.2, 0.7], wake = [1.5, 0.16, 0.04] }
+
+[[clips]]
+effect = "cascade"
+at = 222.05
+transition = "domino"
+transition_seconds = 0.5
+settings = { key = [1.7, 0.35, 0.05], land = [1.2, 0.1, 1.3] }
+
+[[clips]]
+effect = "orbits"
+at = 224.05
+transition = "inward"
+transition_seconds = 1.0
+settings = { speed = 1.6, planets = 0.34 }
+
+[[clips]]
+effect = "galaxy"
+at = 228.05
+transition = "zoom"
+transition_seconds = 0.6
+settings = { first = 8.3 }
+
+[[clips]]
+effect = "pistons"
+at = 232.05
+transition = "domino"
+transition_seconds = 0.5
+settings = { cold = [0.35, 0.02, 0.05], hot = [1.9, 0.4, 0.05] }
+
+[[clips]]
+effect = "snake"
+at = 234.05
+transition = "ring"
+transition_seconds = 0.5
+settings = { heads = 4, long = 0.09, speed = 1.0, one = [2.0, 0.7, 0.1], two = [1.3, 0.05, 0.25] }
+
+[[clips]]
+effect = "split"
+at = 236.05
+transition = "shuffle"
+transition_seconds = 0.5
+settings = { upright = 0, gap = 0.6, skin = [0.35, 0.02, 0.05] }
+
+[[clips]]
+effect = "flip"
+at = 238.05
+transition = "domino"
+transition_seconds = 0.5
+lasers = "spin"
+flash = 0.4
+settings = { seconds = 0.4 }
+
+[[clips]]
+effect = "shock"
+at = 240.05
+transition = "ring"
+transition_seconds = 0.5
+settings = { cold = [0.75, 0.02, 0.1], hot = [1.9, 0.75, 0.12] }
+laser_colours = [[1, 1, 1], [1, 0.25, 0.05]]
+
+[[clips]]
+effect = "blackhole"
+at = 244.05  # closer, and the first cubes go
+transition = "inward"
+transition_seconds = 1.0
+settings = { size = 0.7, size_end = 0.8, eat = 0.12 }
+
+[[clips]]
+effect = "checker"
+at = 248.05
+transition = "drop"
+transition_seconds = 0.9
+settings = { size = 2, one = [1.9, 0.45, 0.05], two = [1.5, 0.05, 0.12] }
+
+[[clips]]
+effect = "sweep"
+at = 250.05
+transition = "domino"
+transition_seconds = 0.5
+settings = { way = 4, bars_each = 0.5, blade = [1.9, 1.2, 0.7], wake = [1.1, 0.05, 0.5] }
+
+[[clips]]
+effect = "cascade"
+at = 252.05
+transition = "shuffle"
+transition_seconds = 0.5
+settings = { steps = 8, key = [1.0, 0.1, 1.7], land = [1.9, 0.5, 0.05] }
+
+[[clips]]
+effect = "spin"
+at = 254.05
+transition = "domino"
+transition_seconds = 0.5
+snares = "..x...x...x...x."
+settings = { share = 0.6, seconds = 0.45, whole = 0, edges = [1.6, 0.5, 0.1] }
+
+[[clips]]
+effect = "orbits"
+at = 256.05  # the planets fall into their sun
+transition = "inward"
+transition_seconds = 1.0
+settings = { collapse = 1.0, speed = 1.4, planets = 0.34 }
+
+[[clips]]
+effect = "pulse"
+at = 260.05
+transition = "ring"
+transition_seconds = 0.5
+tint = [1.9, 0.5, 0.25]
+
+[[clips]]
+effect = "split"
+at = 262.05
+transition = "domino"
+transition_seconds = 0.5
+
+[[clips]]
+effect = "blaze"
+at = 264.05
+transition = "ring"
+transition_seconds = 0.5
+flash = 0.9
+
+[[clips]]
+effect = "whirl"
+at = 268.05  # the wall comes loose and starts to turn
+transition = "spiral"
+transition_seconds = 1.0
+laser_level = 0.9
+laser_colours = [[1, 1, 1], [1, 0.5, 0.15]]
+settings = { glow = [1.8, 0.6, 0.15], turns = 2.2, tear = 1.0, slam = 0.6 }
+
+
+# --- 4:36  The roar: it swallows the wall --------------------------------------
+
+[[clips]]
+effect = "blackhole"
+at = 276.55  # the last cube goes as the sound cuts dead
+transition = "ring"
+transition_seconds = 0.5
+flash = 0.4
+settings = { size = 0.62, size_end = 0.95, eat = 1.0, speed = 1.6, close = 1.0 }
+
+
+# --- 4:44  After ---------------------------------------------------------------
+
+[[clips]]
+effect = "constellation"
+at = 284.4  # out of nothing, one star at a time
+breath = "track"
+notes = [
+    285.62, 286.28, 287.48, 287.78, 288.26, 288.98, 289.52, 290, 290.3, 290.6, 291.2, 291.7, 292.28, 292.7, 293.42, 293.9,
+]
+settings = { ready = 0, turn = 0.06 }
+
+[[clips]]
+effect = "echoes"
+at = 294.29  # one swell for each deep hit
+transition = "sink"
+transition_seconds = 1.5
+breath = "track"
+kicks = [294.29, 302.16]
+
+[[clips]]
+effect = "impulse"
+at = 310.09  # the last few impulses, and out
+transition = "sink"
+transition_seconds = 1.2
+breath = "track"
+fade_out = 1.2
+notes = [310.2, 312.02, 314.0, 316.4]
+settings = { seconds = 1.9, trail = 0.6, fog_level = 0.6 }
