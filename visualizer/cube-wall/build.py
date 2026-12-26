@@ -42,7 +42,7 @@ def values(now, loud):
         "hat": math.exp(-(now.beat % 1) * now.BEAT * 9),
         "kicks": now.kicks % 512, "snares": now.snares % 512, "hits": now.hits % 512, "notes": now.notes, "note": first_note,
         "low": now.low, "voice": now.voice, "hiss": now.hiss, "noisy": now.noise, "breath": now.breath, "loud": float(loud), "gain": now.lit * (0.25 + 1.1 * float(loud)),
-        "flash": c.flash * math.exp(-now.t * 4.5) if now.t >= 0 else 0.0, "seam": float(c.loop), "hue": c.hue, "tint": c.tint,
+        "flash": c.flash * math.exp(-now.t * 4.5) if now.t >= 0 else 0.0, "seam": float(c.loop), "hue": c.hue, "noir": now.show.noir, "tint": c.tint,
     }
     if c.effect.uniforms:
         c = c.effect.uniforms(now)

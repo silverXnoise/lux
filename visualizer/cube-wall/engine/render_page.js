@@ -167,7 +167,7 @@ async function run(job) {
       gl.bindTexture(gl.TEXTURE_2D, gone);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, n, 1, gl.RGBA, gl.FLOAT, row);
       use(over, lightTarget, w, h, { boxes, home: g[0], facing: g[1], place: g[2], from, to, gone },
-        { time: first.time, colour_: way.slice(n), side: job.side ? 1 : 0 });
+        { time: first.time, colour_: way.slice(n), noir: first.noir, side: job.side ? 1 : 0 });
     } else draw(first, lightTarget);
     gl.bindTexture(gl.TEXTURE_2D, light);
     gl.generateMipmap(gl.TEXTURE_2D);

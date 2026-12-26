@@ -1,8 +1,8 @@
 # Cube wall: effect templates
 
 Every effect from the [ISAM-style show](../isam-master/README.md),
-[Alma](../alma/README.md) and [Nowhere](shows/nowhere.toml), each saved as a
-template for this set. Pick some, put them in a show file, and build a new show
+[Alma](../alma/README.md), [Nowhere](shows/nowhere.toml) and [Drive](shows/drive.toml),
+each saved as a template for this set. Pick some, put them in a show file, and build a new show
 for Beam.
 
 ![Every effect in Beam](preview.jpg)
@@ -50,7 +50,8 @@ seconds = 0.5
 | [`starter.toml`](shows/starter.toml) | A short new show with changed colours, drums and lasers |
 | [`alma.toml`](shows/alma.toml) | The whole Alma show from templates, in time with its track. It needs `visualizer/alma.mp3`, which isn't in Git. |
 | [`nowhere.toml`](shows/nowhere.toml) | A five-minute journey from sparks in the dark to a black hole that swallows the wall. A new effect for nearly every measure, joined by transitions. It needs `visualizer/nowhere.mp3`, which isn't in Git. |
-| [`samples.toml`](shows/samples.toml) | The newest effects and every transition in turn, without a track |
+| [`drive.toml`](shows/drive.toml) | A black sky, and something in it that is never shown: the light goes missing and the cubes move as it passes. Fires simmer inside the wall the whole time. It uses the `noir` palette. Every clip is in bars, so it is the easiest long show to copy. It needs `visualizer/drive.mp3`, which isn't in Git. |
+| [`samples.toml`](shows/samples.toml) | The effects made for Nowhere and nine of the transitions in turn, without a track |
 | [`catalogue.toml`](shows/catalogue.toml) | Every effect from ISAM and Alma in turn |
 
 ## Effects
@@ -95,6 +96,26 @@ The pictures are from Beam. "Lasers" is what plays unless the clip says otherwis
 | ![](effects/split/preview.jpg) | **`split`** | The wall cracks open on each kick and slams shut, with light in the crack | Hits | `gap`, `upright`, `zigzag`, `heat`, `skin` |
 | ![](effects/cascade/preview.jpg) | **`cascade`** | The columns jump one after another, like a hand run along piano keys | Fly | `steps`, `jump`, `back`, `key`, `land` |
 | ![](effects/snake/preview.jpg) | **`snake`** | Chains of lit cubes slither through the wall | Fly | `speed`, `long`, `heads`, `lift`, `one`, `two` |
+| ![](effects/rain/preview.jpg) | **`rain`** | Rain on dark glass. Drops run down the cubes, and each note swells a blurred light behind them. For quiet parts | Rain | `heavy`, `wet`, `behind` |
+| ![](effects/float/preview.jpg) | **`float`** | Every cube comes loose and hangs weightless over clouds, then settles back as the clip ends | Float | `rise`, `turn`, `loose`, `land`, `cloud`, `light` |
+| ![](effects/gears/preview.jpg) | **`gears`** | Rings of cubes turn a notch on every hit, each ring against the next | Spin | `notch`, `seconds`, `wide`, `one`, `two` |
+| ![](effects/cooling/preview.jpg) | **`cooling`** | The glow dies away, each kick makes the lights stutter, and each note is a tick from a few cubes. For an ending | Cooling | `warm`, `warm_end`, `ticks`, `metal`, `spark` |
+| ![](effects/storm/preview.jpg) | **`storm`** | A black sky rolls over the top of the wall. Lightning goes off in the clouds on every hit, and part of the sky stays dark, as if something were in the way | Bolt | `speed`, `low`, `low_end`, `shape`, `size`, `forks`, `flare`, `glow` |
+| ![](effects/presence/preview.jpg) | **`presence`** | Something passes overhead, and it is never shown. The dim sky goes out from the top down, and the cubes are pushed aside where it moves | None | `above`, `above_end`, `side`, `side_end`, `crowd`, `sky` |
+| ![](effects/overhang/preview.jpg) | **`overhang`** | The top of the wall leans out over the crowd like a wave about to break, and its shadow slides down | Rim | `low`, `high`, `reach`, `light`, `under` |
+| ![](effects/hunt/preview.jpg) | **`hunt`** | A narrow light from overhead searches the wall. It jumps on each snare, and the cubes shrink back from it | Hunt | `lights`, `wide`, `relief`, `light` |
+| ![](effects/simmer/preview.jpg) | **`simmer`** | A fire simmers under a crust of dark stone. It brightens with every breath, and the gaps between the cubes burn | Embers | `low_end`, `high_end`, `from_floor`, `swell`, `drifting`, `ember`, `white` |
+| ![](effects/furnace/preview.jpg) | **`furnace`** | Cubes open like furnace doors, each with a fire inside, and every hit opens others | Embers | `share`, `big`, `seconds`, `out`, `ember`, `white` |
+| ![](effects/rake/preview.jpg) | **`rake`** | One hard lamp skims across dark stone, so close that every cube throws a long shadow | None | `bars_each`, `way`, `relief`, `near`, `reach`, `pulse`, `light` |
+| ![](effects/seams/preview.jpg) | **`seams`** | A light behind the wall leaks out as the cubes part, on the breath or on each hit. It can strain and shake for a build-up | None | `gap`, `on_hits`, `strain`, `low_end`, `high_end`, `light` |
+| ![](effects/strobe/preview.jpg) | **`strobe`** | Every hit is one hard flash from a new side, and finds the wall in a different shape | Hits | `relief`, `share`, `decay`, `light`, `snare_light` |
+| ![](effects/blinds/preview.jpg) | **`blinds`** | Hard bars of light, as if through a blind, slide over the cubes and break on them. The snare tips them the other way | None | `bars_wide`, `open`, `tilt`, `speed`, `light` |
+| ![](effects/tide/preview.jpg) | **`tide`** | Black liquid metal. A slow swell tips every cube, and each kick drops a stone in it | Spin | `swell`, `bars_each`, `drop`, `light` |
+| ![](effects/fracture/preview.jpg) | **`fracture`** | The stone cracks open from the big cube, further on every kick, with something red inside | Ripple | `low_end`, `high_end`, `wide`, `heave`, `burn`, `light` |
+| ![](effects/core/preview.jpg) | **`core`** | A light burns close to the wall, and shadows stretch away from it on each kick | Rim | `relief`, `hover`, `swing`, `turn`, `reach`, `low_end`, `high_end`, `light`, `deep` |
+| ![](effects/solo/preview.jpg) | **`solo`** | Everything goes black but the big cube, which turns under one lamp. For the emptiest moment | None | `turn`, `knock`, `out`, `light`, `rim` |
+| ![](effects/blast/preview.jpg) | **`blast`** | The wall is blown apart from inside, hangs there, and is sucked back in until it slams shut as the clip ends | Float | `force`, `turn`, `slam`, `fire`, `light` |
+| ![](effects/slabs/preview.jpg) | **`slabs`** | The wall is a few huge blocks. Every hit drives some of them out, and light spills from the gaps | Rim | `blocks`, `travel`, `seconds`, `gap_light`, `light` |
 
 ## Transitions
 
@@ -114,8 +135,10 @@ transition_seconds = 0.5   # optional
 |---|---|
 | `domino` | The cubes turn over one after another, in a wave that crosses the wall. It changes direction each time |
 | `drop` | Columns fall out of the wall, and new ones drop in from above and land one by one |
+| `gearshift` | The wall changes gear: its three parts jolt up and down past each other, clunk into neutral, and lock in as the new picture |
 | `impulse` | A spark crawls through the wall from cube to cube. Each one flickers, jolts and comes back changed |
 | `inward` | The whole wall is sucked into the big cube, then bursts out again as the new picture |
+| `overtake` | Rows shoot past each other, all the same way, some much faster than others, and pull in as the new picture |
 | `ring` | A ring runs out from the big cube, and every cube it passes flips to the new picture |
 | `shuffle` | Rows slide out to the left and right, like drawers, and slide back with the new picture |
 | `sink` | Cubes let go at random and sink away, and the new picture floats up out of the dark. For going quiet |
@@ -124,18 +147,25 @@ transition_seconds = 0.5   # optional
 
 ## Laser looks
 
-Any look works with any effect. `spin` and `fly` need cubes that move.
-`horizon`, `impulse`, `orbits`, `stars` and `voice` draw only with the effect they belong to.
+Any look works with any effect. `spin`, `fly`, `float` and `rim` need cubes that move.
+Looks that "go with" an effect draw nothing without it.
 
 | Look | What it draws |
 |---|---|
 | `blink` | New cubes light up on each beat; the big one breathes |
+| `bolt` | Lightning: on every hit a jagged run of cubes lights up from the top of the wall to the floor, flickers, and is gone |
 | `contour` | The skyline of the set, with a wave of light running through it |
+| `cooling` | Rings each cube that ticks, and nothing else. Goes with the cooling effect |
+| `embers` | A few cubes glow and fade slowly, like embers, wherever the fire is hottest. Goes with the simmer and furnace effects |
+| `float` | Soft boxes that stay with a few floating cubes and turn with them. Needs cubes that move |
 | `fly` | Follows loose cubes through the air, then flashes each one as it locks. The outline when nothing moves |
 | `hits` | A few cubes flash on each drum hit, and nothing in between |
 | `horizon` | A thin burning ring round the black hole, and boxes round the cubes it pulls in. Goes with the blackhole effect |
+| `hunt` | Marks the cubes the light has found. Goes with the hunt effect |
 | `impulse` | Rides on the tips of the impulses, and rings the cubes at both ends. Goes with the impulse effect |
 | `orbits` | Draws the paths the planets fly on, with a pulse of light running round each. Goes with the orbits effect |
+| `rain` | Thin threads of rain that fall down the wall, and one bright one on each note |
+| `rim` | Outlines the few cubes that stand out furthest, and flares on each hit. Needs cubes that move |
 | `ripple` | A ring of outlined cubes runs out from the big one after each kick, and the snare answers at the edges |
 | `slice` | Sheets of light that cut the set and wrap over every cube they cross |
 | `spin` | Boxes in the cubes that are turning, in 3D, and flashes each one as it lands |
@@ -166,6 +196,9 @@ Any look works with any effect. `spin` and `fly` need cubes that move.
 | `transition` | How the clip arrives: one of the transitions above |
 | `transition_seconds`, `transition_colour` | How long that takes, and the colour of its edges and lasers |
 | `loop` | `true` blends the end into the start, for effects without moving cubes |
+
+Any show can set `noir = 1`: whatever its effects' own colours are, they turn to
+cold white and the red of embers, on a rough surface with deep shadows. `drive.toml` uses it.
 
 A show with a track can also set `end`, in seconds, and `loudness`: the decibels
 that count as dark and as full brightness, normally `[-53, -25]`. Raise them for a

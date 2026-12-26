@@ -18,7 +18,10 @@ void main() {
   Hit h = Hit(a.xyz + RESTS[i], c.xyz, b.xyz, b.a, a.a, c.a, abs(a.a - 1. - booth) < .5);
   vec3 v = picture(h, time);
   if (seam > .5) v = mix(v, picture(h, time - span), smoothstep(span - 1.5, span, time)); // the end runs into the start
-  v = max(shift(v), 0.) * tint * gain;
+  v = film(max(shift(v), 0.) * tint);
+  // The noir palette comes with a rough surface, and shadows deep enough to stay dark in Beam.
+  if (noir > 0.) v = mix(v, pow(min(v * (.6 + .8 * fbm(h.at * 3.1 + h.id * 1.3)), 1.05), vec3(1.75)), noir);
+  v *= gain;
   v += vec3(.75, .85, 1.) * (.4 + 2.4 * line(max(h.edge, 0.), .014)) * flash * h.solid;
   if (side > .5) v *= smoothstep(.5, 1., c.w);
   colour = vec4(clamp(v, 0., 12.), 1);

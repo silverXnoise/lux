@@ -11,7 +11,7 @@ without the real rig. The stage, patch, looks and videos all come from
 | [`isam/`](isam/README.md) | Mapped cubes, lasers and video after Amon Tobin's ISAM, with the Blender stage |
 | [`isam-master/`](isam-master/README.md) | The approved copy of that show. Copy it to start a new one, and don't edit it. |
 | [`alma/`](alma/README.md) | The same elements, in time with a music track |
-| [`cube-wall/`](cube-wall/README.md) | Every effect from these shows as a template, and the show for `nowhere.mp3`. Start new shows for this set here. |
+| [`cube-wall/`](cube-wall/README.md) | Every effect from these shows as a template, and the shows for `nowhere.mp3` and `drive.mp3`. Start new shows for this set here. |
 
 The rest of this page is the comparison that led there.
 

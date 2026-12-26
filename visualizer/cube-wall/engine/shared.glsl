@@ -19,6 +19,7 @@ uniform sampler2D extra;                // what the effect's data() returned: up
 uniform float rows;                     // how many rows it returned
 uniform float side, gain, flash, seam, hue;
 uniform vec3 tint;
+uniform float noir;                     // 0 to 1: how far colours are pulled to cold white and deep red
 
 struct Hit { vec3 at, now, n; float edge, id, solid; bool big; };
 
@@ -45,6 +46,22 @@ float shadow(vec3 at, vec3 n, vec3 to) {
   int i; vec3 m;
   strike(at + n * .004, to, 30., i, m);
   return i < 0 ? 1. : 0.;
+}
+
+// How much light from a lamp at `from` lands here, with hard shadows. At `reach` metres it is down to half.
+float lamp(Hit h, vec3 from, float reach) {
+  vec3 d = from - h.now;
+  float far = length(d), lit = max(dot(h.n, d / far), 0.);
+  if (lit > .002) {
+    int i; vec3 m;
+    if (strike(h.now + h.n * .004, d / far, far, i, m) < far) lit = 0.;
+  }
+  return lit / (1. + far * far / (reach * reach));
+}
+// Rough, dark stone: how much of the light it gives back.
+float stone(Hit h) {
+  float n = noise(h.at * 13. + h.id * 3.1), f = fbm(h.at * 3.5 + h.id * 1.7);
+  return (.45 + .75 * f + .18 * n) * (.8 + .35 * hash(h.id * 2.3));
 }
 
 // Pale cubes with white edges under one hard, moving light.
@@ -113,6 +130,14 @@ vec3 tracks(Hit h, float t) {
   vec3 c = vec3(.45, .75, 1.) * (bars * 2.2 * (1. - .55 * part) + track * 2.4 * (.35 + .65 * part) + slab * .9);
   c += vec3(.02, .035, .06) + vec3(.35, .6, 1.) * grid(h) * (.12 + .5 * hit(t, 5.) * step(.8, hash(h.id + floor(t / beat()))));
   return c;
+}
+
+// One palette for a whole show: colours go to cold white, and only the warm ones stay, as deep red.
+vec3 film(vec3 c) {
+  if (noir == 0.) return c;
+  float most = max(c.r, max(c.g, c.b)), warm = smoothstep(.45, .85, (c.r - max(c.g * .9, c.b)) / max(most, 1e-4));
+  float l = dot(c, vec3(.34, .46, .20));
+  return mix(c, mix(l * vec3(.90, .97, 1.08), vec3(max(c.r, l) * .72, c.g * .30, c.b * .10), warm), noir);
 }
 
 // Beam lifts the dark tones, so bright scenes need more colour and contrast than looks right here.

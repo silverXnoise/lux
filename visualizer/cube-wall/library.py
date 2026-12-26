@@ -267,6 +267,7 @@ class Show:
         if self.track and not self.track.exists():
             raise SystemExit(f"The track is not there: {self.track}")
         self.quiet, self.loud = data.get("loudness", (-53, -25))  # decibels at brightness 0 and 1
+        self.noir = float(data.get("noir", 0))  # 0 to 1: pull every colour to cold white and deep red
         clips = data.get("clips", [])
         if not clips:
             raise SystemExit("The show has no clips.")
