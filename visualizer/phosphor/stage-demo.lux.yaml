@@ -1,0 +1,27 @@
+# Drives the Phosphor demo (dist/lux-stage.phosphor) with no controller.
+# Phosphor listens for OSC on port 8000: every control has an address, and the
+# numbers below are the ids in build_show.py.
+lux_show: 1
+name: Phosphor stage demo
+clock: { bpm: 110 }
+devices:
+  vj: { adapter: osc, send: "127.0.0.1:8000" }
+mappings:
+  # Clock beat args: a0 = beat, a1 = bar, a2 = beat in bar (all from 0).
+  # The picture on the cubes and the panels breathe over each bar.
+  - on: /clock/beat
+    do:
+      - { set: /osc/out/vj/phosphor/layer/2/opacity, value: "1.0 - a2 * 0.2" }
+      - { set: /osc/out/vj/phosphor/layer/3/opacity, value: "0.4 + a2 * 0.2" }
+      - { set: /osc/out/vj/phosphor/slice/22/opacity, value: 1.0 }
+  # Every 2 bars the panels change colour, and the laser swaps its drawing.
+  - on: /clock/bar
+    do:
+      - { set: /osc/out/vj/phosphor/layer/3/source/3, value: "(value % 8) / 8.0" }
+      - { set: /osc/out/vj/phosphor/laser/51/brightness, value: 0.6 }
+  - on: /clock/bar
+    when: "value % 4 == 0"
+    do: { set: /osc/out/vj/phosphor/laser/51/look/41, value: 1 }
+  - on: /clock/bar
+    when: "value % 4 == 2"
+    do: { set: /osc/out/vj/phosphor/laser/51/look/42, value: 1 }

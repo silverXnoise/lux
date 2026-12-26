@@ -25,3 +25,12 @@
 [submodule "inc/ILDAWaveX16V2"]
 	path = inc/ILDAWaveX16V2
 	url = https://github.com/silverXnoise/ILDAWaveX16V2
+[submodule "inc/blender-dmx"]
+	path = inc/blender-dmx
+	url = https://github.com/silverXnoise/blender-dmx
+[submodule "inc/Beam"]
+	path = inc/Beam
+	url = https://github.com/silverXnoise/Beam
+[submodule "inc/phosphor"]
+	path = inc/phosphor
+	url = https://github.com/silverXnoise/phosphor

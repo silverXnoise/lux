@@ -1,0 +1,65 @@
+# The grandMA3 stage demo, plus a laser that Lux draws itself.
+# Start visualizer/console/lux_console.py and Beam first: see README.md.
+#
+# This show arms the laser by itself, so it names Beam's own pretend controller
+# and can't pick up a real projector. `lux lasers` lists the name to use.
+lux_show: 1
+name: Beam stage demo
+clock: { bpm: 110 }
+devices:
+  ma3: { adapter: osc, send: "127.0.0.1:8000" }
+  console: { adapter: log }
+  beam:
+    adapter: laser
+    controller: "02BEA1001B01"
+    max_brightness: 0.6
+    layers:
+      ring: { shape: circle, size: 0.5, color: [0, 0.4, 1] }
+      star: { shape: star, sides: 5, size: 0.35, color: [1, 0, 0.3], spin: 0.1 }
+mappings:
+  - on: /laser/in/beam/connected
+    when: value
+    do: { set: /laser/out/beam/arm, value: 1 }
+  - on: /clock/beat
+    do: { set: /laser/out/beam/ring/size, value: "if(a2 == 0, 0.6, 0.45)" }
+  # Clock beat args: a0 = beat, a1 = bar, a2 = beat in bar (all from 0).
+  # Projection and LED breathe over each bar.
+  - on: /clock/beat
+    do:
+      - { set: /osc/out/ma3/Page1/Fader201, value: "clamp(255 - a2 * 35)" }
+      - { set: /osc/out/ma3/Page1/Fader202, value: "clamp(90 + a2 * 45)" }
+      - { set: /osc/out/ma3/Page1/Fader208, value: "clamp(200 - a2 * 50)" }
+      # Cube edges hit on the first beat and fall away.
+      - { set: /osc/out/ma3/Page1/Fader209, value: "clamp(255 - a2 * 55)" }
+  # Lasers trade places: outline on beats 1 and 3, aerials on 2 and 4.
+  - on: /clock/beat
+    do:
+      - { set: /osc/out/ma3/Page1/Fader203, value: "if(a2 % 2 == 0, 255, 60)" }
+      - { set: /osc/out/ma3/Page1/Fader204, value: "if(a2 % 2 == 0, 0, 255)" }
+  - on: /clock/bar
+    do:
+      - { set: /osc/out/ma3/Page1/Fader205, value: "if(value % 2 == 0, 180, 60)" }
+      - { set: /osc/out/ma3/Page1/Fader206, value: "if(value % 4 == 3, 200, 90)" }
+      - { set: /osc/out/ma3/Page1/Fader207, value: "0" }
+      - { set: /log/out/console/bar, value: "value + 1" }
+
+  # A look every four bars: press on beat 2, release on beat 3. Beat 1 of the
+  # very first bar goes out before the OSC output is listening.
+  - on: /clock/beat
+    when: "(a2 == 1 || a2 == 2) && a1 % 24 == 0"
+    do: { set: /osc/out/ma3/Page1/Key301, value: "if(a2 == 1, 1, 0)" }
+  - on: /clock/beat
+    when: "(a2 == 1 || a2 == 2) && a1 % 24 == 4"
+    do: { set: /osc/out/ma3/Page1/Key302, value: "if(a2 == 1, 1, 0)" }
+  - on: /clock/beat
+    when: "(a2 == 1 || a2 == 2) && a1 % 24 == 8"
+    do: { set: /osc/out/ma3/Page1/Key303, value: "if(a2 == 1, 1, 0)" }
+  - on: /clock/beat
+    when: "(a2 == 1 || a2 == 2) && a1 % 24 == 12"
+    do: { set: /osc/out/ma3/Page1/Key304, value: "if(a2 == 1, 1, 0)" }
+  - on: /clock/beat
+    when: "(a2 == 1 || a2 == 2) && a1 % 24 == 16"
+    do: { set: /osc/out/ma3/Page1/Key305, value: "if(a2 == 1, 1, 0)" }
+  - on: /clock/beat
+    when: "(a2 == 1 || a2 == 2) && a1 % 24 == 20"
+    do: { set: /osc/out/ma3/Page1/Key306, value: "if(a2 == 1, 1, 0)" }
