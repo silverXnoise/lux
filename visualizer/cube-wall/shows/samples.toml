@@ -1,0 +1,66 @@
+# The effects made for the second version of nowhere.toml, and every transition,
+# in turn. Copy the clips you like into your own show.
+name = "Samples"
+bpm = 120
+
+[[clips]]
+effect = "impulse"
+bars = 2
+
+[[clips]]
+effect = "murk"
+bars = 2
+transition = "impulse"
+
+[[clips]]
+effect = "constellation"
+bars = 4
+transition = "sink"
+settings = { dive = 0.6 }
+
+[[clips]]
+effect = "galaxy"
+bars = 4
+transition = "zoom"
+
+[[clips]]
+effect = "orbits"
+bars = 4
+transition = "inward"
+
+[[clips]]
+effect = "checker"
+bars = 2
+transition = "domino"
+
+[[clips]]
+effect = "sweep"
+bars = 2
+transition = "shuffle"
+settings = { way = 4 }
+
+[[clips]]
+effect = "split"
+bars = 2
+transition = "ring"
+
+[[clips]]
+effect = "cascade"
+bars = 2
+transition = "drop"
+
+[[clips]]
+effect = "snake"
+bars = 2
+transition = "spiral"
+
+[[clips]]
+effect = "warp"
+bars = 4
+transition = "zoom"
+
+[[clips]]
+effect = "blackhole"
+bars = 6
+transition = "ring"
+settings = { eat = 1.0, close = 1.0 }

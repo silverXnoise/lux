@@ -55,6 +55,7 @@ async function run(job) {
       throw new Error(`${f}: ${e.message}`);
     }
   });
+  const over = program(common + own('shared.glsl') + own('over.glsl'));
   const finish = program(common + source('finish.glsl'));
 
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -86,9 +87,17 @@ async function run(job) {
   const liveTarget = target(live), restTarget = target(rest);
   const light = texture(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.LINEAR_MIPMAP_LINEAR);
   const lightTarget = target([light]);
+  const [from, to] = [0, 1].map(() => texture(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, gl.NEAREST)); // both sides of a transition
+  const fromTarget = target([from]), toTarget = target([to]);
   const out = texture(W, H, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, gl.NEAREST);
   const outTarget = target([out]);
   const boxes = texture(n, 3, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
+
+  const extraRows = 256;
+  const extra = texture(extraRows, 1, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
+  const gone = texture(n, 1, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
+  const rawExtra = fs.readFileSync(job.extra);
+  const extras = new Float32Array(rawExtra.buffer, rawExtra.byteOffset, rawExtra.byteLength / 4);
 
   const setBoxes = (pose) => { // pose: x y z solid, quaternion, half, settled per cube
     gl.bindTexture(gl.TEXTURE_2D, boxes);
@@ -134,7 +143,7 @@ async function run(job) {
   const started = performance.now();
   let shown = 0;
   for (let i = 0; i < job.frames.length; i += 1) {
-    const { pose, picture, ...values } = job.frames[i];
+    const { pose, to: next, over: way, ...first } = job.frames[i];
     if (pose !== shown) {
       shown = pose;
       const at = pose * stride;
@@ -142,13 +151,29 @@ async function run(job) {
       if (!job.side && pose) use(trace, liveTarget, w, h, { boxes }, {});
     }
     const g = pose && !job.side ? live : rest;
-    use(pictures[picture], lightTarget, w, h, { boxes, home: g[0], facing: g[1], place: g[2], real: rest[0] },
-      { ...values, side: job.side ? 1 : 0 });
+    const draw = ({ picture, extra: at, ...values }, where) => {
+      if (at >= 0) {
+        gl.bindTexture(gl.TEXTURE_2D, extra);
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, extraRows, 1, gl.RGBA, gl.FLOAT, extras.subarray(at * extraRows * 4, (at + 1) * extraRows * 4));
+      }
+      use(pictures[picture], where, w, h, { boxes, home: g[0], facing: g[1], place: g[2], real: rest[0], extra },
+        { ...values, side: job.side ? 1 : 0 });
+    };
+    if (next) {
+      draw(first, fromTarget);
+      draw(next, toTarget);
+      const row = new Float32Array(n * 4);
+      for (let k = 0; k < n; k += 1) row[k * 4] = way[k];
+      gl.bindTexture(gl.TEXTURE_2D, gone);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, n, 1, gl.RGBA, gl.FLOAT, row);
+      use(over, lightTarget, w, h, { boxes, home: g[0], facing: g[1], place: g[2], from, to, gone },
+        { time: first.time, colour_: way.slice(n), side: job.side ? 1 : 0 });
+    } else draw(first, lightTarget);
     gl.bindTexture(gl.TEXTURE_2D, light);
     gl.generateMipmap(gl.TEXTURE_2D);
     use(finish, outTarget, W, H, { light, real: rest[0] }, { ss: SS, side: job.side ? 1 : 0 });
     gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-    if (gl.getError()) throw new Error('GPU error');
+    if (gl.getError()) throw new Error(`GPU error in ${job.pictures[first.picture]}`);
     if (job.stills) fs.writeFileSync(job.stills[i], pixels);
     else if (!encoder.stdin.write(Buffer.from(pixels))) await once(encoder.stdin, 'drain');
     if (i % 60 === 0) await new Promise((r) => { setTimeout(r, 0); });

@@ -15,7 +15,7 @@ import master
 import lasers
 import motion
 from motion import quaternion, smooth  # noqa: F401
-from stage import BOOTH, CELL, CENTRES, HALVES, HEIGHT, WIDTH  # noqa: F401
+from stage import BOOTH, CELL, CENTRES, HALVES, HEIGHT, PROJECTOR, WIDTH  # noqa: F401
 
 HERE = Path(__file__).resolve().parent
 FPS = 30
@@ -53,6 +53,39 @@ def turned(s, axis, lift):
 FAR = np.hypot(CENTRES[:, 0] - CENTRES[BOOTH, 0], CENTRES[:, 2] - CENTRES[BOOTH, 2])  # metres from the big cube
 
 
+def _crawl():
+    """0 to 1 for every cube: when a spark that jumps to the nearest cube it hasn't touched gets there."""
+    left, at, order = set(range(N)), int(np.argmin(CENTRES[:, 0] + CENTRES[:, 2])), np.zeros(N)
+    for k in range(N):
+        order[at] = k / N
+        left.discard(at)
+        if left:
+            at = min(left, key=lambda i: np.linalg.norm((CENTRES[i] - CENTRES[at])[[0, 2]]) + 0.02 * RANDOM[i, 5])
+    return order
+
+
+ORDER = _crawl()
+
+
+PLANE = -1.2  # how far out the projector is in focus (y): a flat picture is drawn on this plane
+
+
+def flat(points):
+    """Where points in space sit in the flat picture, as (x, z). The same as screen() in the shaders."""
+    p = np.asarray(points, float)
+    k = (PLANE - PROJECTOR[1]) / (p[..., 1] - PROJECTOR[1])
+    return np.stack([p[..., 0] * k, PROJECTOR[2] + (p[..., 2] - PROJECTOR[2]) * k], -1)
+
+
+def raised(xz):
+    """Points of the flat picture, back in space for the lasers."""
+    xz = np.asarray(xz, float)
+    return np.stack([xz[..., 0], np.full(xz.shape[:-1], PLANE), xz[..., 1]], -1)
+
+
+MID = flat(CENTRES[BOOTH] - [0, HALVES[BOOTH, 1], 0])  # the big cube's middle in the flat picture
+
+
 def rings(now, speed, width, fade):
     """How hard every cube is pushed, 0 to about 1, by rings that run out from the big cube on each kick."""
     ago = now.seconds_in - np.array([k for k in now.show.beats["kicks"] if now.clip.start <= k + 1e-6 and 0 <= now.seconds_in - k < 6 * fade])
@@ -64,7 +97,8 @@ def rings(now, speed, width, fade):
 
 # --- Templates ----------------------------------------------------------------
 DEFAULTS = {"LASERS": None, "LASER_COLOURS": ((1, 1, 1), (0.1, 0.8, 1)), "LASER_LEVEL": 1.0, "FLASH": 0.0, "LEVEL": 0.68, "DECAY": 4.5,
-            "KICKS": "x...............", "SNARES": "........x.......", "NOTES": "", "SETTINGS": {}, "pose": None}
+            "KICKS": "x...............", "SNARES": "........x.......", "NOTES": "", "SETTINGS": {}, "pose": None,
+            "uniforms": None, "data": None}
 
 
 def _load(path, name):
@@ -82,7 +116,11 @@ def look_names():
     return sorted(p.stem for p in HERE.glob("looks/*.py"))
 
 
-_effects, _looks = {}, {}
+def transition_names():
+    return sorted(p.stem for p in HERE.glob("transitions/*.py"))
+
+
+_effects, _looks, _transitions = {}, {}, {}
 
 
 def effect(name):
@@ -107,13 +145,52 @@ def look(name):
     return _looks[name]
 
 
+def transition(name):
+    if name not in _transitions:
+        path = HERE / "transitions" / f"{name}.py"
+        if not path.exists():
+            raise SystemExit(f"There is no transition called {name!r}. Choose from: {', '.join(transition_names())}")
+        _transitions[name] = _load(path, f"transition_{name}")
+    return _transitions[name]
+
+
+def times(p, q):
+    """Two rotations, q first."""
+    a, b = p[:, :3], q[:, :3]
+    return np.column_stack([p[:, 3:] * b + q[:, 3:] * a + np.cross(a, b), p[:, 3] * q[:, 3] - (a * b).sum(1)])
+
+
+def half_turn(w):
+    """The angle of a cube that turns over as `w` goes 0 to 1. It changes sides halfway, when it is edge-on."""
+    return np.pi / 2 * np.where(w < 0.5, 2 * w, 2 * w - 2)
+
+
+class Change:
+    """A moment on the way from one clip to the next. The change ends exactly as the next clip starts."""
+
+    def __init__(self, now):
+        c, after = now.clip, now.clip.next
+        self.a, self.b = now, Now(now.show, now.seconds_in, after)
+        self.kind = after.transition
+        self.x = 1 - (after.start - now.seconds_in) / min(after.transition_seconds, c.bars * c.BAR)
+        self.colour = after.transition_colour or self.kind.COLOUR
+        self.w, move, axis, angle = self.kind.move(self.x, self)  # w: how far each cube has gone over, 0 to 1
+        (pa, qa, sa), (pb, qb, sb) = self.a.pose(), self.b.pose()
+        w = np.clip(self.w, 0, 1)
+        k = (w * w * (3 - 2 * w))[:, None]
+        q = qa * (1 - k) + qb * k * np.where((qa * qb).sum(1) < 0, -1, 1)[:, None]
+        q = times(quaternion(axis, angle), q / np.linalg.norm(q, axis=1)[:, None])
+        self.pose = pa * (1 - k) + pb * k + move, q, sa * (1 - k[:, 0]) + sb * k[:, 0]
+
+
 # --- Shows --------------------------------------------------------------------
 CLIP_KEYS = {"effect", "bars", "lasers", "laser_colours", "laser_level", "kicks", "snares", "notes", "level", "hue", "tint",
-             "flash", "fade_in", "fade_out", "dark_end", "loop", "settings", "at", "breath"}
+             "flash", "fade_in", "fade_out", "dark_end", "loop", "settings", "at", "breath",
+             "transition", "transition_seconds", "transition_colour"}
 
 
 class Clip:
-    def __init__(self, data, first, bars, start, BAR):
+    def __init__(self, data, first, bars, start, BAR, drums=()):
         extra = set(data) - CLIP_KEYS
         if extra or "effect" not in data:
             raise SystemExit(f"Clip at bar {first:g}: " + (f"unknown setting {', '.join(sorted(extra))}" if extra else "no effect"))
@@ -136,8 +213,28 @@ class Clip:
         self.flash = float(data.get("flash", e.FLASH))
         self.fade_in, self.fade_out, self.dark_end = (float(data.get(k, 0)) for k in ("fade_in", "fade_out", "dark_end"))
         self.loop = bool(data.get("loop", False))
-        self.follow = data.get("breath") == "track"
+        self.follow, self.next = data.get("breath") == "track", None
+        self.transition = transition(data["transition"]) if data.get("transition", "none") != "none" else None
+        self.transition_seconds = float(data.get("transition_seconds", getattr(self.transition, "SECONDS", 0)))
+        self.transition_colour = data.get("transition_colour")
         self.beats = {k: self._times(data.get(k, getattr(e, k.upper()))) for k in ("kicks", "snares", "notes")}
+        for d in drums:  # the show's own drums, where the clip says nothing else
+            if d["at"] <= start + 1e-6 < d["end"]:
+                for k in ("kicks", "snares"):
+                    if k not in data:
+                        self.beats[k] = self._drums(d, k)
+
+    def _drums(self, d, kind):
+        """The show's drums that fall in this clip. Their patterns count from where the drums begin."""
+        steps = "".join(d.get(kind, "").split())
+        if "x" not in steps:
+            return []
+        if len(steps) % 16 or set(steps) - set("x."):
+            raise SystemExit(f"drums at {d['at']}: a pattern needs 16 steps a bar, each x or a dot: {steps!r}")
+        step, end = self.BAR / 16, min(d["end"], self.start + self.bars * self.BAR)
+        first = math.ceil((self.start - d["at"]) / step - 1e-6)
+        out = [d["at"] + i * step for i in range(first, math.ceil((end - d["at"]) / step - 1e-6)) if steps[i % len(steps)] == "x"]
+        return [max(x, self.start) for x in out]
 
     def _times(self, text):
         """When every hit falls, in seconds of the track.
@@ -182,17 +279,19 @@ class Show:
                 end = float(data["end"])
             else:
                 end = at + float(c.get("bars", 8)) * self.BAR
-            clip = Clip(c, first, (end - at) / self.BAR, at, self.BAR)
+            clip = Clip(c, first, (end - at) / self.BAR, at, self.BAR, data.get("drums", ()))
             self.clips.append(clip)
             first += math.ceil(clip.bars - 1e-6)  # so the laser looks step in time with each clip
             at = end
         self.length = at
+        for one, after in zip(self.clips, self.clips[1:]):
+            one.next = after
         self.beats = {k: np.sort(np.array([x for c in self.clips for x in c.beats[k]], float)) for k in ("kicks", "snares", "notes")}
         self.beats["hits"] = np.sort(np.concatenate([self.beats["kicks"], self.beats["snares"]]))
         self.starts = [c.start for c in self.clips]
         self.dist = HERE / "dist" / self.slug
 
-        self._swell = None
+        self._swell = self._bands = self._wave = None
 
     def clip(self, seconds):
         return self.clips[max(0, int(np.searchsorted(self.starts, seconds + 1e-6, "right")) - 1)]
@@ -220,6 +319,41 @@ class Show:
                 lo, hi = np.percentile(part, 8), np.percentile(part, 97)
                 self._swell[a:a + len(part)] = smooth(part, lo, max(hi, lo + 0.3))
         return float(np.interp(seconds * FPS, np.arange(len(self._swell)), self._swell))
+
+    def sound(self, seconds):
+        """The track right now: bass, the voice's range, and hiss, each 0 to 1, and how noisy (not sung) it is."""
+        if self._bands is None:
+            n = int(self.length * FPS) + 2
+            self._bands, self._wave = np.zeros((n, 4)), np.zeros(1)
+            if self.track:
+                raw = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", str(self.track), "-ac", "1", "-ar", "22050",
+                                      "-f", "s16le", "-"], capture_output=True, check=True).stdout
+                self._wave = x = np.frombuffer(raw, np.int16).astype(np.float32) / 32768
+                f = np.fft.rfftfreq(1024, 1 / 22050)
+                step = 22050 / FPS
+                pad = np.concatenate([np.zeros(512, np.float32), x, np.zeros(2048, np.float32)])
+                k = np.minimum((np.arange(n) * step).astype(int), len(pad) - 1024)
+                p = np.concatenate([np.abs(np.fft.rfft(pad[k[i:i + 1000, None] + np.arange(1024)] * np.hanning(1024))) ** 2
+                                    for i in range(0, n, 1000)]) + 1e-7
+                for j, (lo, hi) in enumerate(((20, 150), (350, 3500), (3500, 9000))):
+                    e = np.log10(p[:, (f >= lo) & (f < hi)].mean(1))
+                    self._bands[:, j] = smooth(e, np.percentile(e, 25), np.percentile(e, 98))
+                m = p[:, (f >= 350) & (f < 3500)]
+                self._bands[:, 3] = smooth(np.exp(np.log(m).mean(1)) / m.mean(1), 0.05, 0.45)
+        return self._bands[min(len(self._bands) - 1, max(0, round(seconds * FPS)))]
+
+    def wave(self, seconds, points, spread=0.012):
+        """The track's own waveform at this moment, `spread` seconds of it, about -1 to 1."""
+        self.sound(0)
+        x, i, n = self._wave, int(seconds * 22050), int(spread * 22050)
+        part = x[max(0, i):i + 2 * n + 64]
+        if len(part) < 2 * n + 64:
+            return np.zeros(points)
+        part = np.diff(np.convolve(part, np.hanning(26) / 12.5, "valid"))  # less bass and less hiss
+        up = np.flatnonzero((part[:n] <= 0) & (part[1:n + 1] > 0))  # start on a rising edge, so it stands still
+        j = up[0] if len(up) else 0
+        part = part[j:j + n]
+        return np.interp(np.linspace(0, len(part) - 1, points), np.arange(len(part)), part) * 18
 
     def loudness(self):
         """0..1 for every frame: how loud the track sounds, or each clip's own level.
@@ -252,10 +386,10 @@ class Show:
 class Now:
     """One moment of a show. Movements and laser looks get this; a clip's settings are on it by name."""
 
-    def __init__(self, show, seconds):
+    def __init__(self, show, seconds, clip=None):
         self.show, self.seconds_in = show, seconds
         self.BAR, self.BEAT = show.BAR, show.BEAT
-        self.clip = c = show.clip(seconds)
+        self.clip = c = clip or show.clip(seconds)
         self.bar, self.bars = (seconds - c.start) / show.BAR, c.bars
         self.show_bar = c.first + self.bar
         self.t, self.span = self.bar * show.BAR, c.bars * show.BAR
@@ -273,7 +407,14 @@ class Now:
         self.breath = float(0.78 * (0.5 + 0.5 * np.cos(np.pi * (x - 0.25))) + 0.22 * (0.5 + 0.5 * np.cos(2 * np.pi * (x - 0.2))))
         if c.follow and show.track:
             self.breath = show.swell(seconds)
+        self.low, self.voice, self.hiss, self.noise = map(float, show.sound(seconds)) if show.track else (0.5, 0.5, 0.3, 0.0)
         self._pose = None
+
+    @property
+    def changing(self):
+        """True while the next clip's transition runs."""
+        after = self.clip.next
+        return bool(after and after.transition and self.seconds_in >= after.start - min(after.transition_seconds, self.span) + 1e-6)
 
     @property
     def lit(self):
@@ -295,11 +436,12 @@ class Now:
 
     def before(self, seconds):
         """The same clip a moment ago."""
-        return Now(self.show, self.seconds_in - min(seconds, max(0.0, self.t)))
+        return Now(self.show, self.seconds_in - min(seconds, max(0.0, self.t)), self.clip)
 
 
 if __name__ == "__main__":
-    for kind, names, get in (("Effects", effect_names(), effect), ("Laser looks", look_names(), look)):
+    for kind, names, get in (("Effects", effect_names(), effect), ("Laser looks", look_names(), look),
+                             ("Transitions", transition_names(), transition)):
         print(f"{kind}:")
         for name in names:
             x = get(name)

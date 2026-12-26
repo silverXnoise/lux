@@ -14,11 +14,28 @@ uniform float kick, snare, hat;         // 1 on each hit, fading to 0
 uniform float kicks, snares, hits;      // how many so far
 uniform float notes, note;              // how many notes so far, and seconds since the last
 uniform float breath, loud;             // 0 to 1
+uniform float low, voice, hiss, noisy;  // the track right now, 0 to 1: bass, the voice's range, hiss, and noise rather than notes
+uniform sampler2D extra;                // what the effect's data() returned: up to 256 rows, read with row(i)
+uniform float rows;                     // how many rows it returned
 uniform float side, gain, flash, seam, hue;
 uniform vec3 tint;
 
 struct Hit { vec3 at, now, n; float edge, id, solid; bool big; };
 
+vec4 row(int i) { return texelFetch(extra, ivec2(i, 0), 0); }
+float along(vec2 p, vec2 a, vec2 b) { // distance from p to the line from a to b
+  vec2 e = b - a, d = p - a;
+  return length(d - e * clamp(dot(d, e) / max(dot(e, e), 1e-9), 0., 1.));
+}
+// Flat pictures: where a spot is on the projector's own picture, so a drawing keeps
+// its shape over near and far cubes. MID is the middle of the big cube.
+vec2 screen(vec3 p) {
+  if (side > .5) return p.xz;
+  float k = (image.z - eye.y) / (p.y - eye.y);
+  return eye.xz + (p.xz - eye.xz) * k;
+}
+vec2 mid() { int i = int(booth); return screen(RESTS[i] - vec3(0, texelFetch(boxes, ivec2(i, 2), 0).y, 0)); }
+mat2 spin(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 float beat() { return bar / 4.; }
 float hit(float t, float decay) { return exp(-fract(t / beat()) * decay); } // a kick on every beat
 float line(float d, float w) { return exp(-pow(d / w, 2.)); }
