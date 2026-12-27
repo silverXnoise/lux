@@ -7,12 +7,14 @@ from pathlib import Path
 import bpy
 import numpy as np
 
+import beam_stage
+import booth
 import build
 import lasers
 import library
 
-from . import api, beam, core, render, showfile
-from .studio import FPS, Moment, dirty, studio
+from . import api, beam, core, render, rig, showfile
+from .studio import FPS, Moment, dirty, ready, studio
 
 HIDE = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
@@ -29,12 +31,13 @@ class Live:
     """Sends what the preview shows to Beam, about 30 times a second."""
 
     def __init__(self):
-        self.ndi, self.wire, self.on, self.sent, self.bound = None, None, False, None, False
+        self.ndi, self.wire, self.dancer, self.on, self.sent, self.bound = None, None, None, False, None, False
 
     def start(self):
         if self.on:
             return
         self.ndi, self.wire = beam.Ndi(core.BEAM), beam.Wire()
+        self.dancer = beam_stage.Dancer(beam)
         self.on, self.sent = True, None
         bpy.app.timers.register(self.tick, first_interval=0.05)
 
@@ -44,6 +47,7 @@ class Live:
             try:
                 self.wire.send(0, [[] for _ in lasers.LASERS])
             finally:
+                self.dancer.close()
                 self.ndi.close()
                 self.wire.close()
 
@@ -67,7 +71,11 @@ class Live:
                 self.ndi.send(v, studio.view(v, float(scene.lux.quality), 1).read())
             self.sent, self.at = key, time.time()
         k = scene.lux.laser_level if scene.lux.lasers else 0
-        self.wire.send(scene.lux.projector_level, [[(lasers.scan(n, p), np.multiply(c, k)) for p, c in one] for n, one in enumerate(studio.light)])
+        light = booth.levels(studio.flash)
+        self.wire.send(scene.lux.projector_level, [[(lasers.scan(n, p), np.multiply(c, k)) for p, c in one] for n, one in enumerate(studio.light)],
+                       lambda data: beam_stage.dmx(data, light))
+        if studio.parts:
+            self.dancer.show(rig.rows(studio.parts), light.max() > 0)
 
 
 live = Live()
@@ -75,7 +83,8 @@ live = Live()
 
 def live_file():
     path = core.VISUALIZER / "lux-blender" / "dist" / "lux-live.beam"
-    if not path.exists():
+    newest = max(Path(m.__file__).stat().st_mtime for m in (beam_stage, booth, beam_stage.performer))
+    if not path.exists() or path.stat().st_mtime < newest:  # the stage has changed since
         beamfile("live", path)
     return path
 
@@ -108,6 +117,7 @@ class Maker:
             self.slug += "-blender"  # leave the videos of the show it came from alone
         self.folder = core.CUBE_WALL / "dist" / self.slug
         self.folder.mkdir(parents=True, exist_ok=True)
+        ready(scene)
         self.show = studio.current_show(scene)
         self.first, self.frame, self.last = 0, 0, int(self.show.length * FPS) - 1
         self.views = {v: render.View(v, 1.0, 2) for v in render.VIEWS}
@@ -120,7 +130,7 @@ class Maker:
                  "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                  "-color_range", "tv", *codec, "-movflags", "+faststart", str(self.folder / f"{self.slug}-{v}.mp4")],
                 stdin=subprocess.PIPE, creationflags=HIDE)
-        self.lasers, self.began = [], time.time()
+        self.lasers, self.rows, self.began = [], [], time.time()
         self.busy, self.error, self.result, self.done = True, "", None, 0.0
         self.message = "Drawing"
         bpy.app.timers.register(self.tick, first_interval=0.01)
@@ -155,6 +165,7 @@ class Maker:
             self.pipes[v].stdin.write(view.read().tobytes())
         graph = bpy.context.evaluated_depsgraph_get()
         self.lasers.append([[(lasers.scan(n, p).astype(np.float16), np.array(c, np.float32)) for p, c in one] for n, one in enumerate(now.light(graph))])
+        self.rows.append(rig.rows(rig.solved(self.scene, graph, self.show, now.t)))
         self.frame += 1
 
     def finish(self):
@@ -167,6 +178,7 @@ class Maker:
         np.savez(self.folder / "lasers.npz", points=np.concatenate([p for p, _ in strokes] or [np.zeros((0, 2), np.float16)]),
                  colours=np.array([c for _, c in strokes], np.float32).reshape(-1, 3), strokes=np.cumsum([0] + [len(p) for p, _ in strokes]),
                  index=np.cumsum([0] + [len(d) for d in drawn]))
+        build.dj_file(self.show, self.rows, self.folder)
         plan = self.folder / f"{self.slug}.toml"
         plan.write_text(showfile.toml(showfile.full(self.scene)), encoding="utf-8", newline="\n")
         beamfile("show", plan)

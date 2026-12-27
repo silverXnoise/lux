@@ -19,6 +19,9 @@ uniform sampler2D extra;                // what the effect's data() returned: up
 uniform float rows;                     // how many rows it returned
 uniform float side, gain, flash, seam, hue;
 uniform vec3 tint;
+uniform float reveal, revealed;         // 0 to 1 while the DJ is shown, and seconds since that began
+uniform float reveal_style;             // which way: 0 frame, 1 burst, 2 black, 3 halo
+uniform vec3 reveal_colour;
 uniform float noir;                     // 0 to 1: how far colours are pulled to cold white and deep red
 
 struct Hit { vec3 at, now, n; float edge, id, solid; bool big; };

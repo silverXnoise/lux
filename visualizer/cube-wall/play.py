@@ -13,7 +13,9 @@ Listens for OSC on port 8010:
                        order that library.py lists them
 
 Sends sACN universe 1 (three projectors: dimmer, then video) and the lasers as
-Ponk. A show with a track plays it through Windows' own sound output.
+Ponk. The spotlights on the DJ are in the same universe, from channel 7. The DJ
+themselves, and the front of their cube, move through Beam's developer port on this PC.
+A show with a track plays it through Windows' own sound output; elsewhere use --mute.
 """
 
 import argparse
@@ -27,6 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
+import beam_stage
 import build
 import master
 import lasers
@@ -83,6 +86,31 @@ class Lasers:
                 for s in range(self.index[k], self.index[k + 1])]
 
 
+class Dj:
+    """The worked-out DJ and spotlights. The cube opens just before the light comes on and closes just after."""
+
+    def __init__(self, show):
+        path = show.dist / "performer.npz"
+        self.light = None
+        if path.exists():
+            z = np.load(path)
+            self.rows, self.light = z["rows"], z["light"]
+            on = np.flatnonzero(self.light.max((1, 2)) > 0)
+            self.open = np.zeros(len(self.light), bool)
+            for k in (-2, -1, 0, 1):
+                self.open[np.clip(on + k, 0, len(self.light) - 1)] = True
+        else:
+            print("player: this show has no DJ yet. Add them with: python build.py <show> --only dj", flush=True)
+
+    def levels(self, i):
+        return self.light[i] if self.light is not None and 0 <= i < len(self.light) else np.zeros((4, 3))
+
+    def move(self, dancer, i):
+        if self.light is not None:
+            k = min(max(i + 1, 0), len(self.rows) - 1)  # Beam draws it about a frame later
+            dancer.show(self.rows[k], 0 <= i < len(self.open) and bool(self.open[i]))
+
+
 class Show:
     def __init__(self, args, file):
         self.args, self.file = args, file
@@ -106,12 +134,13 @@ class Show:
         elif name == "look" and 0 <= round(value) <= len(look_names()):
             self.look = round(value)
 
-    def dmx(self, t):
+    def dmx(self, t, spots):
         data = bytearray(512)
         lead = t + self.args.delay  # Beam needs a moment to open the videos
         if 0 <= lead and t < self.file.length - 0.2:
             for n in range(3):
                 data[2 * n], data[2 * n + 1] = round(255 * self.projector) if t > 0.15 else 0, n + 1
+            beam_stage.dmx(data, spots * self.projector)
         return bytes(data)
 
 
@@ -129,8 +158,11 @@ def main():
     file = File(args.show)
     if not (file.dist / "lasers.npz").exists():
         raise SystemExit(f"Build it first: python build.py {args.show}")
+    if file.track and not args.mute and not hasattr(ctypes, "windll"):
+        raise SystemExit("The player's music needs Windows. Add --mute to play the show without it.")
     track = Track(file, args.volume) if file.track and not args.mute else None
-    plan = Lasers(file)
+    plan, dj = Lasers(file), Dj(file)
+    dancer = beam_stage.Dancer(say=lambda text: print(f"player: {text}", flush=True))
     host, port = args.osc.rsplit(":", 1)
     osc = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     osc.bind((host, int(port)))
@@ -141,7 +173,8 @@ def main():
         show.handle("/cubes/play", [0], time.perf_counter())
     print(f"player: {file.name}. OSC on {args.osc}, sACN and Ponk to {args.to}. Ready.", flush=True)
     number, sounding, last, worst, reported = 0, False, -1, 0.0, 0.0
-    ctypes.windll.winmm.timeBeginPeriod(1)
+    if hasattr(ctypes, "windll"):
+        ctypes.windll.winmm.timeBeginPeriod(1)
     while True:
         select.select([osc], [], [], 0.004)
         now = time.perf_counter()
@@ -170,7 +203,8 @@ def main():
         if frame == last:
             continue
         last = frame
-        out.sendto(sacn_packet(1, number & 255, show.dmx(t)), (args.to, 5568))
+        out.sendto(sacn_packet(1, number & 255, show.dmx(t, dj.levels(frame))), (args.to, 5568))
+        dj.move(dancer, -1 if show.began is None else frame)
         moment = Now(file, t) if show.look and show.began is not None else None
         for n in range(len(lasers.LASERS)):
             if show.began is None or show.laser < 0.01:

@@ -217,6 +217,24 @@ class LUX_PT_lasers(ClipPanel, bpy.types.Panel):
                 nodes.draw_path(n.path, box)
 
 
+class LUX_PT_dj(ClipPanel, bpy.types.Panel):
+    bl_idname, bl_label = "LUX_PT_dj", "DJ"
+
+    def draw(self, context):
+        layout, x = self.layout, context.scene.lux
+        c = api.current(context.scene).lux_clip
+        row = layout.row(align=True)
+        row.prop(x, "dj_light", toggle=True, icon="LIGHT_SPOT")
+        row.operator("lux.dj_pose", text="", icon="ARMATURE_DATA")
+        layout.operator("lux.dj_reveal", icon="HIDE_OFF")
+        layout.use_property_split = True
+        layout.prop(c, "reveal")
+        if c.reveal.strip():
+            layout.prop(c, "reveal_style")
+            layout.prop(c, "reveal_colour")
+        layout.prop(c, "dj")
+
+
 class LUX_PT_preview(Panel, bpy.types.Panel):
     bl_idname, bl_label = "LUX_PT_preview", "Preview and Beam"
 
@@ -265,7 +283,7 @@ def add_menu(self, context):
     self.layout.operator("lux.new", text="Lux show", icon="LIGHT_SPOT")
 
 
-CLASSES = (LUX_UL_clips, LUX_PT_start, LUX_PT_guide, LUX_PT_show, LUX_PT_clips, LUX_PT_effect, LUX_PT_timing, LUX_PT_video, LUX_PT_lasers, LUX_PT_preview, LUX_PT_code)
+CLASSES = (LUX_UL_clips, LUX_PT_start, LUX_PT_guide, LUX_PT_show, LUX_PT_clips, LUX_PT_effect, LUX_PT_timing, LUX_PT_video, LUX_PT_lasers, LUX_PT_dj, LUX_PT_preview, LUX_PT_code)
 
 
 def register():

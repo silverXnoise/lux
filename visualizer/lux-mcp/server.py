@@ -145,9 +145,10 @@ def add_preset(name: str) -> dict[str, Any]:
 
 @server.tool(annotations=EDIT)
 def show_settings(name: str | None = None, bpm: float | None = None, first_beat: float | None = None, end: float | None = None, track: str | None = None,
-                  noir: float | None = None, quiet: float | None = None, loud: float | None = None) -> dict[str, Any]:
-    """Change the whole show. noir pulls every colour to cold white and deep red (0 to 1). quiet and loud are the decibels of the track that count as dark and as full brightness."""
-    return blender("show_settings", name=name, bpm=bpm, first_beat=first_beat, end=end, track=track, noir=noir, quiet=quiet, loud=loud)
+                  noir: float | None = None, quiet: float | None = None, loud: float | None = None, dj_light: bool | None = None) -> dict[str, Any]:
+    """Change the whole show. noir pulls every colour to cold white and deep red (0 to 1). quiet and loud are the decibels of the track that count as dark and as full brightness.
+    dj_light: a work light on the DJ in Blender, to see them all the time while you work. Never in Beam or the videos."""
+    return blender("show_settings", name=name, bpm=bpm, first_beat=first_beat, end=end, track=track, noir=noir, quiet=quiet, loud=loud, dj_light=dj_light)
 
 
 @server.tool(annotations=EDIT)
@@ -179,7 +180,10 @@ def get_clip(clip: int | None = None) -> dict[str, Any]:
 def add_clip(effect: str | None = None, bars: float = 4, before: int | None = None, name: str = "", settings: dict[str, Any] | None = None, options: dict[str, Any] | None = None) -> dict[str, Any]:
     """Add a clip, at the end or before a clip number. Leave effect out for a clip that only shows a video.
     options: lasers (a look or a list), laser_level, laser_colours, level, hue, tint, flash, fade_in, fade_out, dark_end, kicks, snares, notes
-    (16 steps a bar, "x..." ), breath ("track"), transition, transition_seconds, transition_colour, at (seconds), loop."""
+    (16 steps a bar, "x..." ), breath ("track"), transition, transition_seconds, transition_colour, at (seconds), loop, and the DJ's: reveal, reveal_style, reveal_colour, dj.
+    A DJ stands inside the big cube, hidden until small spotlights flash on. reveal: when, and for how many beats, like "6 2, -0.5 1": bar 6 of the clip for 2 beats, and half a bar
+    before its end for 1. Keep reveals short and few: build-ups, drops, breaks. reveal_style: how the picture frames them (frame, burst, black, halo). dj: their moves, like "mix, -2 rise".
+    library lists the styles and moves."""
     return blender("add_clip", effect=effect, bars=bars, before=before, name=name, settings=settings, **(options or {}))
 
 
@@ -187,7 +191,8 @@ def add_clip(effect: str | None = None, bars: float = 4, before: int | None = No
 def change_clip(clip: int | None = None, effect: str | None = None, settings: dict[str, Any] | None = None, node: str | None = None, options: dict[str, Any] | None = None) -> dict[str, Any]:
     """Change a clip. settings: the effect's own (see library), or those of another node if you name one.
     options: name, bars, pinned, at, transition, transition_seconds, transition_colour, own_transition_colour, kicks, snares, notes, breath_track, hue, tint,
-    flash, follow (brightness follows the track), level, laser_from, laser_to, laser_one, laser_two, fade_in, fade_out, dark_end, loop."""
+    flash, follow (brightness follows the track), level, laser_from, laser_to, laser_one, laser_two, fade_in, fade_out, dark_end, loop,
+    reveal, reveal_style, reveal_colour, dj (see add_clip)."""
     return blender("change_clip", clip=clip, effect=effect, settings=settings, node=node, **(options or {}))
 
 
@@ -242,14 +247,14 @@ def blender_scene(do: Literal["new", "open", "render", "progress"], clip: int | 
 
 @server.tool(annotations=READ)
 def laser_geometry() -> dict[str, Any]:
-    """Curves and meshes in the scene that a laser could follow, and the size of the wall in metres."""
+    """Curves and meshes in the scene that a laser could follow, and the size of the wall, in the set's own units: 1 is 1.125 metres."""
     return blender("geometry")
 
 
 @server.tool(annotations=EDIT)
 def laser_path(points: list[list[float]] | None = None, object: str | None = None, clip: int | None = None, name: str = "Laser path", smooth: bool = False, closed: bool = False,
                colour: list[float] | None = None, options: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Give the lasers a line to follow. points: [[x, z], ...] on the wall (x from the middle, z up, in metres) or [[x, y, z], ...] in the air. Or object: something already in
+    """Give the lasers a line to follow. points: [[x, z], ...] on the wall (x from the middle, z up, in the units of laser_geometry) or [[x, y, z], ...] in the air. Or object: something already in
     the scene, such as a curve the user drew. options: motion (still, draw, chase, hits, notes), bars, length, level, start, end, laser ("auto" or "1"-"4"), air (true for a line off the cubes).
     The user can also draw one: Draw a path, in the Lux tab."""
     return blender("laser_path", points=points, object=object, clip=clip, name=name, smooth=smooth, closed=closed, colour=colour, **(options or {}))
@@ -331,7 +336,7 @@ def beam_live(on: bool = True) -> str:
 
 
 @server.tool(annotations=READ, structured_output=False)
-def beam_look(camera: Literal["front", "audience", "close"] | None = None) -> Image:
+def beam_look(camera: Literal["front", "audience", "close", "dj"] | None = None) -> Image:
     """A picture of Beam's window, after moving to a camera if you name one."""
     if camera:
         in_beam(beam.camera, camera)
@@ -340,7 +345,7 @@ def beam_look(camera: Literal["front", "audience", "close"] | None = None) -> Im
 
 
 @server.tool(annotations=EDIT)
-def beam_view(camera: Literal["front", "audience", "close"] | None = None, position: list[float] | None = None, target: list[float] | None = None, fov: float = 40, house_lights: bool | None = None) -> str:
+def beam_view(camera: Literal["front", "audience", "close", "dj"] | None = None, position: list[float] | None = None, target: list[float] | None = None, fov: float = 40, house_lights: bool | None = None) -> str:
     """Move Beam's camera, or switch its house lights. Positions are metres on the stage: x right, y towards the back, z up."""
     if camera or position:
         in_beam(beam.camera, camera, position, target or [0, 0, 2.2], fov)

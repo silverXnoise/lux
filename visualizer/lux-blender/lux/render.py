@@ -296,15 +296,73 @@ def distances(name, eye, rays):
     return np.load(file)
 
 
+def _mesh(points, normals, faces, tint=None):
+    form = GPUVertFormat()
+    columns = {"pos": points, "nor": normals, **({} if tint is None else {"tint_in": tint})}
+    for n in columns:
+        form.attr_add(id=n, comp_type="F32", len=3, fetch_mode="FLOAT")
+    buffer = GPUVertBuf(form, len(points))
+    for n, v in columns.items():
+        buffer.attr_fill(n, np.ascontiguousarray(v, np.float32))
+    return GPUBatch(type="TRIS", buf=buffer, elem=GPUIndexBuf(type="TRIS", seq=np.ascontiguousarray(faces, np.int32)))
+
+
+LINEAR = """
+void main() {
+  lux_main();
+  if (eye.w > 0.5) colour.rgb = mix(colour.rgb / 12.92, pow((colour.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, colour.rgb));
+%s}
+"""
+
+
+class BoothModel:
+    """The DJ and everything round them, with the spotlights' light on it."""
+
+    def __init__(self, still):
+        self.still, self.body = _mesh(still[0], still[1], still[3], still[2]), None
+        info = GPUShaderCreateInfo()
+        info.push_constant("MAT4", "matrix")
+        info.push_constant("VEC4", "level")  # room light
+        info.push_constant("VEC4", "eye")
+        info.sampler(0, "FLOAT_2D", "spots")
+        for i, n in enumerate(("pos", "nor", "tint_in")):
+            info.vertex_in(i, "VEC3", n)
+        self._between = GPUStageInterfaceInfo("lux_booth")
+        for n in ("at", "face", "tint"):
+            self._between.smooth("VEC3", n)
+        info.vertex_out(self._between)
+        info.fragment_out(0, "VEC4", "colour")
+        info.vertex_source("void main() { at = pos; face = nor; tint = tint_in; gl_Position = matrix * vec4(mix(pos, eye.xyz, 0.0012), 1.0); }")
+        info.fragment_source((core.HERE / "shaders" / "booth.glsl").read_text().replace("void main()", "void lux_main()") + LINEAR % "")
+        self.shader = gpu.shader.create_from_info(info)
+
+    def move(self, body, lamps):
+        self.body, self.lamps = _mesh(body[0], body[1], body[3], body[2]), texture(lamps)
+
+    def draw(self, matrix, eye, room=0.0, linear=False):
+        self.shader.bind()
+        attach(self.shader, {"spots": self.lamps})
+        self.shader.uniform_float("matrix", matrix)
+        self.shader.uniform_float("level", (room, 0, 0, 0))
+        self.shader.uniform_float("eye", (*eye, float(linear)))
+        gpu.state.blend_set("NONE")
+        gpu.state.depth_test_set("LESS_EQUAL")
+        gpu.state.depth_mask_set(True)
+        gpu.state.face_culling_set("NONE")
+        self.still.draw(self.shader)
+        self.body.draw(self.shader)
+
+
 class SetModel:
     """The real cubes, for drawing with the projectors' light on them."""
 
     def __init__(self):
+        import booth
         import stage
         points, normals, faces = [], [], []
         sides = ((0, 4, 5, 1), (4, 6, 7, 5), (6, 2, 3, 7), (2, 0, 1, 3), (1, 5, 7, 3), (0, 2, 6, 4))
         facing = ((0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1))
-        for lo, hi in zip(stage.LO, stage.HI):
+        for _, lo, hi in booth.boxes():
             lo, hi = np.add(lo, (0.002, 0, 0.002)), np.subtract(hi, (0.002, 0, 0.002))
             c = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
             for f, n in zip(sides, facing):
@@ -312,17 +370,13 @@ class SetModel:
                 points += [c[i] for i in f]
                 normals += [n] * 4
                 faces += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
-        form = GPUVertFormat()
-        form.attr_add(id="pos", comp_type="F32", len=3, fetch_mode="FLOAT")
-        form.attr_add(id="nor", comp_type="F32", len=3, fetch_mode="FLOAT")
-        buffer = GPUVertBuf(form, len(points))
-        buffer.attr_fill("pos", np.array(points, np.float32))
-        buffer.attr_fill("nor", np.array(normals, np.float32))
-        self.batch = GPUBatch(type="TRIS", buf=buffer, elem=GPUIndexBuf(type="TRIS", seq=np.array(faces, np.int32)))
+        self.batch = _mesh(points, normals, faces)
+        self.gauze, self.see = _mesh(booth.GAUZE, [(0, -1, 0)] * 4, [(0, 1, 2), (0, 2, 3)]), 1 - booth.OPEN
         info = GPUShaderCreateInfo()
         info.push_constant("MAT4", "matrix")
         info.push_constant("VEC4", "level")  # front, left, right, room light
         info.push_constant("VEC4", "eye")  # where it is seen from, and 1 if the target takes linear light
+        info.push_constant("VEC4", "solid")  # how much of what is behind it hides
         for i, n in enumerate((*VIEWS, "eyes")):
             info.sampler(i, "FLOAT_2D", n)
         for i, n in enumerate(f"far_{v}" for v in VIEWS):
@@ -335,12 +389,7 @@ class SetModel:
         info.vertex_out(self._between)
         info.fragment_out(0, "VEC4", "colour")
         info.vertex_source("void main() { at = pos; face = nor; gl_Position = matrix * vec4(mix(pos, eye.xyz, 0.0012), 1.0); }")
-        info.fragment_source((core.HERE / "shaders" / "set.glsl").read_text().replace("void main()", "void lux_main()") + """
-void main() {
-  lux_main();
-  if (eye.w > 0.5) colour.rgb = mix(colour.rgb / 12.92, pow((colour.rgb + 0.055) / 1.055, vec3(2.4)), step(0.04045, colour.rgb));
-}
-""")
+        info.fragment_source((core.HERE / "shaders" / "set.glsl").read_text().replace("void main()", "void lux_main()") + LINEAR % "  colour.a = solid.x;\n")
         self.shader = gpu.shader.create_from_info(info)
         # How far each projector sees, for its shadows.
         self.far, eyes = {}, []
@@ -357,17 +406,20 @@ void main() {
         eyes.append((stage.IMAGE_W, stage.IMAGE_H, stage.IMAGE_Y, stage.IMAGE_Z))
         self.eyes = texture(np.array([eyes]))
 
-    def draw(self, matrix, eye, pictures, levels, room=0.02, linear=False):
+    def draw(self, matrix, eye, pictures, levels, room=0.02, linear=False, gauze=False):
+        """The cubes, or the gauze in front of the DJ, which goes over what is behind it."""
         self.shader.bind()
         attach(self.shader, {**{v: pictures[v] for v in VIEWS}, "eyes": self.eyes, **{f"far_{v}": self.far[v] for v in VIEWS}})
         self.shader.uniform_float("matrix", matrix)
         self.shader.uniform_float("level", (*levels, room))
         self.shader.uniform_float("eye", (*eye, float(linear)))
-        gpu.state.blend_set("NONE")
+        self.shader.uniform_float("solid", (self.see if gauze else 1.0, 0, 0, 0))
+        gpu.state.blend_set("ALPHA_PREMULT" if gauze else "NONE")
         gpu.state.depth_test_set("LESS_EQUAL")
         gpu.state.depth_mask_set(True)
         gpu.state.face_culling_set("NONE")
-        self.batch.draw(self.shader)
+        (self.gauze if gauze else self.batch).draw(self.shader)
+        gpu.state.blend_set("NONE")
 
 
 def draw_lasers(matrix, eye, drawn, width=0.016, beams=0.035):

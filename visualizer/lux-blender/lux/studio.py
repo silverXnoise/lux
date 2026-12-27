@@ -13,7 +13,7 @@ import lasers
 import library
 import stage
 
-from . import film, mapping, nodes, paths, render
+from . import film, mapping, nodes, paths, render, rig
 
 FPS = library.FPS
 STEADY = "smoke"  # stands in for clips that use no effect: its cubes keep still
@@ -265,6 +265,7 @@ class Moment:
         objects = api.clips(scene)
         i = show.clips.index(show.clip(self.t))
         self.on = show.start <= self.t < show.length
+        self.flash = show.flash(self.t) if self.on else library.Flash()
         self.after = self.change = None
         self.a = Side(self, objects[i], show.clips[i], self.t)
         if self.a.now.changing and i + 1 < len(objects):
@@ -294,6 +295,7 @@ class Studio:
     def __init__(self):
         self.stale, self.drawn_at, self.show, self.plan = True, None, None, None
         self.views, self.model, self.pictures, self.light = {}, None, {}, [[] for _ in lasers.LASERS]
+        self.booth, self.parts, self.flash = None, None, library.Flash()
         self.drawing = False
 
     def current_show(self, scene):
@@ -308,6 +310,7 @@ class Studio:
             except SystemExit as e:
                 raise ValueError(str(e)) from None
             self.plan = plan
+            later(lambda: rig.sync(scene, self.show))  # Blender allows no changes while it draws
         return self.show
 
     def view(self, name, scale, ss):
@@ -336,6 +339,9 @@ class Studio:
             scale = float(scene.lux.quality)
             self.pictures = {v: now.picture(self.view(v, scale, 1)) for v in render.VIEWS}
             self.light = now.light(depsgraph) if scene.lux.lasers else [[] for _ in lasers.LASERS]
+            self.flash, self.parts = now.flash, rig.solved(scene, depsgraph, now.show, now.t)
+            self.booth = self.booth or render.BoothModel(rig.furniture())
+            self.booth.move(rig.body(self.parts), rig.lamps(self.flash, scene.lux.dj_light))
             report(scene, "")
         except Exception as e:  # keep Blender usable, and say what is wrong
             traceback.print_exc()
@@ -350,7 +356,12 @@ class Studio:
         if len(self.pictures) < 3:
             self.dark = getattr(self, "dark", None) or render.texture(np.zeros((1, 1, 4)))
         lux = scene.lux
-        self.model.draw(matrix, eye, self.pictures if len(self.pictures) == 3 else dict.fromkeys(render.VIEWS, self.dark), (lux.projector_level,) * 3, lux.room, linear)
+        pictures = self.pictures if len(self.pictures) == 3 else dict.fromkeys(render.VIEWS, self.dark)
+        self.model.draw(matrix, eye, pictures, (lux.projector_level,) * 3, lux.room, linear)
+        if self.booth:
+            self.booth.draw(matrix, eye, 0.05 if lux.dj_light else 0.0, linear)
+        if not (self.booth and lux.dj_light):
+            self.model.draw(matrix, eye, pictures, (lux.projector_level,) * 3, lux.room, linear, True)
         if lux.lasers and lux.laser_level > 0:
             k = lux.laser_level
             render.draw_lasers(matrix, eye, [[(p, np.multiply(c, k)) for p, c in one] for one in self.light])
@@ -363,12 +374,17 @@ def report(scene, text):
     if _problem[0] != text:
         _problem[0] = text
 
-        def later():
-            try:
-                scene.lux.problem = text
-            except ReferenceError:
-                pass
-        bpy.app.timers.register(later, first_interval=0.01)
+        later(lambda: setattr(scene.lux, "problem", text))
+
+
+def later(do):
+    """Do something as soon as Blender allows it."""
+    def once():
+        try:
+            do()
+        except ReferenceError:  # the scene is gone
+            pass
+    bpy.app.timers.register(once, first_interval=0.01)
 
 
 studio = Studio()
@@ -391,10 +407,18 @@ def draw_view():
     studio.paint(c.scene, r.perspective_matrix, r.view_matrix.inverted().translation, True)
 
 
+def ready(scene):
+    """Put the DJ's moves in place now, when a picture can't wait for them."""
+    from . import api
+    if api.clips(scene):
+        rig.sync(scene, studio.current_show(scene))
+
+
 def still(scene, matrix, eye, size):
     """The set from any side, as (height, width, 4) bytes, top row first."""
     import gpu
     from gpu.types import GPUFrameBuffer, GPUTexture
+    ready(scene)
     studio.update(scene, bpy.context.evaluated_depsgraph_get(), True)
     light, depth = GPUTexture(size, format="RGBA8"), GPUTexture(size, format="DEPTH_COMPONENT32F")
     target = GPUFrameBuffer(depth_slot=depth, color_slots=[light])
@@ -419,6 +443,9 @@ def on_load(*_):
     studio.__init__()
     _films = {}
     film.close()
+    for scene in bpy.data.scenes:  # shows from before the DJ was there
+        if scene.lux.active and not rig.root(scene) and rig._find(scene, "Lux cubes") and scene == bpy.context.scene:
+            rig.add(scene)
 
 
 _handle = []

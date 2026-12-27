@@ -57,7 +57,7 @@ def about_clip(s, obj, full=False):
 
 
 LOOK = ("hue", "tint", "flash", "follow", "level", "laser_from", "laser_to", "laser_one", "laser_two", "fade_in", "fade_out", "dark_end", "loop")
-TIMING = ("bars", "pinned", "at", "transition", "transition_seconds", "kicks", "snares", "notes", "breath_track")
+TIMING = ("bars", "pinned", "at", "transition", "transition_seconds", "kicks", "snares", "notes", "breath_track", "reveal", "reveal_style", "reveal_colour", "dj")
 
 
 def node(n, obj):
@@ -96,7 +96,7 @@ def effects(name=None):
         folder = core.CUBE_WALL / "effects" / name
         return {"name": name, "about": e.ABOUT, "settings": {k: {"value": plain(v), "about": nodes.about(name, k)} for k, v in e.SETTINGS.items()},
                 "lasers": e.LASERS, "moves_cubes": bool(e.pose), "code": {f: (folder / f).read_text(encoding="utf-8") for f in ("effect.py", "picture.glsl")}}
-    return {"effects": {n: library.effect(n).ABOUT for n in library.effect_names()}, "laser_looks": {n: getattr(library.look(n), "ABOUT", "") for n in library.look_names()},
+    return {"dj_reveals": library.REVEAL_STYLES, "dj_moves": library.performer.ABOUT, "effects": {n: library.effect(n).ABOUT for n in library.effect_names()}, "laser_looks": {n: getattr(library.look(n), "ABOUT", "") for n in library.look_names()},
             "transitions": {n: getattr(library.transition(n), "ABOUT", "") for n in library.transition_names()}}
 
 
@@ -129,7 +129,7 @@ def load(name, add=False):
 @command(True)
 def show_settings(**values):
     s = scene()
-    names = {"name": "name", "bpm": "bpm", "first_beat": "start", "end": "end", "noir": "noir", "quiet": "quiet", "loud": "loud"}
+    names = {"name": "name", "bpm": "bpm", "first_beat": "start", "end": "end", "noir": "noir", "quiet": "quiet", "loud": "loud", "dj_light": "dj_light"}
     if "track" in values:
         api.set_track(s, values.pop("track"))
     for k, v in values.items():
@@ -353,7 +353,7 @@ def geometry():
     graph = bpy.context.evaluated_depsgraph_get()
     out = []
     for o in s.objects:
-        if o.type in {"CURVE", "MESH", "FONT", "SURFACE"} and not o.name.startswith(("Lux cubes", "Lux deck")):
+        if o.type in {"CURVE", "MESH", "FONT", "SURFACE"} and not o.name.startswith(("Lux cubes", "Lux deck", "DJ")):
             found = paths.lines(o, graph)
             out.append({"name": o.name, "type": o.type, "lines": len(found), "metres": round(sum(float(np.linalg.norm(np.diff(x, axis=0), axis=1).sum()) for x in found), 2), "in_use": o.lux_path.is_path})
     return {"objects": out, "wall": {"x": [-round(stage.WIDTH / 2, 2), round(stage.WIDTH / 2, 2)], "z": [0, round(stage.HEIGHT, 2)]}, "cube": stage.CELL, "big_cube": big_cube()}
@@ -394,6 +394,7 @@ def look(times=None, view="Front", size=(960, 540)):
     """Stills, as PNG files. view: Front, Audience, Close, or front, left, right for a projector's own picture."""
     s = scene()
     was, out = s.frame_current, []
+    studio.ready(s)
     try:
         for t in times or [s.frame_current / api.FPS]:
             s.frame_set(round(float(t) * api.FPS))

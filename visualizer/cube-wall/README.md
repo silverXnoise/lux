@@ -196,6 +196,7 @@ Looks that "go with" an effect draw nothing without it.
 | `transition` | How the clip arrives: one of the transitions above |
 | `transition_seconds`, `transition_colour` | How long that takes, and the colour of its edges and lasers |
 | `loop` | `true` blends the end into the start, for effects without moving cubes |
+| `reveal`, `reveal_style`, `reveal_colour`, `dj` | When the DJ is shown, and what they do. See [the DJ](#the-dj). |
 
 Any show can set `noir = 1`: whatever its effects' own colours are, they turn to
 cold white and the red of embers, on a rough surface with deep shadows. `drive.toml` uses it.
@@ -216,6 +217,43 @@ snares = "................ ...........x...."
 ```
 
 `python library.py` lists every effect's own settings and their usual values.
+
+## The DJ
+
+A DJ stands at a desk inside the big cube. The cube is hollow, and so are the cubes
+under it, back to front. Its front looks solid until four small spotlights inside flash
+on. Each cube is 18 inches, so the DJ (1.75 m) stands on the floor with the cube's top
+2.26 m above it. The files count in units of 1.125 m, and Beam gets real metres.
+
+```toml
+[[clips]]
+effect = "rooms"
+bars = 8
+dark_end = 0.25
+reveal = "-2 1, -1 1, -0.25 1"  # a bar of the clip, then how many beats. Below 0 counts back from its end.
+reveal_style = "black"
+reveal_colour = [1, 0.12, 0.06]
+dj = "mix, -2 rise"             # a move, or a bar and a move, one after another
+```
+
+| `reveal_style` | What the picture does |
+|---|---|
+| `frame` | Square frames run out from the big cube over the effect |
+| `burst` | Rays of light shoot out from behind it |
+| `black` | Everything goes dark but its outline |
+| `halo` | A soft glow around it |
+
+The moves are `mix`, `headphones`, `pump`, `arms_up`, `jump`, `clap`, `point` and `rise`.
+Keep reveals short and rare, on build-ups, drops and breaks. Don't put one inside a
+transition.
+
+In Beam, the DJ moves and the cube opens through Beam's developer port (9223), on the
+PC that runs `play.py`. `launch.ps1` turns it on. Without it the cube stays closed.
+
+[`booth.py`](booth.py) holds the desk and spotlights, [`performer.py`](performer.py) the
+body and its moves, and [`beam_stage.py`](beam_stage.py) puts them in Beam. The
+spotlights use channels 7 to 22 of universe 1. `python build.py <show> --only dj` works
+the DJ out again without drawing the videos.
 
 ## Make a new template
 
