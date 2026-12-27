@@ -18,6 +18,10 @@ python visualizer/lux-blender/install.py
 Run it again after you update the repository. To try Lux without installing it, use
 `blender --python visualizer/lux-blender/open.py`.
 
+On Linux, use `python3`, and set `LUX_BLENDER` to your Blender if it isn't on the PATH.
+With Blender 5.3, open it with `blender --gpu-backend opengl`, because it can crash on
+Vulkan. Preview, build and play in Beam need Windows.
+
 ## Make a show
 
 Press N in the 3D view and open the **Lux** tab.
