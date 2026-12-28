@@ -47,13 +47,14 @@ class Program:
         info = GPUShaderCreateInfo()
         for i, n in enumerate([*self.samplers, "lux_values"]):
             info.sampler(i, "FLOAT_2D", n)
+        info.push_constant("VEC4", "lux_spare")  # see `attach`
         info.vertex_in(0, "VEC2", "p")
         self._between = GPUStageInterfaceInfo("lux_" + re.sub(r"\W", "_", name))
         self._between.smooth("VEC2", "uv")
         info.vertex_out(self._between)
         for i, n in enumerate(outputs):
             info.fragment_out(i, "VEC4", n)
-        info.vertex_source("void main() { uv = p * .5 + .5; gl_Position = vec4(p, 0, 1); }")
+        info.vertex_source("void main() { uv = p * .5 + .5; gl_Position = vec4(p, 0, 1) + lux_spare; }")
         info.fragment_source(source + "\nvoid main() {\n" + load + "  lux_main();\n}\n")
         self.shader = gpu.shader.create_from_info(info)
         self.name = name
@@ -70,11 +71,19 @@ class Program:
             gpu.state.depth_test_set("NONE")
             gpu.state.depth_mask_set(False)
             self.shader.bind()
-            for name in self.samplers:
-                if name in textures:
-                    self.shader.uniform_sampler(name, textures[name])
-            self.shader.uniform_sampler("lux_values", table)
+            attach(self.shader, {**{n: textures[n] for n in self.samplers if n in textures}, "lux_values": table})
+            self.shader.uniform_float("lux_spare", (0, 0, 0, 0))
             triangle().draw(self.shader)
+
+
+def attach(shader, textures):
+    """Give a shader its textures.
+
+    Blender 5.3 also writes to the shader's first uniform each time. So every shader
+    here has a plain uniform to take that, set after this, and the first texture goes last.
+    """
+    for name, t in reversed(textures.items()):
+        shader.uniform_sampler(name, t)
 
 
 _shared = {}
@@ -350,13 +359,10 @@ void main() {
 
     def draw(self, matrix, eye, pictures, levels, room=0.02, linear=False):
         self.shader.bind()
+        attach(self.shader, {**{v: pictures[v] for v in VIEWS}, "eyes": self.eyes, **{f"far_{v}": self.far[v] for v in VIEWS}})
         self.shader.uniform_float("matrix", matrix)
         self.shader.uniform_float("level", (*levels, room))
         self.shader.uniform_float("eye", (*eye, float(linear)))
-        for name in VIEWS:
-            self.shader.uniform_sampler(name, pictures[name])
-            self.shader.uniform_sampler(f"far_{name}", self.far[name])
-        self.shader.uniform_sampler("eyes", self.eyes)
         gpu.state.blend_set("NONE")
         gpu.state.depth_test_set("LESS_EQUAL")
         gpu.state.depth_mask_set(True)
