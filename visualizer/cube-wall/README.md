@@ -272,11 +272,53 @@ Copy a folder in `effects/` and rename it. The new name works in show files at o
 
 A laser look is one file in `looks/`, and a transition is one file in `transitions/`.
 
+## Play from a Push
+
+`push.py` plays the shows from an Ableton Push 2 emulator in a window beside Beam. It
+needs [Rust](https://rustup.rs), and `inc/Beam` at the version this repository names:
+
+```
+git submodule update --init inc/Beam
+python push.py shows/drive.toml
+```
+
+That opens Beam with the show, the player and the Push window. The first time, Rust
+builds the emulator, which can take a few minutes. Without a show it opens the list of
+shows. `--mute` leaves the music out, and `--no-beam` uses the Beam that is already
+open. Close the Push window to end; Beam stays open.
+
+| Control | Does |
+|---|---|
+| Play | Plays and pauses. With Shift, from the top |
+| Stop Clip | Stops the show |
+| Pads, **Clips** tab | Jump to a clip |
+| Left, Right | The clip before, the next clip |
+| Repeat | Stays in this clip |
+| Quantize | Jumps wait for the next bar, or happen at once. Shift: this one at once |
+| Touch strip | Goes to any bar when you let go |
+| Tempo encoder | Goes a bar back or on |
+| Encoders 1 to 8 | Levels: front, left and right projector, DJ light, lasers 1 to 4 |
+| Buttons below the display | Turn each of those off and on |
+| Master encoder, Master | Every level at once; everything back to full |
+| Pads, **Lasers** tab | A laser look over the show's own. The first pad, or Delete, gives the show its lasers back |
+| Bottom row, **Lasers** tab | While held: blackout, show the DJ, no video, no lasers |
+| Mute | Blackout while held |
+| Pads, **Shows** tab | Open another show. Grey ones have to be built first |
+| Buttons 1 to 3 above the display | The tabs. Session, Note and Browse do the same |
+| Buttons 5 to 8 above the display | Beam's front, audience, close and DJ cameras |
+
+Don't run the show's `show.lux.yaml` at the same time: it sets the projector and laser
+levels on every beat, so the two would fight.
+
+For now it only works with the emulator. A real Push needs its USB display and MIDI
+port added to `push.py`.
+
 ## Control
 
 `play.py` listens for OSC on port 8010: `/cubes/play`, `/cubes/stop`,
 `/cubes/projector` (0 to 1), `/cubes/laser` (0 to 1) and `/cubes/look` (0 for the
 show's own, or a look's number in the table above, counting from 1).
 
-A show is one video from start to end, so Lux can start it and ride its levels, but
-can't jump between effects while it plays.
+It can also jump to a clip or a time, pause, loop, go dark and set each projector and
+laser by itself. The top of `play.py` lists those addresses. Jumps move Beam's videos
+through its developer port, so they only work with Beam on this PC.

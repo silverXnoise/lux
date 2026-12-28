@@ -48,7 +48,7 @@ Lux.
 | `core/lux-core/` | Library crate: clock, bus, show model, adapters |
 | `core/lux/` | `lux` binary: show runner CLI |
 | `adapters/` | Bridges outside the core (laser bridge, Max for Live, scripts) |
-| `tools/` | Development helpers (simulated laser) |
+| `tools/` | Development helpers (simulated laser, [Push 2 emulator](../tools/push2-sim/README.md)) |
 | `examples/` | Show files to run or copy |
 | `visualizer/` | [Show previews in Beam, Blender and grandMA3](../visualizer/README.md) |
 | `firmware/` | Microcontroller firmware (Phase 5–6); the laser controller's is in `inc/ILDAWaveX16V2` |
@@ -80,7 +80,7 @@ number).
 
 | `adapter:` | Needs | Bus addresses |
 |---|---|---|
-| `midi` | default `midi` feature (midir; ALSA headers on Linux) | `/midi/in/<dev>/note/<n>`, `cc/<n>`, `pc`, `pitch`, `aftertouch`; same under `/midi/out/<dev>/` |
+| `midi` | default `midi` feature (midir; ALSA headers on Linux) | `/midi/in/<dev>/note/<n>`, `cc/<n>`, `pc`, `pitch`, `aftertouch`; same under `/midi/out/<dev>/`. `port: "tcp://127.0.0.1:9202"` is the Push 2 emulator |
 | `osc` | nothing | `/osc/in/<dev>/<addr>`, `/osc/out/<dev>/<addr>` |
 | `ola` | a running `olad` (HTTP on :9090) | `/dmx/out/<dev>/<channel> value…` |
 | `sacn`, `artnet` | nothing ([dmx.md](dmx.md)) | `/dmx/out/<dev>/<channel> value…`, `/dmx/out/<dev>/<universe>/<channel> value…` |

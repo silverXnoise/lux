@@ -20,6 +20,9 @@
 //! this port; if the show's `clock.source` names this device, Lux follows its
 //! MIDI clock.
 //!
+//! `port: "tcp://127.0.0.1:9202"` connects to the Push 2 emulator
+//! (`lux-push2-sim`) in place of a MIDI port. Add `/user` for its User port.
+//!
 //! Ports are opened on a dedicated thread (MIDI connections aren't `Send` on
 //! every platform). Incoming messages are published straight from the MIDI
 //! callback, which is the lowest-latency path; the bus never blocks.
@@ -104,10 +107,8 @@ pub fn find_port(names: &[String], wanted: &str) -> Result<usize, String> {
 
 pub struct MidiAdapter {
     name: String,
-    #[cfg_attr(not(feature = "midi"), allow(dead_code))]
     cfg: DeviceConfig,
     bus: Bus,
-    #[cfg_attr(not(feature = "midi"), allow(dead_code))]
     outgoing: Subscription,
     clock_in: Arc<Mutex<Option<MidiClockIn>>>,
 }
@@ -158,19 +159,113 @@ impl Adapter for MidiAdapter {
     }
 
     fn run(self: Arc<Self>) -> BoxFuture {
-        Box::pin(async move { self.run_ports().await })
+        Box::pin(async move {
+            match self.cfg.str("port").and_then(link_address) {
+                Some((address, kind)) => self.run_link(address, kind).await,
+                None => self.run_ports().await,
+            }
+        })
+    }
+}
+
+/// `tcp://host:port`, or `tcp://host:port/user`: where to connect, and which of
+/// the emulated Push's MIDI ports to use, as its packets number them.
+fn link_address(port: &str) -> Option<(String, u8)> {
+    let rest = port.strip_prefix("tcp://")?;
+    Some(match rest.strip_suffix("/user") {
+        Some(address) => (address.to_owned(), 2),
+        None => (rest.trim_end_matches('/').to_owned(), 1),
+    })
+}
+
+/// Longest packet to accept. MIDI needs far less.
+const LONGEST: u32 = 1 << 20;
+
+impl MidiAdapter {
+    fn wants(&self, way: &str) -> bool {
+        matches!(self.cfg.str("direction").unwrap_or("both"), d if d == way || d == "both")
+    }
+
+    /// Clock messages to send, when the show asks for them.
+    fn clock_out(&self) -> anyhow::Result<Option<Subscription>> {
+        if !self.wants("out") || !self.cfg.bool("send_clock").unwrap_or(false) {
+            return Ok(None);
+        }
+        let name = format!("midi-clock:{}", self.name);
+        Ok(Some(self.bus.subscribe(
+            crate::clock::MidiClockOut::PATTERN,
+            1024,
+            name,
+        )?))
+    }
+
+    /// The next message to send.
+    async fn next_out(&self, clock: Option<&Subscription>) -> Vec<u8> {
+        loop {
+            let bytes = match clock {
+                Some(cs) => tokio::select! {
+                    ev = self.outgoing.recv() => event_to_bytes(&self.name, &ev),
+                    ev = cs.recv() => crate::clock::MidiClockOut::byte_for(&ev).map(|b| vec![b]).ok_or_else(String::new),
+                },
+                None => event_to_bytes(&self.name, &self.outgoing.recv().await),
+            };
+            match bytes {
+                Ok(b) => return b,
+                Err(e) if !e.is_empty() => {
+                    tracing::warn!(device = %self.name, error = %e, "bad MIDI out event")
+                }
+                Err(_) => {}
+            }
+        }
+    }
+
+    async fn run_link(&self, address: String, port: u8) -> anyhow::Result<()> {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let stream = tokio::net::TcpStream::connect(&address)
+            .await
+            .map_err(|e| anyhow::anyhow!("no Push 2 emulator at {address}: {e}"))?;
+        stream.set_nodelay(true)?;
+        tracing::info!(device = %self.name, %address, "connected to the Push 2 emulator");
+        let (mut read, mut write) = stream.into_split();
+        self.outgoing.discard_older_than(super::LATE);
+        let clock = self.clock_out()?;
+        let send = async {
+            loop {
+                let msg = self.next_out(clock.as_ref()).await;
+                if self.wants("out") {
+                    let mut packet = vec![port];
+                    packet.extend((msg.len() as u32).to_be_bytes());
+                    packet.extend(msg);
+                    write.write_all(&packet).await?;
+                }
+            }
+        };
+        let receive = async {
+            loop {
+                let kind = read.read_u8().await?;
+                let size = read.read_u32().await?;
+                anyhow::ensure!(size <= LONGEST, "a packet of {size} bytes is too long");
+                let mut msg = vec![0; size as usize];
+                read.read_exact(&mut msg).await?;
+                if kind == port && self.wants("in") {
+                    self.dispatch(&msg);
+                }
+            }
+        };
+        tokio::select! {
+            done = send => done,
+            done = receive => done,
+        }
     }
 }
 
 #[cfg(feature = "midi")]
 impl MidiAdapter {
     async fn run_ports(self: Arc<Self>) -> anyhow::Result<()> {
-        use crate::clock::MidiClockOut;
         use std::sync::mpsc;
 
-        let direction = self.cfg.str("direction").unwrap_or("both").to_owned();
-        let want_in = matches!(direction.as_str(), "in" | "both");
-        let want_out = matches!(direction.as_str(), "out" | "both");
+        let (want_in, want_out) = (self.wants("in"), self.wants("out"));
         let wanted = self.cfg.str("port").unwrap_or(&self.name).to_owned();
         let in_name = self.cfg.str("in_port").unwrap_or(&wanted).to_owned();
         let out_name = self.cfg.str("out_port").unwrap_or(&wanted).to_owned();
@@ -235,33 +330,11 @@ impl MidiAdapter {
             .map_err(|_| anyhow::anyhow!("MIDI thread exited"))??;
 
         self.outgoing.discard_older_than(super::LATE);
-        let clock_sub = if want_out && self.cfg.bool("send_clock").unwrap_or(false) {
-            Some(self.bus.subscribe(
-                MidiClockOut::PATTERN,
-                1024,
-                format!("midi-clock:{}", self.name),
-            )?)
-        } else {
-            None
-        };
+        let clock = self.clock_out()?;
         loop {
-            let bytes = match &clock_sub {
-                Some(cs) => tokio::select! {
-                    ev = self.outgoing.recv() => event_to_bytes(&self.name, &ev),
-                    ev = cs.recv() => MidiClockOut::byte_for(&ev).map(|b| vec![b]).ok_or_else(String::new),
-                },
-                None => event_to_bytes(&self.name, &self.outgoing.recv().await),
-            };
-            match bytes {
-                Ok(b) => {
-                    if out_tx.send(b).is_err() {
-                        anyhow::bail!("MIDI thread stopped");
-                    }
-                }
-                Err(e) if !e.is_empty() => {
-                    tracing::warn!(device = %self.name, error = %e, "bad MIDI out event")
-                }
-                Err(_) => {}
+            let bytes = self.next_out(clock.as_ref()).await;
+            if out_tx.send(bytes).is_err() {
+                anyhow::bail!("MIDI thread stopped");
             }
         }
     }
@@ -349,6 +422,19 @@ mod tests {
             find_port(&names, "Launchpad")
                 .unwrap_err()
                 .contains("available")
+        );
+    }
+
+    #[test]
+    fn emulator_addresses() {
+        assert_eq!(link_address("Push 2"), None);
+        assert_eq!(
+            link_address("tcp://127.0.0.1:9202"),
+            Some(("127.0.0.1:9202".into(), 1))
+        );
+        assert_eq!(
+            link_address("tcp://localhost:9202/user"),
+            Some(("localhost:9202".into(), 2))
         );
     }
 
