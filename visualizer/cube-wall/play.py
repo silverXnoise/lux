@@ -14,7 +14,7 @@ Listens for OSC on port 8010:
 
 Sends sACN universe 1 (three projectors: dimmer, then video) and the lasers as
 Ponk. The spotlights on the DJ are in the same universe, from channel 7. The DJ
-themselves, and the front of their cube, move through Beam's developer port on this PC.
+moves through Beam's developer port on this PC.
 A show with a track plays it through Windows' own sound output; elsewhere use --mute.
 """
 
@@ -87,7 +87,7 @@ class Lasers:
 
 
 class Dj:
-    """The worked-out DJ and spotlights. The cube opens just before the light comes on and closes just after."""
+    """The worked-out DJ and spotlights. The DJ moves from just before the light comes on until just after."""
 
     def __init__(self, show):
         path = show.dist / "performer.npz"
@@ -96,9 +96,9 @@ class Dj:
             z = np.load(path)
             self.rows, self.light = z["rows"], z["light"]
             on = np.flatnonzero(self.light.max((1, 2)) > 0)
-            self.open = np.zeros(len(self.light), bool)
+            self.seen = np.zeros(len(self.light), bool)
             for k in (-2, -1, 0, 1):
-                self.open[np.clip(on + k, 0, len(self.light) - 1)] = True
+                self.seen[np.clip(on + k, 0, len(self.light) - 1)] = True
         else:
             print("player: this show has no DJ yet. Add them with: python build.py <show> --only dj", flush=True)
 
@@ -108,7 +108,7 @@ class Dj:
     def move(self, dancer, i):
         if self.light is not None:
             k = min(max(i + 1, 0), len(self.rows) - 1)  # Beam draws it about a frame later
-            dancer.show(self.rows[k], 0 <= i < len(self.open) and bool(self.open[i]))
+            dancer.show(self.rows[k], 0 <= i < len(self.seen) and bool(self.seen[i]))
 
 
 class Show:

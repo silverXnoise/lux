@@ -2,13 +2,15 @@
 
 Beam keeps an object as one stiff piece, so every part of the DJ is an object of its
 own. play.py and the live link from Blender move them while the spotlights are on.
-Real gauze shimmers in Beam, so here the front is solid, and is taken away for as
-long as the spotlights are on.
+The front of their cube is a grainy cloth full of small holes. The projectors light its
+threads, and the DJ shows through the holes when the spotlights come on.
 """
 
 import copy
+import io
 import json
 import math
+import struct
 import threading
 import time
 from pathlib import Path
@@ -25,6 +27,8 @@ SPOTS_FROM = 6  # the first DMX channel of the spotlights, counting from 0: afte
 SHOW = "document.querySelector('#app').__vue_app__.config.globalProperties.$show"
 PARTS = {n: "DJ " + n.replace("_", " ").replace(".L", " left").replace(".R", " right") for n in performer.PARTS}
 FRONT = "Front of the big cube"
+THREAD, DOTS = 0.004, 512  # a thread of the cloth in metres, and how many before it repeats
+WHITE = 0.5  # how light the cubes are
 
 _seen = []
 
@@ -40,6 +44,30 @@ def maker():
 
 
 # --- Models ---------------------------------------------------------------------
+def _cloth():
+    """A fine random weave: white threads, and holes to see through."""
+    from PIL import Image
+    a = np.full((DOTS, DOTS, 4), 255, np.uint8)
+    a[..., 3] = np.where(np.random.default_rng(5).random((DOTS, DOTS)) < booth.OPEN, 0, 255)
+    out = io.BytesIO()
+    Image.fromarray(a).save(out, "PNG")
+    return out.getvalue()
+
+
+def _holes(glb):
+    """Say in a model that its picture's clear dots are holes. The mesh maker has no word for that."""
+    size, = struct.unpack_from("<I", glb, 12)
+    doc, rest = json.loads(glb[20:20 + size]), glb[20 + size:]
+    for m in doc["materials"]:
+        m.update(alphaMode="MASK", alphaCutoff=0.5)
+    doc["samplers"] = [{"magFilter": 9728, "minFilter": 9728}]  # hard dots at any distance
+    for t in doc["textures"]:
+        t["sampler"] = 0
+    text = json.dumps(doc, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    return struct.pack("<4sII", b"glTF", 2, 20 + len(text) + len(rest)) + struct.pack("<I4s", len(text), b"JSON") + text + rest
+
+
 def _solid(mesh, solid, prefix, about=(0, 0, 0)):
     for colour, (points, normals, faces) in solid.parts.items():
         pos, nrm, uv, idx = mesh._group(f"{prefix}_{colour}")
@@ -54,14 +82,17 @@ def _solid(mesh, solid, prefix, about=(0, 0, 0)):
 def models():
     m = maker()
     out = m.models()
-    looks = {**m.MATERIALS, **{f"booth_{k}": {"color": v} for k, v in booth.COLOURS.items()}, **{f"dj_{k}": {"color": v} for k, v in performer.COLOURS.items()}}
+    thread = min(1.0, WHITE / (1 - booth.OPEN))  # lighter than the cubes, to make up for the holes
+    looks = {**m.MATERIALS, "cloth": {"color": (thread,) * 3, "png": _cloth()}, **{f"booth_{k}": {"color": v} for k, v in booth.COLOURS.items()}, **{f"dj_{k}": {"color": v} for k, v in performer.COLOURS.items()}}
     walls = [m.Mesh() for _ in range(4)]
     for i, lo, hi in booth.boxes():
         walls[lasers.OWNER[i]].box(lo + [0.002, 0, 0.002], hi - [0.002, 0, 0.002], "set_white")
     out.update({f"cubes_{n + 1}": w.glb(looks, f"cubes_{n + 1}") for n, w in enumerate(walls)})
     front = m.Mesh()
-    front.quad(booth.GAUZE, "set_white")
-    out["front"] = front.glb(looks, "front")
+    wide = float(booth.GAUZE[1][0] - booth.GAUZE[0][0]) * SCALE / (DOTS * THREAD)
+    high = float(booth.GAUZE[2][2] - booth.GAUZE[1][2]) * SCALE / (DOTS * THREAD)
+    front.quad(booth.GAUZE, "cloth", ((0, high), (wide, high), (wide, 0), (0, 0)))
+    out["front"] = _holes(front.glb(looks, "front"))
     inside = m.Mesh()
     _solid(inside, booth.lining(), "booth")
     _solid(inside, booth.equipment(), "booth")
@@ -156,19 +187,18 @@ def _plugin():
     return module
 
 
-def script(rows, shown):
-    """JavaScript that stands the DJ like this, and opens the big cube or closes it. It only moves
-    what Beam draws: the show file in Beam stays as it was."""
+def script(rows):
+    """JavaScript that stands the DJ like this. It only moves what Beam draws:
+    the show file in Beam stays as it was."""
     return (f"(() => {{ const s = {{}}; {SHOW}.objects.forEach((o) => {{ s[o.name] = o; }}); const n = {json.dumps(list(PARTS.values()))};"
             f" {json.dumps(places(rows))}.forEach(([x, y, z, a, b, c], i) => {{ const o = s[n[i]];"
-            f" if (o) o.previewTransform({{ position: {{ x, y, z }}, rotation: {{ x: a, y: b, z: c }} }}); }});"
-            f" const f = s[{json.dumps(FRONT)}]; if (f) f.previewTransform({{ position: {{ x: 0, y: 0, z: {-60 if shown else 0} }} }}); return !!f; }})()")
+            f" if (o) o.previewTransform({{ position: {{ x, y, z }}, rotation: {{ x: a, y: b, z: c }} }}); }}); }})()")
 
 
 class Dancer:
     """Keeps the DJ in Beam moving while they can be seen, from a thread of its own so that nothing waits for Beam.
 
-    It goes through Beam's developer port, on this PC only. Without it the cube stays closed.
+    It goes through Beam's developer port, on this PC only. Without it they stand still.
     """
 
     def __init__(self, beam=None, say=print):
@@ -201,7 +231,7 @@ class Dancer:
                 continue
             try:
                 line = line or self.beam.Line(5)
-                self.beam.run(script(*want), line=line)
+                self.beam.run(script(want[0]), line=line)
                 done, self.told = want, False
             except (self.beam.BeamError, OSError, ValueError) as e:
                 if line:

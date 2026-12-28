@@ -221,8 +221,9 @@ snares = "................ ...........x...."
 ## The DJ
 
 A DJ stands at a desk inside the big cube. The cube is hollow, and so are the cubes
-under it, back to front. Its front looks solid until four small spotlights inside flash
-on. Each cube is 18 inches, so the DJ (1.75 m) stands on the floor with the cube's top
+under it, back to front. Its front is a grainy cloth full of small holes. The projectors
+light it like the other cubes, and the DJ shows through it when four small spotlights
+inside flash on. Each cube is 18 inches, so the DJ (1.75 m) stands on the floor with the cube's top
 2.26 m above it. The files count in units of 1.125 m, and Beam gets real metres.
 
 ```toml
@@ -247,8 +248,8 @@ The moves are `mix`, `headphones`, `pump`, `arms_up`, `jump`, `clap`, `point` an
 Keep reveals short and rare, on build-ups, drops and breaks. Don't put one inside a
 transition.
 
-In Beam, the DJ moves and the cube opens through Beam's developer port (9223), on the
-PC that runs `play.py`. `launch.ps1` turns it on. Without it the cube stays closed.
+In Beam, the DJ moves through Beam's developer port (9223), on the PC that runs
+`play.py`. `launch.ps1` turns it on. Without it the DJ still shows, but stands still.
 
 [`booth.py`](booth.py) holds the desk and spotlights, [`performer.py`](performer.py) the
 body and its moves, and [`beam_stage.py`](beam_stage.py) puts them in Beam. The
