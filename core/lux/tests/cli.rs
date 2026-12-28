@@ -47,3 +47,32 @@ fn schema_prints_json() {
     let v: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
     assert!(v.to_string().contains("lux_show"));
 }
+
+#[test]
+fn fixture_imports_ofl_definition() {
+    let dir = std::env::temp_dir().join(format!("lux-cli-test-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let p = dir.join("generic-dimmer.ofl.json");
+    std::fs::write(
+        &p,
+        r#"{
+        "name": "Generic Dimmer",
+        "categories": ["Dimmer"],
+        "availableChannels": {
+            "dimmer": { "type": "Intensity" }
+        },
+        "modes": [ { "name": "1-channel", "channels": ["dimmer"] } ]
+    }"#,
+    )
+    .unwrap();
+    let out = lux().arg("fixture").arg(&p).output().unwrap();
+    assert!(out.status.success());
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert!(stdout.contains("ok: Generic Dimmer"), "{stdout}");
+    assert!(stdout.contains("1-channel: 1 channels: dimmer"), "{stdout}");
+
+    std::fs::write(&p, r#"{"name": "Broken"}"#).unwrap();
+    let out = lux().arg("fixture").arg(&p).output().unwrap();
+    assert_eq!(out.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("no modes"));
+}
