@@ -221,9 +221,9 @@ snares = "................ ...........x...."
 ## The DJ
 
 A DJ stands at a desk inside the big cube. The cube is hollow, and so are the cubes
-under it, back to front. Its front is a grainy cloth full of small holes. The projectors
-light it like the other cubes, and the DJ shows through it when four small spotlights
-inside flash on. Each cube is 18 inches, so the DJ (1.75 m) stands on the floor with the cube's top
+under it, back to front. Its front is one thin white sheet, so with the projectors on it
+looks like any other cube. The DJ shows through it when four small spotlights inside
+flash on. Each cube is 18 inches, so the DJ (1.75 m) stands on the floor with the cube's top
 2.26 m above it. The files count in units of 1.125 m, and Beam gets real metres.
 
 ```toml
@@ -247,6 +247,9 @@ dj = "mix, -2 rise"             # a move, or a bar and a move, one after another
 The moves are `mix`, `headphones`, `pump`, `arms_up`, `jump`, `clap`, `point` and `rise`.
 Keep reveals short and rare, on build-ups, drops and breaks. Don't put one inside a
 transition.
+
+The sheet needs a Beam that lets projectors and lasers light see-through surfaces: the
+`lux/see-through-surfaces` branch in `inc/Beam`. In any other Beam it is a dark hole.
 
 In Beam, the DJ moves through Beam's developer port (9223), on the PC that runs
 `play.py`. `launch.ps1` turns it on. Without it the DJ still shows, but stands still.

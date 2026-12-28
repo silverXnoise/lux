@@ -362,12 +362,14 @@ class SetModel:
         points, normals, faces = [], [], []
         sides = ((0, 4, 5, 1), (4, 6, 7, 5), (6, 2, 3, 7), (2, 0, 1, 3), (1, 5, 7, 3), (0, 2, 6, 4))
         facing = ((0, -1, 0), (1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, 0, 1), (0, 0, -1))
-        for _, lo, hi in booth.boxes():
-            lo, hi = np.add(lo, (0.002, 0, 0.002)), np.subtract(hi, (0.002, 0, 0.002))
+        for i, lo, hi in booth.boxes():
+            lo, hi = np.add(lo, (booth.GAP, 0, booth.GAP)), np.subtract(hi, (booth.GAP, 0, booth.GAP))
             c = [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
             for f, n in zip(sides, facing):
+                if i == booth.BOOTH and n == (0, -1, 0):
+                    continue  # the gauze is its front
                 b = len(points)
-                points += [c[i] for i in f]
+                points += [c[k] for k in f]
                 normals += [n] * 4
                 faces += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
         self.batch = _mesh(points, normals, faces)

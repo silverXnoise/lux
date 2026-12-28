@@ -31,9 +31,11 @@ def boxes():
         ((X1 - SKIN, FRONT, Z0), (X1, REAR, Z1)), ((X0, FRONT, Z0), (X1, INNER, Z0 + SKIN)))]
 
 
-# The front is gauze: solid while light only falls on it, see-through when the inside is lit.
-GAUZE = np.array([(X0 + SKIN, FRONT, Z0 + SKIN), (X1 - SKIN, FRONT, Z0 + SKIN), (X1 - SKIN, FRONT, Z1 - SKIN), (X0 + SKIN, FRONT, Z1 - SKIN)])
-OPEN = 0.65  # how much of the gauze is holes
+# The front is one thin white sheet, edge to edge like any cube's face: solid while light
+# only falls on it, see-through when the inside is lit. The walls behind it have no front of their own.
+GAP = 0.002  # what every cube is short of its cell on each side
+GAUZE = np.array([(X0 + GAP, FRONT, Z0 + GAP), (X1 - GAP, FRONT, Z0 + GAP), (X1 - GAP, FRONT, Z1 - GAP), (X0 + GAP, FRONT, Z1 - GAP)])
+OPEN = 0.5  # how much of what is behind it shows
 
 # --- Inside, in metres ----------------------------------------------------------
 _t = 0.006

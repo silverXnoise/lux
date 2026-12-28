@@ -2,12 +2,13 @@
 
 Beam keeps an object as one stiff piece, so every part of the DJ is an object of its
 own. play.py and the live link from Blender move them while the spotlights are on.
-The front of their cube is a grainy cloth full of small holes. The projectors light its
-threads, and the DJ shows through the holes when the spotlights come on.
+The front of their cube is a thin white sheet that looks like any other cube, and the DJ
+shows through it when the spotlights come on. It needs a Beam that lets the projectors
+light see-through surfaces (the branch lux/see-through-surfaces of inc/Beam). In any
+other Beam it is a dark hole.
 """
 
 import copy
-import io
 import json
 import math
 import struct
@@ -27,7 +28,6 @@ SPOTS_FROM = 6  # the first DMX channel of the spotlights, counting from 0: afte
 SHOW = "document.querySelector('#app').__vue_app__.config.globalProperties.$show"
 PARTS = {n: "DJ " + n.replace("_", " ").replace(".L", " left").replace(".R", " right") for n in performer.PARTS}
 FRONT = "Front of the big cube"
-THREAD, DOTS = 0.004, 512  # a thread of the cloth in metres, and how many before it repeats
 WHITE = 0.5  # how light the cubes are
 
 _seen = []
@@ -44,25 +44,13 @@ def maker():
 
 
 # --- Models ---------------------------------------------------------------------
-def _cloth():
-    """A fine random weave: white threads, and holes to see through."""
-    from PIL import Image
-    a = np.full((DOTS, DOTS, 4), 255, np.uint8)
-    a[..., 3] = np.where(np.random.default_rng(5).random((DOTS, DOTS)) < booth.OPEN, 0, 255)
-    out = io.BytesIO()
-    Image.fromarray(a).save(out, "PNG")
-    return out.getvalue()
-
-
-def _holes(glb):
-    """Say in a model that its picture's clear dots are holes. The mesh maker has no word for that."""
+def _thin(glb):
+    """Make a model let what is behind it through. The mesh maker has no word for that."""
     size, = struct.unpack_from("<I", glb, 12)
     doc, rest = json.loads(glb[20:20 + size]), glb[20 + size:]
     for m in doc["materials"]:
-        m.update(alphaMode="MASK", alphaCutoff=0.5)
-    doc["samplers"] = [{"magFilter": 9728, "minFilter": 9728}]  # hard dots at any distance
-    for t in doc["textures"]:
-        t["sampler"] = 0
+        m["alphaMode"] = "BLEND"
+        m["pbrMetallicRoughness"]["baseColorFactor"][3] = 1 - booth.OPEN
     text = json.dumps(doc, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     return struct.pack("<4sII", b"glTF", 2, 20 + len(text) + len(rest)) + struct.pack("<I4s", len(text), b"JSON") + text + rest
@@ -82,17 +70,16 @@ def _solid(mesh, solid, prefix, about=(0, 0, 0)):
 def models():
     m = maker()
     out = m.models()
-    thread = min(1.0, WHITE / (1 - booth.OPEN))  # lighter than the cubes, to make up for the holes
-    looks = {**m.MATERIALS, "cloth": {"color": (thread,) * 3, "png": _cloth()}, **{f"booth_{k}": {"color": v} for k, v in booth.COLOURS.items()}, **{f"dj_{k}": {"color": v} for k, v in performer.COLOURS.items()}}
+    sheet = min(1.0, WHITE / (1 - booth.OPEN))  # whiter than the cubes, to make up for what it lets through
+    looks = {**m.MATERIALS, "sheet": {"color": (sheet,) * 3}, **{f"booth_{k}": {"color": v} for k, v in booth.COLOURS.items()}, **{f"dj_{k}": {"color": v} for k, v in performer.COLOURS.items()}}
     walls = [m.Mesh() for _ in range(4)]
     for i, lo, hi in booth.boxes():
-        walls[lasers.OWNER[i]].box(lo + [0.002, 0, 0.002], hi - [0.002, 0, 0.002], "set_white")
+        short = [booth.GAP, 0, booth.GAP]
+        walls[lasers.OWNER[i]].box(lo + short, hi - short, "set_white", skip=("front",) if i == booth.BOOTH else ())
     out.update({f"cubes_{n + 1}": w.glb(looks, f"cubes_{n + 1}") for n, w in enumerate(walls)})
     front = m.Mesh()
-    wide = float(booth.GAUZE[1][0] - booth.GAUZE[0][0]) * SCALE / (DOTS * THREAD)
-    high = float(booth.GAUZE[2][2] - booth.GAUZE[1][2]) * SCALE / (DOTS * THREAD)
-    front.quad(booth.GAUZE, "cloth", ((0, high), (wide, high), (wide, 0), (0, 0)))
-    out["front"] = _holes(front.glb(looks, "front"))
+    front.quad(booth.GAUZE, "sheet")
+    out["front"] = _thin(front.glb(looks, "front"))
     inside = m.Mesh()
     _solid(inside, booth.lining(), "booth")
     _solid(inside, booth.equipment(), "booth")
