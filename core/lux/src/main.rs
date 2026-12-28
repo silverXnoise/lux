@@ -47,6 +47,8 @@ enum Cmd {
     },
     /// Print the JSON Schema for show files (for editor autocompletion).
     Schema,
+    /// Validate an Open Fixture Library fixture definition file and list its modes.
+    Fixture { file: PathBuf },
 }
 
 fn init_logging(level: &str, format: LogFormat) {
@@ -117,6 +119,32 @@ fn main() -> ExitCode {
                 }
             }
         }
+        Cmd::Fixture { file } => match lux_core::ofl::load(&file) {
+            Ok(f) => {
+                println!(
+                    "ok: {} ({} categories, {} channels, {} modes)",
+                    f.name,
+                    f.categories.len(),
+                    f.channels.len(),
+                    f.modes.len()
+                );
+                for (name, mode) in &f.modes {
+                    print!("  {name}: {} channels:", mode.channel_count());
+                    for slot in &mode.slots {
+                        match slot {
+                            Some(key) => print!(" {key}"),
+                            None => print!(" -"),
+                        }
+                    }
+                    println!();
+                }
+                ExitCode::SUCCESS
+            }
+            Err(e) => {
+                eprintln!("lux: {e:#}");
+                ExitCode::from(2)
+            }
+        },
         Cmd::Run { show, duration } => {
             let show = match Show::load(&show) {
                 Ok(s) => s,
