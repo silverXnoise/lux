@@ -177,7 +177,7 @@ def _mix():
 
 def _headphones():
     """The usual one, and a calm one: only the head really moves, down on each beat."""
-    ear = {"hand_L": (0.215, -0.055, 1.50), "elbow_L": (0.80, -0.22, 1.00), "hand_R": (-0.28, -0.40, 1.115)}
+    ear = {"hand_L": (0.26, -0.125, 1.468), "elbow_L": (0.487, -0.391, 1.027), "hand_R": (-0.28, -0.40, 1.115)}
     return 1, [(0, pose(hips=(0.02, 0, -0.026), chest=(8, 3, 6), head=(17, 9, 8), **ear)),
                (0.5, pose(hips=(0.02, 0, -0.018), chest=(7, 3, 6), head=(5, 9, 8), **ear))]
 

@@ -50,10 +50,11 @@ def _mesh(name, solid, colours, prefix):
     return mesh
 
 
-def _angle(base, end, pole):
-    """What Blender calls the pole angle, so that the elbow or knee points at `pole`."""
+def _angle(base, end):
+    """What Blender calls the pole angle, so that the elbow or knee points at its goal.
+    It is measured to where the joint is at rest, or the difference would stay in every pose."""
     line = end - base.head_local
-    side = line.cross(pole - base.head_local).cross(base.tail_local - base.head_local)
+    side = line.cross(base.tail_local - base.head_local).cross(base.tail_local - base.head_local)
     along = base.tail_local - base.head_local
     a = base.x_axis.angle(side)
     return -a if base.x_axis.cross(side).angle(along) < 1 else a
@@ -96,7 +97,7 @@ def _armature():
         for one, goal, pole in ((f"forearm.{s}", f"hand_goal.{s}", f"elbow_goal.{s}"), (f"shin.{s}", f"foot_goal.{s}", f"knee_goal.{s}")):
             c = pose[one].constraints.new("IK")
             c.target, c.subtarget, c.pole_target, c.pole_subtarget, c.chain_count = arm, goal, arm, pole, 2
-            c.pole_angle = _angle(data.bones[one].parent, data.bones[one].tail_local, data.bones[pole].head_local)
+            c.pole_angle = _angle(data.bones[one].parent, data.bones[one].tail_local)
             c.use_stretch = False
         c = pose[f"foot.{s}"].constraints.new("COPY_ROTATION")
         c.target, c.subtarget = arm, f"foot_goal.{s}"
