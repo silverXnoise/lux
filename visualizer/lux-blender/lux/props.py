@@ -92,8 +92,8 @@ class LuxClip(bpy.types.PropertyGroup):
                            description="When the spotlights show the DJ: a bar of this clip and how many beats, like \"6 2, -0.5 1\". Below 0 counts back from the end")
     reveal_style: EnumProperty(name="Frame it with", items=reveal_items, update=retimed, options=set())
     reveal_colour: FloatVectorProperty(name="Colour", subtype="COLOR", default=(1, 1, 1), min=0, soft_max=2, update=retimed, options=set())
-    dj: StringProperty(name="Moves", default="mix", update=retimed, options=set(),
-                       description="What the DJ does: one move, or several with the bar each starts at, like \"mix, 4 pump, -2 rise\". Moves: " + ", ".join(library.performer.MOVES))
+    dj: StringProperty(name="Moves", default=library.performer.USUAL, update=retimed, options=set(),
+                       description="What the DJ does: one move, or several with the bar each starts at, like \"headphones, 4 mix, -2 point\". Moves: " + ", ".join(library.performer.MOVES))
     laser_from: FloatProperty(name="Laser level", default=1, min=0, max=1, subtype="FACTOR", update=changed, description="As the clip starts")
     laser_to: FloatProperty(name="Level at the end", default=1, min=0, max=1, subtype="FACTOR", update=changed)
     laser_one: FloatVectorProperty(name="Laser colour", subtype="COLOR", default=(1, 1, 1), min=0, max=1, update=changed)

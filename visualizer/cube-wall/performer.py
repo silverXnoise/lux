@@ -176,11 +176,10 @@ def _mix():
 
 
 def _headphones():
-    keys = []
-    for n in range(4):
-        ear = {"hand_L": (0.165, -0.045, 1.52), "elbow_L": (0.75, -0.25, 1.15), "hand_R": (-0.28 - 0.05 * (n % 2), -0.40, 1.115)}
-        keys += [(n, pose(hips=(0.02, 0, -0.045), chest=(9, 3, 6), head=(16, 9, 8), **ear)), (n + 0.5, pose(hips=(0.02, 0, -0.015), chest=(6, 3, 6), head=(5, 9, 8), **ear))]
-    return 4, keys
+    """The usual one, and a calm one: only the head really moves, down on each beat."""
+    ear = {"hand_L": (0.215, -0.055, 1.50), "elbow_L": (0.80, -0.22, 1.00), "hand_R": (-0.28, -0.40, 1.115)}
+    return 1, [(0, pose(hips=(0.02, 0, -0.026), chest=(8, 3, 6), head=(17, 9, 8), **ear)),
+               (0.5, pose(hips=(0.02, 0, -0.018), chest=(7, 3, 6), head=(5, 9, 8), **ear))]
 
 
 def _pump():
@@ -244,8 +243,9 @@ def _rise():
     return 8, keys[:-1] + [(7.98, keys[-1][1])]
 
 
+USUAL = "headphones"  # what the DJ does unless a clip says otherwise
 ABOUT = {
-    "mix": "Works the mixer, and nods on the beat", "headphones": "One hand on the headphones, the other on a player",
+    "mix": "Works the mixer, and nods on the beat", "headphones": "Nods on the beat, one hand on the headphones and the other on a player",
     "pump": "Pumps a fist on every beat", "arms_up": "Both arms in the air, swaying", "jump": "Jumps on every beat, arms up",
     "clap": "Claps above the head on the beat", "point": "Points along the crowd", "rise": "Lifts both arms through two bars, for a build-up",
 }

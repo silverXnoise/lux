@@ -233,7 +233,7 @@ class Clip:
         if self.reveal_style not in REVEAL_STYLES:
             raise SystemExit(f"{self.name} at bar {first:g}: there is no reveal called {self.reveal_style!r}. Choose from: {', '.join(REVEAL_STYLES)}")
         self.reveals = self._reveals(data.get("reveal", ""))
-        self.dance = self._dance(data.get("dj", "mix"))
+        self.dance = self._dance(data.get("dj", performer.USUAL))
         self.beats = {k: self._times(data.get(k, getattr(e, k.upper()))) for k in ("kicks", "snares", "notes")}
         for d in drums:  # the show's own drums, where the clip says nothing else
             if d["at"] <= start + 1e-6 < d["end"]:
@@ -277,7 +277,7 @@ class Clip:
             out.append((self._bar(part[0], "a move") if len(part) == 2 else self.start, self.start, name))
         out.sort(key=lambda m: m[0])
         if not out or out[0][0] > self.start + 1e-6:
-            out.insert(0, (self.start, self.start, "mix"))
+            out.insert(0, (self.start, self.start, performer.USUAL))
         return out
 
     def _drums(self, d, kind):

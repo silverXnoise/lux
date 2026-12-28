@@ -119,7 +119,7 @@ def timing(obj, data):
     c.follow, c.level = data.get("level") is None, data.get("level", 0.68)
     c.hue, c.tint = data.get("hue", 0), data.get("tint", (1, 1, 1))
     c.fade_in, c.fade_out, c.dark_end = (data.get(k, 0) for k in ("fade_in", "fade_out", "dark_end"))
-    c.reveal, c.reveal_style, c.reveal_colour, c.dj = (data.get(k, v) for k, v in (("reveal", ""), ("reveal_style", "frame"), ("reveal_colour", (1, 1, 1)), ("dj", "mix")))
+    c.reveal, c.reveal_style, c.reveal_colour, c.dj = (data.get(k, v) for k, v in (("reveal", ""), ("reveal_style", "frame"), ("reveal_colour", (1, 1, 1)), ("dj", library.performer.USUAL)))
     c.transition = data.get("transition", "none")
     if c.transition != "none":
         kind = library.transition(c.transition)

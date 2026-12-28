@@ -117,7 +117,6 @@ transition_seconds = 0.9
 reveal = "-1 1, -0.25 1"  # what has been pushing from behind
 reveal_style = "black"
 reveal_colour = [1, 0.12, 0.06]
-dj = "mix, -2 rise"
 dark_end = 0.25
 level = 0.6
 kicks = "x...x........... ......x...x....."
@@ -578,7 +577,6 @@ effect = "solo"
 bars = 1  # one cube, and four hits
 reveal = "0 0.6, 0.25 0.6, 0.5 0.6, 0.75 0.6"  # the DJ, on each of the four hits
 reveal_style = "black"
-dj = "clap"
 level = 0.6
 settings = { turn = 0.05, knock = 0.12, out = 1.2, rim = [0.9, 0.03, 0.01] }
 laser_colours = [[0.6, 0.61, 0.62], [0.88, 0.9, 0.92]]
@@ -829,7 +827,6 @@ transition_seconds = 0.7
 reveal = "-0.75 2.5"
 reveal_style = "burst"
 reveal_colour = [1, 0.12, 0.06]
-dj = "jump"
 level = 0.72
 settings = { glow = [1.6, 1.75, 1.9], turns = 2, tear = 0.8, slam = 0.5 }
 laser_colours = [[0.68, 0.69, 0.7], [1, 0.05, 0.02]]
@@ -1002,10 +999,9 @@ bars = 11.77  # it stutters, and goes cold. Then a few last ticks
 flash = 1
 level = 0.6
 fade_out = 0.6
-reveal = "0 3"  # arms up in the last light, and gone
+reveal = "0 3"  # in the last light, and gone
 reveal_style = "halo"
 reveal_colour = [1, 0.9, 0.85]
-dj = "arms_up, 1 mix"
 kicks = [304.7, 306.13, 307.43, 307.66, 307.82, 307.99, 309.39, 310.01]
 notes = [304.09, 305.14, 307.52, 308.59, 310.95, 312.02, 314.38, 315.45, 317.81, 318.88, 321.24]
 settings = { warm = 1.15, metal = [1.7, 0.3, 0.04], spark = [1.6, 1.75, 1.9] }

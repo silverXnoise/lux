@@ -234,7 +234,7 @@ dark_end = 0.25
 reveal = "-2 1, -1 1, -0.25 1"  # a bar of the clip, then how many beats. Below 0 counts back from its end.
 reveal_style = "black"
 reveal_colour = [1, 0.12, 0.06]
-dj = "mix, -2 rise"             # a move, or a bar and a move, one after another
+dj = "headphones, -2 mix"       # a move, or a bar and a move, one after another. Leave it out for the usual one
 ```
 
 | `reveal_style` | What the picture does |
@@ -244,6 +244,7 @@ dj = "mix, -2 rise"             # a move, or a bar and a move, one after another
 | `black` | Everything goes dark but its outline |
 | `halo` | A soft glow around it |
 
+Unless a clip says otherwise, the DJ nods along with the beat, one hand on the headphones.
 The moves are `mix`, `headphones`, `pump`, `arms_up`, `jump`, `clap`, `point` and `rise`.
 Keep reveals short and rare, on build-ups, drops and breaks. Don't put one inside a
 transition.

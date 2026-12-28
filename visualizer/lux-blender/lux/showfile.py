@@ -80,7 +80,7 @@ def clip_plan(obj):
         out.update(transition=c.transition, transition_seconds=c.transition_seconds)
     if c.reveal.strip():
         out.update(reveal=c.reveal, reveal_style=c.reveal_style, reveal_colour=list(c.reveal_colour))
-    if c.dj.strip() not in ("", "mix"):
+    if c.dj.strip() not in ("", library.performer.USUAL):
         out["dj"] = c.dj
     return out
 
