@@ -196,6 +196,7 @@ Looks that "go with" an effect draw nothing without it.
 | `transition` | How the clip arrives: one of the transitions above |
 | `transition_seconds`, `transition_colour` | How long that takes, and the colour of its edges and lasers |
 | `loop` | `true` blends the end into the start, for effects without moving cubes |
+| `reveal`, `reveal_style`, `reveal_colour`, `dj` | When the DJ is shown, and what they do. See [the DJ](#the-dj). |
 
 Any show can set `noir = 1`: whatever its effects' own colours are, they turn to
 cold white and the red of embers, on a rough surface with deep shadows. `drive.toml` uses it.
@@ -217,6 +218,48 @@ snares = "................ ...........x...."
 
 `python library.py` lists every effect's own settings and their usual values.
 
+## The DJ
+
+A DJ stands at a desk inside the big cube. The cube is hollow, and so are the cubes
+under it, back to front. Its front is one thin white sheet, so with the projectors on it
+looks like any other cube. The DJ shows through it when four small spotlights inside
+flash on. Each cube is 18 inches, so the DJ (1.75 m) stands on the floor with the cube's top
+2.26 m above it. The files count in units of 1.125 m, and Beam gets real metres.
+
+```toml
+[[clips]]
+effect = "rooms"
+bars = 8
+dark_end = 0.25
+reveal = "-2 1, -1 1, -0.25 1"  # a bar of the clip, then how many beats. Below 0 counts back from its end.
+reveal_style = "black"
+reveal_colour = [1, 0.12, 0.06]
+dj = "headphones, -2 mix"       # a move, or a bar and a move, one after another. Leave it out for the usual one
+```
+
+| `reveal_style` | What the picture does |
+|---|---|
+| `frame` | Square frames run out from the big cube over the effect |
+| `burst` | Rays of light shoot out from behind it |
+| `black` | Everything goes dark but its outline |
+| `halo` | A soft glow around it |
+
+Unless a clip says otherwise, the DJ nods along with the beat, one hand on the headphones.
+The moves are `mix`, `headphones`, `pump`, `arms_up`, `jump`, `clap`, `point` and `rise`.
+Keep reveals short and rare, on build-ups, drops and breaks. Don't put one inside a
+transition.
+
+The sheet needs a Beam that lets projectors and lasers light see-through surfaces: the
+`lux/see-through-surfaces` branch in `inc/Beam`. In any other Beam it is a dark hole.
+
+In Beam, the DJ moves through Beam's developer port (9223), on the PC that runs
+`play.py`. `launch.ps1` turns it on. Without it the DJ still shows, but stands still.
+
+[`booth.py`](booth.py) holds the desk and spotlights, [`performer.py`](performer.py) the
+body and its moves, and [`beam_stage.py`](beam_stage.py) puts them in Beam. The
+spotlights use channels 7 to 22 of universe 1. `python build.py <show> --only dj` works
+the DJ out again without drawing the videos.
+
 ## Make a new template
 
 Copy a folder in `effects/` and rename it. The new name works in show files at once.
@@ -229,11 +272,53 @@ Copy a folder in `effects/` and rename it. The new name works in show files at o
 
 A laser look is one file in `looks/`, and a transition is one file in `transitions/`.
 
+## Play from a Push
+
+`push.py` plays the shows from an Ableton Push 2 emulator in a window beside Beam. It
+needs [Rust](https://rustup.rs), and `inc/Beam` at the version this repository names:
+
+```
+git submodule update --init inc/Beam
+python push.py shows/drive.toml
+```
+
+That opens Beam with the show, the player and the Push window. The first time, Rust
+builds the emulator, which can take a few minutes. Without a show it opens the list of
+shows. `--mute` leaves the music out, and `--no-beam` uses the Beam that is already
+open. Close the Push window to end; Beam stays open.
+
+| Control | Does |
+|---|---|
+| Play | Plays and pauses. With Shift, from the top |
+| Stop Clip | Stops the show |
+| Pads, **Clips** tab | Jump to a clip |
+| Left, Right | The clip before, the next clip |
+| Repeat | Stays in this clip |
+| Quantize | Jumps wait for the next bar, or happen at once. Shift: this one at once |
+| Touch strip | Goes to any bar when you let go |
+| Tempo encoder | Goes a bar back or on |
+| Encoders 1 to 8 | Levels: front, left and right projector, DJ light, lasers 1 to 4 |
+| Buttons below the display | Turn each of those off and on |
+| Master encoder, Master | Every level at once; everything back to full |
+| Pads, **Lasers** tab | A laser look over the show's own. The first pad, or Delete, gives the show its lasers back |
+| Bottom row, **Lasers** tab | While held: blackout, show the DJ, no video, no lasers |
+| Mute | Blackout while held |
+| Pads, **Shows** tab | Open another show. Grey ones have to be built first |
+| Buttons 1 to 3 above the display | The tabs. Session, Note and Browse do the same |
+| Buttons 5 to 8 above the display | Beam's front, audience, close and DJ cameras |
+
+Don't run the show's `show.lux.yaml` at the same time: it sets the projector and laser
+levels on every beat, so the two would fight.
+
+For now it only works with the emulator. A real Push needs its USB display and MIDI
+port added to `push.py`.
+
 ## Control
 
 `play.py` listens for OSC on port 8010: `/cubes/play`, `/cubes/stop`,
 `/cubes/projector` (0 to 1), `/cubes/laser` (0 to 1) and `/cubes/look` (0 for the
 show's own, or a look's number in the table above, counting from 1).
 
-A show is one video from start to end, so Lux can start it and ride its levels, but
-can't jump between effects while it plays.
+It can also jump to a clip or a time, pause, loop, go dark and set each projector and
+laser by itself. The top of `play.py` lists those addresses. Jumps move Beam's videos
+through its developer port, so they only work with Beam on this PC.

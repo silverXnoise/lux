@@ -1,0 +1,11 @@
+- [x] Define core system architecture for automated audio/video triggering based on performance cues
+- [ ] Research and evaluate existing libraries in the inc/ directory for integration (ableton-mcp, link, midimonster)
+- [ ] Design real-time cue detection and processing pipeline
+- [ ] Develop modular plugin system for different trigger sources (MIDI, OSC, Ableton Link)
+- [ ] Create sample library management interface with metadata tagging
+- [ ] Implement timing synchronization mechanism across all audio/video sources
+- [ ] Build hardware abstraction layer for MIDI interfaces and other controllers
+- [ ] Design user interface for cue creation, editing, and visualization
+- [ ] Develop API for integrating with Ableton Live using the provided link/ directory
+- [ ] Create test suite for trigger accuracy and reliability under performance conditions
+- [ ] Document system requirements and operator workflow guidelines

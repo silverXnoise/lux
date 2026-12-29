@@ -251,6 +251,23 @@ def osc_messages(data):
     yield address, args
 
 
+def osc_packet(address, *values):
+    """One OSC message. Whole numbers go as ints, words as strings, and the rest as floats."""
+    def text(s):
+        raw = s.encode() + b"\0"
+        return raw + b"\0" * (-len(raw) % 4)
+
+    tags, data = ",", b""
+    for v in values:
+        if isinstance(v, str):
+            tags, data = tags + "s", data + text(v)
+        elif isinstance(v, int):
+            tags, data = tags + "i", data + struct.pack(">i", v)
+        else:
+            tags, data = tags + "f", data + struct.pack(">f", v)
+    return text(address) + text(tags) + data
+
+
 CID = uuid.uuid5(uuid.NAMESPACE_DNS, "lux-console").bytes
 
 

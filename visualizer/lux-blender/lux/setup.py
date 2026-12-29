@@ -6,10 +6,11 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
+import booth
 import lasers
 import stage
 
-from . import api
+from . import api, rig
 
 SIDES = ((0, 4, 5, 1), (4, 6, 7, 5), (6, 2, 3, 7), (2, 0, 1, 3), (1, 5, 7, 3), (0, 2, 6, 4))
 
@@ -35,6 +36,11 @@ def boxes(name, pairs, colour):
     mesh.from_pydata([tuple(map(float, p)) for p in points], [], faces)
     mesh.materials.append(material(name, colour))
     return bpy.data.objects.new(name, mesh)
+
+
+def wall():
+    """The cubes, with room for the DJ inside the big one."""
+    return boxes("Lux cubes", [(np.add(a, (0.002, 0, 0.002)), np.subtract(b, (0.002, 0, 0.002))) for _, a, b in booth.boxes()], (0.012, 0.012, 0.014))
 
 
 def camera(name, position, target=None, lens=36.0):
@@ -73,11 +79,11 @@ def build(name="Lux show"):
         world.node_tree.nodes["Background"].inputs[0].default_value = (0, 0, 0, 1)
     scene.world = world
     where = api.collection(scene, "Lux stage")
-    wall = boxes("Lux cubes", [(np.add(a, (0.002, 0, 0.002)), np.subtract(b, (0.002, 0, 0.002))) for a, b in zip(stage.LO, stage.HI)], (0.012, 0.012, 0.014))
-    wall.lock_location = wall.lock_rotation = wall.lock_scale = (True,) * 3
+    cubes = wall()
+    cubes.lock_location = cubes.lock_rotation = cubes.lock_scale = (True,) * 3
     deck = boxes("Lux deck", [((-8, -4.5, -0.9), (8, 3, -0.004))], (0.008, 0.008, 0.008))
     deck.hide_select = True
-    where.objects.link(wall)
+    where.objects.link(cubes)
     where.objects.link(deck)
     for n, at in {"Projector front": stage.PROJECTOR, "Projector left": stage.SIDE_PROJECTORS["left"], "Projector right": stage.SIDE_PROJECTORS["right"]}.items():
         where.objects.link(projector(n, at))
@@ -93,6 +99,7 @@ def build(name="Lux show"):
     scene.camera = front
     for n in ("Lux clips", "Lux laser paths"):
         api.collection(scene, n)
+    rig.add(scene)
     tidy(scene)
     return scene
 

@@ -14,6 +14,10 @@ fade_in = 1.5
 [[clips]]
 effect = "gather"  # slams home on the first drum
 bars = 4
+settings = { spread = 1.35 }  # looser, so the big cube stands alone in front
+reveal = "-1.25 2"  # a first look at the DJ, before it all slams home
+reveal_style = "halo"
+reveal_colour = [0.75, 0.85, 1]
 
 [[clips]]
 effect = "spin"
@@ -29,6 +33,8 @@ laser_level = 0.7
 effect = "rooms"
 bars = 8
 dark_end = 0.25  # dark for one beat before the big drop
+reveal = "-2 1, -1 1, -0.25 1"  # twice in the build-up, then alone in the dark beat
+reveal_style = "black"
 laser_level = 0.85
 
 [[clips]]
@@ -38,10 +44,15 @@ bars = 12
 [[clips]]
 effect = "flip"
 bars = 12
+reveal = "8 2"  # as the whole wall starts to turn at once
+reveal_style = "frame"
 
 [[clips]]
 effect = "tumble"  # on the last drum hit
 bars = 2
+reveal = "0 3"  # one last time, on that hit
+reveal_style = "burst"
+reveal_colour = [1, 0.8, 0.55]
 
 [[clips]]
 effect = "notes"

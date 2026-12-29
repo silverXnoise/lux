@@ -14,6 +14,7 @@ import numpy as np
 import master
 import lasers
 import motion
+import performer
 from motion import quaternion, smooth  # noqa: F401
 from stage import BOOTH, CELL, CENTRES, HALVES, HEIGHT, PROJECTOR, WIDTH  # noqa: F401
 
@@ -186,7 +187,18 @@ class Change:
 # --- Shows --------------------------------------------------------------------
 CLIP_KEYS = {"effect", "bars", "lasers", "laser_colours", "laser_level", "kicks", "snares", "notes", "level", "hue", "tint",
              "flash", "fade_in", "fade_out", "dark_end", "loop", "settings", "at", "breath",
-             "transition", "transition_seconds", "transition_colour"}
+             "transition", "transition_seconds", "transition_colour", "reveal", "reveal_style", "reveal_colour", "dj"}
+REVEAL_STYLES = {
+    "frame": "Square frames run out from the big cube over a dim wall", "burst": "Rays shoot out from behind the big cube",
+    "black": "The whole wall goes black and only the big cube's outline is left", "halo": "A soft glow round the big cube, with the picture still there",
+}
+
+
+class Flash:
+    """What the DJ's spotlights do at one moment."""
+
+    def __init__(self, level=0.0, ago=99.0, seconds=0.0, style="frame", colour=(1, 1, 1)):
+        self.level, self.ago, self.seconds, self.style, self.colour = level, ago, seconds, style, colour
 
 
 class Clip:
@@ -217,12 +229,56 @@ class Clip:
         self.transition = transition(data["transition"]) if data.get("transition", "none") != "none" else None
         self.transition_seconds = float(data.get("transition_seconds", getattr(self.transition, "SECONDS", 0)))
         self.transition_colour = data.get("transition_colour")
+        self.reveal_style, self.reveal_colour = data.get("reveal_style", "frame"), tuple(data.get("reveal_colour", (1, 1, 1)))
+        if self.reveal_style not in REVEAL_STYLES:
+            raise SystemExit(f"{self.name} at bar {first:g}: there is no reveal called {self.reveal_style!r}. Choose from: {', '.join(REVEAL_STYLES)}")
+        self.reveals = self._reveals(data.get("reveal", ""))
+        self.dance = self._dance(data.get("dj", performer.USUAL))
         self.beats = {k: self._times(data.get(k, getattr(e, k.upper()))) for k in ("kicks", "snares", "notes")}
         for d in drums:  # the show's own drums, where the clip says nothing else
             if d["at"] <= start + 1e-6 < d["end"]:
                 for k in ("kicks", "snares"):
                     if k not in data:
                         self.beats[k] = self._drums(d, k)
+
+    def _bar(self, text, what):
+        """A bar of the clip as seconds of the track. Below 0 it counts back from the clip's end."""
+        try:
+            bar = float(text)
+        except ValueError:
+            raise SystemExit(f"{self.name} at bar {self.first:g}: {what} needs a bar number, not {text!r}") from None
+        bar += self.bars if text.startswith("-") else 0
+        if not -1e-6 <= bar < self.bars:
+            raise SystemExit(f"{self.name} at bar {self.first:g}: {what} at bar {text} is outside the clip, which has {self.bars:g} bars")
+        return self.start + max(0.0, bar) * self.BAR
+
+    def _reveals(self, text):
+        """"6 2, -0.5 1" shows the DJ at bar 6 for two beats, and half a bar before the end for one: [(start, seconds)]."""
+        out = []
+        for part in filter(None, (x.split() for x in text.split(","))):
+            if len(part) != 2:
+                raise SystemExit(f"{self.name} at bar {self.first:g}: write each reveal as a bar and how many beats, like 6 2: {text!r}")
+            try:
+                beats = float(part[1])
+            except ValueError:
+                beats = 0
+            if beats <= 0:
+                raise SystemExit(f"{self.name} at bar {self.first:g}: a reveal's beats must be a number above 0: {text!r}")
+            out.append((self._bar(part[0], "a reveal"), beats * self.BAR / 4))
+        return sorted(out)
+
+    def _dance(self, text):
+        """"mix, -2 rise" mixes, then lifts both arms from two bars before the end: [(start, clip's start, move)]."""
+        out = []
+        for part in filter(None, (x.split() for x in text.split(","))):
+            name = part[-1]
+            if name not in performer.MOVES or len(part) > 2:
+                raise SystemExit(f"{self.name} at bar {self.first:g}: write the DJ's moves like: mix, -2 rise. The moves are: {', '.join(performer.MOVES)}")
+            out.append((self._bar(part[0], "a move") if len(part) == 2 else self.start, self.start, name))
+        out.sort(key=lambda m: m[0])
+        if not out or out[0][0] > self.start + 1e-6:
+            out.insert(0, (self.start, self.start, performer.USUAL))
+        return out
 
     def _drums(self, d, kind):
         """The show's drums that fall in this clip. Their patterns count from where the drums begin."""
@@ -290,12 +346,26 @@ class Show:
         self.beats = {k: np.sort(np.array([x for c in self.clips for x in c.beats[k]], float)) for k in ("kicks", "snares", "notes")}
         self.beats["hits"] = np.sort(np.concatenate([self.beats["kicks"], self.beats["snares"]]))
         self.starts = [c.start for c in self.clips]
+        self.dance = [m for c in self.clips for m in c.dance]
+        self.reveals = sorted(((*r, c) for c in self.clips for r in c.reveals), key=lambda r: r[0])
         self.dist = HERE / "dist" / self.slug
 
         self._swell = self._bands = self._wave = None
 
     def clip(self, seconds):
         return self.clips[max(0, int(np.searchsorted(self.starts, seconds + 1e-6, "right")) - 1)]
+
+    def flash(self, seconds):
+        """The DJ's spotlights at a moment: on at once, a little lower while they hold, and out in a blink."""
+        best = Flash()
+        for start, length, clip in self.reveals:
+            ago = seconds - start
+            if ago < -1e-6 or ago > length + 0.25:
+                continue
+            level = 0.82 + 0.18 * math.exp(-ago * 7) if ago < length else 0.82 * math.exp(-(ago - length) / 0.045)
+            if level > max(0.01, best.level):
+                best = Flash(level, max(0.0, ago), length, clip.reveal_style, clip.reveal_colour)
+        return best
 
     def _sound(self, low, high, rate=22050):
         """The track's power, sample by sample: from about `low` hertz up, and under `high`."""
@@ -410,6 +480,7 @@ class Now:
             self.breath = show.swell(seconds)
         self.low, self.voice, self.hiss, self.noise = map(float, show.sound(seconds)) if show.track else (0.5, 0.5, 0.3, 0.0)
         self._pose = None
+        self.reveal = show.flash(seconds)
 
     @property
     def changing(self):
@@ -450,3 +521,9 @@ if __name__ == "__main__":
             if getattr(x, "SETTINGS", None):
                 print(f"  {'':9} settings: " + ", ".join(f"{k} = {v}" for k, v in x.SETTINGS.items()))
         print()
+    print("Reveals of the DJ:")
+    for name, about in REVEAL_STYLES.items():
+        print(f"  {name:10} {about}")
+    print("\nThe DJ's moves:")
+    for name, about in performer.ABOUT.items():
+        print(f"  {name:10} {about}")

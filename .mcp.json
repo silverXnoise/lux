@@ -1,0 +1,5 @@
+{
+  "mcpServers": {
+    "lux": { "command": "uv", "args": ["run", "visualizer/lux-mcp/server.py"] }
+  }
+}

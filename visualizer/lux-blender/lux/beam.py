@@ -57,51 +57,80 @@ def page():
     return next((p for p in pages if p.get("type") == "page" and p.get("url", "").startswith("http://localhost:5173")), None)
 
 
-def call(method, params=None, timeout=20):
-    """One command to Beam's window, over a small websocket."""
-    target = page()
-    if not target:
-        raise BeamError("Beam isn't open, or was opened without its developer port. Open it from Lux.")
-    where = target["webSocketDebuggerUrl"].split("/", 3)
-    host, port = where[2].split(":")
-    with socket.create_connection((host, int(port)), timeout) as s:
-        s.settimeout(timeout)
+class Line:
+    """A small websocket to Beam's window, for one command after another."""
+
+    def __init__(self, timeout=20):
+        target = page()
+        if not target:
+            raise BeamError("Beam isn't open, or was opened without its developer port. Open it from Lux.")
+        where = target["webSocketDebuggerUrl"].split("/", 3)
+        host, port = where[2].split(":")
+        self.number, self.socket = 0, socket.create_connection((host, int(port)), timeout)
+        self.socket.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         nonce = base64.b64encode(os.urandom(16)).decode()
-        s.sendall((f"GET /{where[3]} HTTP/1.1\r\nHost: {where[2]}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
-                   f"Sec-WebSocket-Key: {nonce}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
-        f = s.makefile("rb")
-        if b"101" not in f.readline():
+        self.socket.sendall((f"GET /{where[3]} HTTP/1.1\r\nHost: {where[2]}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
+                             f"Sec-WebSocket-Key: {nonce}\r\nSec-WebSocket-Version: 13\r\n\r\n").encode())
+        self.file = self.socket.makefile("rb")
+        if b"101" not in self.file.readline():
+            self.close()
             raise BeamError("Beam refused the connection.")
-        while f.readline().strip():
+        while self.file.readline().strip():
             pass
-        body = json.dumps({"id": 1, "method": method, "params": params or {}}).encode()
+
+    def close(self):
+        self.file.close()
+        self.socket.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        self.close()
+
+    def _read(self, n):
+        got = self.file.read(n)
+        if len(got) < n:
+            raise BeamError("Beam closed the connection.")
+        return got
+
+    def call(self, method, params=None):
+        self.number += 1
+        body = json.dumps({"id": self.number, "method": method, "params": params or {}}).encode()
         n = len(body)
         head = b"\x81" + (bytes([0x80 | n]) if n < 126 else b"\xfe" + struct.pack(">H", n) if n < 65536 else b"\xff" + struct.pack(">Q", n))
         mask = os.urandom(4)
-        s.sendall(head + mask + bytes(b ^ mask[i & 3] for i, b in enumerate(body)))
+        self.socket.sendall(head + mask + bytes(b ^ mask[i & 3] for i, b in enumerate(body)))
         text = b""
         while True:
-            a, b = f.read(2)
+            a, b = self._read(2)
             size = b & 127
-            size = struct.unpack(">H", f.read(2))[0] if size == 126 else struct.unpack(">Q", f.read(8))[0] if size == 127 else size
-            part = f.read(size)
+            size = struct.unpack(">H", self._read(2))[0] if size == 126 else struct.unpack(">Q", self._read(8))[0] if size == 127 else size
+            part = self._read(size)
             if a & 15 in (0, 1):
                 text += part
                 if a & 128:
                     got = json.loads(text)
                     text = b""
-                    if got.get("id") == 1:
+                    if got.get("id") == self.number:
                         break
             elif a & 15 == 8:
                 raise BeamError("Beam closed the connection.")
-    if "error" in got:
-        raise BeamError(got["error"].get("message", "Beam refused that."))
-    return got["result"]
+        if "error" in got:
+            raise BeamError(got["error"].get("message", "Beam refused that."))
+        return got["result"]
 
 
-def run(script, timeout=20):
+def call(method, params=None, timeout=20):
+    """One command to Beam's window."""
+    with Line(timeout) as line:
+        return line.call(method, params)
+
+
+def run(script, timeout=20, line=None):
     """The value of some JavaScript in Beam's window."""
-    got = call("Runtime.evaluate", {"expression": script, "awaitPromise": True, "returnByValue": True}, timeout)
+    ask = {"expression": script, "awaitPromise": True, "returnByValue": True}
+    got = line.call("Runtime.evaluate", ask) if line else call("Runtime.evaluate", ask, timeout)
     if "exceptionDetails" in got:
         raise BeamError(got["exceptionDetails"].get("exception", {}).get("description", "The script failed in Beam.")[:500])
     return got["result"].get("value")
@@ -181,7 +210,8 @@ def bind(wait=20):
       every.forEach(([uid, name]) => r.bind(uid, name)); return 'ok'; }})()""", wait)
 
 
-CAMERAS = {"front": ((0, -11.5, 2.0), (0, 0, 2.3), 38), "audience": ((-5.5, -8.5, 1.2), (0.1, 0, 2.2), 40), "close": ((-3.2, -5, 1.2), (0.6, 0, 2.2), 45)}
+CAMERAS = {"front": ((0, -12.9, 2.25), (0, 0, 2.6), 38), "audience": ((-6.2, -9.6, 1.35), (0.1, 0, 2.5), 40), "close": ((-3.6, -5.6, 1.35), (0.7, 0, 2.5), 45),
+           "dj": ((0.2, -5.2, 1.6), (0.23, 0, 1.35), 40)}
 
 
 def camera(name=None, position=None, target=None, fov=40):
@@ -279,11 +309,14 @@ class Wire:
         self.to, self.number = to, 0
         self.out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
-    def send(self, level, drawn):
-        """`drawn` is [[(points, rgb from 0 to 1), ...] for each laser], the points from -1 to 1 across its field."""
+    def send(self, level, drawn, more=None):
+        """`drawn` is [[(points, rgb from 0 to 1), ...] for each laser], the points from -1 to 1 across its field.
+        `more` may set other channels of the same universe."""
         data = bytearray(512)
         for n in range(3):
             data[2 * n], data[2 * n + 1] = round(255 * max(0.0, min(1.0, level))), n + 1
+        if more:
+            more(data)
         self.out.sendto(sacn(1, self.number & 255, bytes(data)), (self.to, 5568))
         for n, strokes in enumerate(drawn):
             lines = [(p, [round(255 * max(0.0, min(1.0, float(v)))) for v in rgb]) for p, rgb in strokes]

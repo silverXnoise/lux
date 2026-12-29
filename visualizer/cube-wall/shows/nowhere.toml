@@ -84,6 +84,10 @@ transition = "sink"
 transition_seconds = 1.6
 breath = "track"
 hue = 35
+settings = { spread = 1.35 }  # looser, so the big cube stands alone in front
+reveal = "-1.25 2"  # a first look at the DJ
+reveal_style = "halo"
+reveal_colour = [0.55, 0.75, 1]
 
 
 # --- 1:01  First verse: a new effect for each measure --------------------------
@@ -204,6 +208,9 @@ effect = "galaxy"
 at = 93.97  # the drums stop: diving, faster and faster
 transition = "zoom"
 transition_seconds = 0.9
+reveal = "-1.5 1, -1 1, -0.5 1.75"  # faster and faster, and there they are
+reveal_style = "frame"
+reveal_colour = [0.6, 0.85, 1]
 kicks = ""
 settings = { drift = 0.12, rush = 4.2, push = 0.0 }
 laser_level = [0.1, 1.0]
@@ -433,6 +440,10 @@ effect = "warp"
 at = 204.95  # light speed, straight at it
 transition = "inward"
 transition_seconds = 1.2
+reveal = "-1 1, -0.25 1"  # a glimpse, then alone in the dark beat before the drop
+reveal_style = "black"
+reveal_colour = [1, 0.62, 0.3]
+dark_end = 0.25
 laser_colours = [[1, 1, 1], [1, 0.4, 0.1]]
 settings = { cold = [1.9, 0.45, 0.08], hot = [0.9, 0.08, 1.5] }
 
@@ -592,6 +603,9 @@ effect = "whirl"
 at = 268.05  # the wall comes loose and starts to turn
 transition = "spiral"
 transition_seconds = 1.0
+reveal = "-1.25 3"  # the big cube holds, and the DJ in it, while the rest is torn loose
+reveal_style = "burst"
+reveal_colour = [1, 0.72, 0.42]
 laser_level = 0.9
 laser_colours = [[1, 1, 1], [1, 0.5, 0.15]]
 settings = { glow = [1.8, 0.6, 0.15], turns = 2.2, tear = 1.0, slam = 0.6 }

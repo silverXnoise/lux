@@ -48,6 +48,12 @@ def transition_items(self=None, context=None):
     return named("transition", lambda: ((n, library.transition(n)) for n in library.transition_names()), [(NONE, "Cut", "Straight to this clip, on the beat")])
 
 
+def reveal_items(self=None, context=None):
+    if "reveal" not in _items:
+        _items["reveal"] = [(n, n.capitalize(), about) for n, about in library.REVEAL_STYLES.items()]
+    return _items["reveal"]
+
+
 def forget_items():
     _items.clear()
 
@@ -82,6 +88,12 @@ class LuxClip(bpy.types.PropertyGroup):
     fade_in: FloatProperty(name="Fade in", min=0, soft_max=8, update=changed, options=set(), description="In bars")
     fade_out: FloatProperty(name="Fade out", min=0, soft_max=8, update=changed, options=set(), description="In bars")
     dark_end: FloatProperty(name="Dark at the end", min=0, soft_max=2, update=changed, options=set(), description="In bars")
+    reveal: StringProperty(name="Show at", update=retimed, options=set(),
+                           description="When the spotlights show the DJ: a bar of this clip and how many beats, like \"6 2, -0.5 1\". Below 0 counts back from the end")
+    reveal_style: EnumProperty(name="Frame it with", items=reveal_items, update=retimed, options=set())
+    reveal_colour: FloatVectorProperty(name="Colour", subtype="COLOR", default=(1, 1, 1), min=0, soft_max=2, update=retimed, options=set())
+    dj: StringProperty(name="Moves", default=library.performer.USUAL, update=retimed, options=set(),
+                       description="What the DJ does: one move, or several with the bar each starts at, like \"headphones, 4 mix, -2 point\". Moves: " + ", ".join(library.performer.MOVES))
     laser_from: FloatProperty(name="Laser level", default=1, min=0, max=1, subtype="FACTOR", update=changed, description="As the clip starts")
     laser_to: FloatProperty(name="Level at the end", default=1, min=0, max=1, subtype="FACTOR", update=changed)
     laser_one: FloatVectorProperty(name="Laser colour", subtype="COLOR", default=(1, 1, 1), min=0, max=1, update=changed)
@@ -134,6 +146,7 @@ class LuxShow(bpy.types.PropertyGroup):
     projector_level: FloatProperty(name="Projectors", default=1, min=0, max=1, subtype="FACTOR", update=changed)
     laser_level: FloatProperty(name="Lasers", default=1, min=0, max=1, subtype="FACTOR", update=changed)
     room: FloatProperty(name="Room light", default=0.015, min=0, max=0.5, update=changed, options=set())
+    dj_light: BoolProperty(name="Work light on the DJ", update=changed, options=set(), description="Light the DJ and take the gauze away while you work. Beam never sees it")
     problem: StringProperty()
     guide_title: StringProperty()
     guide_text: StringProperty()

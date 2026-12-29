@@ -2,7 +2,7 @@
 
     python build.py shows/starter.toml                  # videos, lasers and the Beam file, into dist/starter
     python build.py shows/starter.toml --still 0.5 9    # just pictures of these bars, to check a change quickly
-    python build.py shows/starter.toml --only lasers    # one part again: videos, lasers or beam
+    python build.py shows/starter.toml --only lasers    # one part again: videos, lasers, dj or beam
 
 Needs ffmpeg and Beam's npm packages (npm install in inc/Beam).
 """
@@ -21,10 +21,13 @@ from pathlib import Path
 import numpy as np
 
 import master
+import beam_stage
+import booth
 import lasers
 import motion
+import performer
 import stage
-from library import CENTRES, FPS, HALVES, HERE, N, WIDTH, Change, Now, Show, look, smooth
+from library import BOOTH, CENTRES, FPS, HALVES, HERE, N, REVEAL_STYLES, WIDTH, Change, Now, Show, look, smooth
 
 _content = master.load("content")
 VIEWS = ["front", "left", "right"]
@@ -43,6 +46,7 @@ def values(now, loud):
         "kicks": now.kicks % 512, "snares": now.snares % 512, "hits": now.hits % 512, "notes": now.notes, "note": first_note,
         "low": now.low, "voice": now.voice, "hiss": now.hiss, "noisy": now.noise, "breath": now.breath, "loud": float(loud), "gain": now.lit * (0.25 + 1.1 * float(loud)),
         "flash": c.flash * math.exp(-now.t * 4.5) if now.t >= 0 else 0.0, "seam": float(c.loop), "hue": c.hue, "noir": now.show.noir, "tint": c.tint,
+        "reveal": now.reveal.level, "revealed": now.reveal.ago, "reveal_style": list(REVEAL_STYLES).index(now.reveal.style), "reveal_colour": now.reveal.colour,
     }
     if c.effect.uniforms:
         c = c.effect.uniforms(now)
@@ -137,10 +141,24 @@ _current = {}
 lasers.LOOKS.append("template")
 lasers.SHAPES["template"] = lambda laser, scene, t, a, b: _current["look"].draw(laser, _current["now"], a, b)
 TEMPLATE = lasers.LOOKS.index("template")
+OWNER = int(lasers.OWNER[BOOTH])  # the laser that reaches the big cube
 
 
 def draw(laser, now, name=None):
     """[(points on the set, rgb)] for one laser. `name` plays a look the show didn't ask for."""
+    flash = now.reveal
+    if flash.level < 0.05:
+        return drawing(laser, now, name)
+    # While the DJ shows, one laser frames the big cube and the others drop back.
+    keep = 0.35 * (1 - flash.level) if flash.style != "halo" else 0.4
+    out = [(p, tuple(v * keep for v in rgb)) for p, rgb in drawing(laser, now, name)] if laser != OWNER and keep > 0.02 else []
+    if laser == OWNER:
+        out += lasers._front(BOOTH, tuple(min(1.0, v) * flash.level for v in flash.colour), inset=booth.SKIN / 2)  # on the rim, not inside
+    return out
+
+
+def drawing(laser, now, name=None):
+    """What draw() gives when the DJ is out of sight."""
     c = now.clip
     if not now.show.start <= now.seconds_in < now.show.length:
         return []
@@ -188,6 +206,17 @@ def laser_file(show):
     print(f"lasers: {len(frames)} frames, at most {max(sum(len(p) for p, _ in d) for d in drawn)} points a laser")
 
 
+# --- The DJ -------------------------------------------------------------------
+def dj_file(show, rows=None, folder=None):
+    """Where every part of the DJ is, and its spotlights, for every frame. `rows` is there when Blender worked them out."""
+    times = (np.arange(int(show.length * FPS)) + 0.5) / FPS
+    light = np.array([booth.levels(show.flash(t)) for t in times], np.float32)
+    if rows is None:
+        rows = [performer.rows(performer.solve(performer.now(show, t))) for t in times]
+    np.savez_compressed((folder or show.dist) / "performer.npz", rows=np.array(rows, np.float32), light=light)
+    print(f"DJ: shown {len(show.reveals)} times, {(light.max((1, 2)) > 0).sum() / FPS:.1f} s in all")
+
+
 # --- Beam ---------------------------------------------------------------------
 LUX = """# {name}: starts the show from Lux, and shows how to ride its levels.
 # Written by visualizer/cube-wall/build.py. Copy it before you change it.
@@ -210,20 +239,18 @@ mappings:
 
 
 def beam_file(show):
-    build = master.load("build_beam")
     files = [video(show, v) for v in VIEWS]
     missing = [p.name for p in files if not p.exists()]
     if missing:
         sys.exit(f"Build the videos first. Missing: {', '.join(missing)}")
-    build.videos = lambda: files
-    data = build.show()
+    data = beam_stage.show(files)
     for v in data["videoInputs"]:
         v["uid"] = f"{show.slug}-{v['id']}"
     out = show.dist / f"{show.slug}.beam"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as beam:
         beam.writestr("manifest.json", json.dumps({"format": 1, "app": "lux"}))
         beam.writestr("show.json", json.dumps(data, indent=1))
-        for name, glb in build.models().items():
+        for name, glb in beam_stage.models().items():
             beam.writestr(f"Library/Objects/Lux/{name}.glb", glb)
         for p in files:
             beam.write(p, "Library/Media/" + p.name, zipfile.ZIP_STORED)
@@ -235,7 +262,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("show", type=Path)
     p.add_argument("--still", nargs="+", type=float, metavar="BAR")
-    p.add_argument("--only", choices=["videos", "lasers", "beam"])
+    p.add_argument("--only", choices=["videos", "lasers", "dj", "beam"])
     p.add_argument("--cpu", action="store_true", help="encode without an NVIDIA card")
     args = p.parse_args()
     if not _content.ELECTRON.exists():
@@ -254,6 +281,8 @@ def main():
         videos(show, _content.X264 if args.cpu else _content.NVENC)
     if args.only in (None, "lasers"):
         laser_file(show)
+    if args.only in (None, "lasers", "dj"):
+        dj_file(show)
     if args.only in (None, "beam"):
         beam_file(show)
     print(f"done in {time.perf_counter() - began:.0f} s")

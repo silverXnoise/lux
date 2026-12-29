@@ -10,7 +10,7 @@ from bpy.props import BoolProperty, EnumProperty, FloatProperty, FloatVectorProp
 
 import library
 
-from . import api, author, core, export, mapping, nodes, props, render, setup, showfile, studio
+from . import api, author, core, export, mapping, nodes, props, render, rig, setup, showfile, studio
 
 _kept = {}
 
@@ -491,6 +491,43 @@ class LUX_OT_answer(Lux, bpy.types.Operator):
     def do(self, context):
         from . import link
         link.answer(context.scene, self.choice)
+
+
+# --- The DJ -----------------------------------------------------------------------
+class LUX_OT_dj_reveal(NeedsClip, bpy.types.Operator):
+    """Flash the spotlights at the playhead, to show the DJ for a moment"""
+    bl_idname, bl_label = "lux.dj_reveal", "Show the DJ here"
+    beats: FloatProperty(name="Beats", default=1, min=0.125, max=8)
+
+    def do(self, context):
+        scene = context.scene
+        show = studio.studio.current_show(scene)
+        t = scene.frame_current / api.FPS
+        i = show.clips.index(show.clip(t))
+        clip, c = show.clips[i], api.clips(scene)[i].lux_clip
+        steps = round((t - clip.start) / clip.BAR * 16)  # on the nearest sixteenth
+        if not 0 <= steps < clip.bars * 16:
+            raise ValueError("Move the playhead into a clip first.")
+        c.reveal = ", ".join(filter(None, (c.reveal.strip().strip(","), f"{steps / 16:g} {self.beats:g}")))
+        scene.lux.clip = i
+
+
+class LUX_OT_dj_pose(Lux, bpy.types.Operator):
+    """Pose the DJ by hand: turns on the work light and opens the rig. Your keyframes go on top of the clip's moves"""
+    bl_idname, bl_label = "lux.dj_pose", "Pose the DJ"
+
+    def do(self, context):
+        arm = rig.dj(context.scene)
+        if not arm:
+            raise ValueError("This scene has no DJ.")
+        if context.mode != "OBJECT":
+            bpy.ops.object.mode_set(mode="OBJECT")
+        for o in context.selected_objects:
+            o.select_set(False)
+        arm.select_set(True)
+        context.view_layer.objects.active = arm
+        arm.show_in_front = context.scene.lux.dj_light = True
+        bpy.ops.object.mode_set(mode="POSE")
 
 
 CLASSES = [c for c in list(globals().values()) if isinstance(c, type) and issubclass(c, bpy.types.Operator) and c is not bpy.types.Operator]

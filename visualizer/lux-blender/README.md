@@ -69,6 +69,19 @@ other cubes on every hit. The preset `Hit cubes` shows it.
 **Blender scene** makes a scene of loose cubes to animate any way Blender can. Press
 **Render layer** and it plays like a video.
 
+### The DJ
+
+A DJ stands inside the big cube, hidden until small spotlights flash on. The clip's **DJ**
+panel says when, how the picture frames them, and which moves they make. **Work light**
+keeps them visible while you work, but never in the finished videos.
+
+To animate them yourself, select the **DJ** rig and move its round handles in Pose Mode:
+hips, chest, head, hands, elbows and feet. The arms and legs follow. Your own keyframes go
+on top of the clip's moves, and Beam plays them too. They stay in the `.blend`, not in the
+show file.
+
+Shows from before the DJ get one when you open them.
+
 ### Your own effects
 
 The text button beside the effect opens its code. **Save as new effect** keeps the
