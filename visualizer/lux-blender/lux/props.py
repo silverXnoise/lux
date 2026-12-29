@@ -87,6 +87,8 @@ class LuxClip(bpy.types.PropertyGroup):
     flash: FloatProperty(name="Landing flash", min=0, soft_max=3, update=changed, description="How hard the clip lands")
     fade_in: FloatProperty(name="Fade in", min=0, soft_max=8, update=changed, options=set(), description="In bars")
     fade_out: FloatProperty(name="Fade out", min=0, soft_max=8, update=changed, options=set(), description="In bars")
+    age_from: FloatProperty(name="Age of the wall", min=0, max=1, subtype="FACTOR", update=changed, description="As the clip starts: 0 is a new wall, 1 is dust")
+    age_to: FloatProperty(name="Age at the end", min=0, max=1, subtype="FACTOR", update=changed)
     dark_end: FloatProperty(name="Dark at the end", min=0, soft_max=2, update=changed, options=set(), description="In bars")
     reveal: StringProperty(name="Show at", update=retimed, options=set(),
                            description="When the spotlights show the DJ: a bar of this clip and how many beats, like \"6 2, -0.5 1\". Below 0 counts back from the end")

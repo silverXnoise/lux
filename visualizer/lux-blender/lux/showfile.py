@@ -121,6 +121,8 @@ def clip_data(o):
     if any(v != 1 for v in c.tint):
         d["tint"] = list(c.tint)
     d.update({k: getattr(c, k) for k in ("hue", "fade_in", "fade_out", "dark_end") if getattr(c, k)})
+    if c.age_from or c.age_to:
+        d["age"] = [c.age_from, c.age_to]
     if c.loop:
         d["loop"] = True
     if c.own_transition_colour and c.transition != "none":

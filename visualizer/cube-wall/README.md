@@ -1,7 +1,8 @@
 # Cube wall: effect templates
 
 Every effect from the [ISAM-style show](../isam-master/README.md),
-[Alma](../alma/README.md), [Nowhere](shows/nowhere.toml) and [Drive](shows/drive.toml),
+[Alma](../alma/README.md), [Nowhere](shows/nowhere.toml), [Drive](shows/drive.toml) and
+[Funeral](shows/funeral.toml),
 each saved as a template for this set. Pick some, put them in a show file, and build a new show
 for Beam.
 
@@ -51,6 +52,7 @@ seconds = 0.5
 | [`alma.toml`](shows/alma.toml) | The whole Alma show from templates, in time with its track. It needs `visualizer/alma.mp3`, which isn't in Git. |
 | [`nowhere.toml`](shows/nowhere.toml) | A five-minute journey from sparks in the dark to a black hole that swallows the wall. A new effect for nearly every measure, joined by transitions. It needs `visualizer/nowhere.mp3`, which isn't in Git. |
 | [`drive.toml`](shows/drive.toml) | A black sky, and something in it that is never shown: the light goes missing and the cubes move as it passes. Fires simmer inside the wall the whole time. It uses the `noir` palette. Every clip is in bars, so it is the easiest long show to copy. It needs `visualizer/drive.mp3`, which isn't in Git. |
+| [`funeral.toml`](shows/funeral.toml) | A slow dirge. One stone wall starts whole and straight, gets older each time the rain comes back, and ends as dust. It shows how to use [`age`](#an-old-wall). It needs `visualizer/funeral.mp3`, which isn't in Git. |
 | [`samples.toml`](shows/samples.toml) | The effects made for Nowhere and nine of the transitions in turn, without a track |
 | [`catalogue.toml`](shows/catalogue.toml) | Every effect from ISAM and Alma in turn |
 
@@ -116,6 +118,18 @@ The pictures are from Beam. "Lasers" is what plays unless the clip says otherwis
 | ![](effects/solo/preview.jpg) | **`solo`** | Everything goes black but the big cube, which turns under one lamp. For the emptiest moment | None | `turn`, `knock`, `out`, `light`, `rim` |
 | ![](effects/blast/preview.jpg) | **`blast`** | The wall is blown apart from inside, hangs there, and is sucked back in until it slams shut as the clip ends | Float | `force`, `turn`, `slam`, `fire`, `light` |
 | ![](effects/slabs/preview.jpg) | **`slabs`** | The wall is a few huge blocks. Every hit drives some of them out, and light spills from the gaps | Rim | `blocks`, `travel`, `seconds`, `gap_light`, `light` |
+| ![](effects/downpour/preview.jpg) | **`downpour`** | Rain on a stone wall. Light falls down the wall stone by stone, runs over the wet faces and breaks on the ledges. Give the clip an age, and the wall gives way in it | Drizzle | `heavy`, `speed`, `wet`, `slant`, `knock`, `light`, `glint` |
+| ![](effects/moon/preview.jpg) | **`moon`** | A pale round light behind a sky that never clears. It is made of the stones themselves, each one a little nearer to light or dark, and they roll like cloud. On an old wall it shines through where they are gone | Orb | `size`, `size_end`, `across`, `across_end`, `high`, `high_end`, `cloud`, `cloud_end`, `drift`, `blocky`, `roll`, `light`, `sky` |
+| ![](effects/toll/preview.jpg) | **`toll`** | A slow bell. Each kick sets the columns swinging from the top like something hung, and a heavy glow hums down the wall and dies away | Rim | `swing`, `bars_each`, `last`, `light`, `low_light` |
+| ![](effects/veil/preview.jpg) | **`veil`** | Long folds of thin light hang down the wall and drift, like cloth in slow air. The stones rise and turn with the folds | None | `speed`, `deep`, `narrow`, `sway`, `light`, `under` |
+| ![](effects/procession/preview.jpg) | **`procession`** | Tall, dim shapes cross the wall in a slow line, one step on every beat. Each carries a small low light. The stones lean out as they pass, and nothing is ever clear | None | `many`, `way`, `stride`, `every`, `relief`, `back`, `carried` |
+| ![](effects/vigil/preview.jpg) | **`vigil`** | A few stones each keep a small, low light. They waver, and one by one they go out, or come on. For the quietest parts | None | `lights`, `lights_end`, `waver`, `flame`, `dim` |
+| ![](effects/eclipse/preview.jpg) | **`eclipse`** | The round light is covered from one side until only its rim burns. Pale streamers reach out of it on each kick, and the stones around it are pushed outward | Orb | `size`, `across`, `high`, `cover`, `cover_end`, `reach`, `push`, `light`, `far` |
+| ![](effects/flood/preview.jpg) | **`flood`** | Black water climbs the wall. Its surface is one pale moving line, thin light wanders below it, and the stones under it come loose and sway | Waterline | `level`, `level_end`, `swell`, `sway`, `light`, `deep` |
+| ![](effects/squall/preview.jpg) | **`squall`** | Rain driven sideways in sheets. Each gust crosses the wall as a bank of thin light, and the stones shudder as it goes by. The snare sends a harder one | Drizzle | `bars_each`, `slant`, `heavy`, `heavy_end`, `shudder`, `way`, `light` |
+| ![](effects/lament/preview.jpg) | **`lament`** | Long threads of light sag across the wall. The melody makes them tremble and swell, and their light runs down the stone below them. Best with a track | Threads | `threads`, `sag`, `tremble`, `pull`, `light`, `runs` |
+| ![](effects/shafts/preview.jpg) | **`shafts`** | Pale light comes down at a slant through a moving sky, in shafts that open and close. Every stone throws a real shadow. It shows best what is left of an old wall | None | `from_side`, `from_side_end`, `steep`, `open`, `speed`, `relief`, `light`, `shade` |
+| ![](effects/dust/preview.jpg) | **`dust`** | Fine grains let go of the stone and drift off through a low, pale light, until there is nothing left. Give the clip an age that ends at 1. For an ending | None | `grains`, `grains_end`, `wind`, `fall`, `light`, `shade` |
 
 ## Transitions
 
@@ -133,6 +147,7 @@ transition_seconds = 0.5   # optional
 
 | Transition | What it does |
 |---|---|
+| `cloudover` | A bank of dark cloud drifts across and leaves the new picture behind it. The stones swell out slowly as it passes |
 | `domino` | The cubes turn over one after another, in a wave that crosses the wall. It changes direction each time |
 | `drop` | Columns fall out of the wall, and new ones drop in from above and land one by one |
 | `gearshift` | The wall changes gear: its three parts jolt up and down past each other, clunk into neutral, and lock in as the new picture |
@@ -143,6 +158,8 @@ transition_seconds = 0.5   # optional
 | `shuffle` | Rows slide out to the left and right, like drawers, and slide back with the new picture |
 | `sink` | Cubes let go at random and sink away, and the new picture floats up out of the dark. For going quiet |
 | `spiral` | A spiral winds in from the edge to the big cube, and turns every cube over on its way |
+| `subside` | The ground gives a little: the wall drops, tilts and grinds to a stop as the new picture. Heavy, and lands on the beat |
+| `wash` | A sheet of water runs down the wall and takes the old picture with it. The stones dip as it goes over them |
 | `zoom` | A crash zoom: the wall rushes at the audience and past them, and the next one arrives from far behind |
 
 ## Laser looks
@@ -156,6 +173,7 @@ Looks that "go with" an effect draw nothing without it.
 | `bolt` | Lightning: on every hit a jagged run of cubes lights up from the top of the wall to the floor, flickers, and is gone |
 | `contour` | The skyline of the set, with a wave of light running through it |
 | `cooling` | Rings each cube that ticks, and nothing else. Goes with the cooling effect |
+| `drizzle` | Short threads of rain, and one stone in each quarter that lights as a drop lands on it. On an old wall it also outlines the stones that are falling |
 | `embers` | A few cubes glow and fade slowly, like embers, wherever the fire is hottest. Goes with the simmer and furnace effects |
 | `float` | Soft boxes that stay with a few floating cubes and turn with them. Needs cubes that move |
 | `fly` | Follows loose cubes through the air, then flashes each one as it locks. The outline when nothing moves |
@@ -163,6 +181,7 @@ Looks that "go with" an effect draw nothing without it.
 | `horizon` | A thin burning ring round the black hole, and boxes round the cubes it pulls in. Goes with the blackhole effect |
 | `hunt` | Marks the cubes the light has found. Goes with the hunt effect |
 | `impulse` | Rides on the tips of the impulses, and rings the cubes at both ends. Goes with the impulse effect |
+| `orb` | Two short arcs that slide round the rim of the round light, never the whole circle. Goes with the moon and eclipse effects |
 | `orbits` | Draws the paths the planets fly on, with a pulse of light running round each. Goes with the orbits effect |
 | `rain` | Thin threads of rain that fall down the wall, and one bright one on each note |
 | `rim` | Outlines the few cubes that stand out furthest, and flares on each hit. Needs cubes that move |
@@ -171,10 +190,12 @@ Looks that "go with" an effect draw nothing without it.
 | `spin` | Boxes in the cubes that are turning, in 3D, and flashes each one as it lands |
 | `stars` | Draws the threads between the stars, the newest ones brightest. Goes with the constellation effect |
 | `sweep` | A sheet of light that crosses the wall and wraps over every cube. With the sweep effect it is the blade itself |
+| `threads` | Lies along the threads and trembles with them. Goes with the lament effect |
 | `trace` | Cubes draw themselves, one stroke at a time, like a plotter |
 | `turn` | On every other beat a few cubes swing right round and drop back in |
 | `voice` | All four lasers draw the track's own waveform across the wall. Goes with the voice effect |
 | `warp` | Streaks that race out from the middle of the wall, faster in the brightest moments |
+| `waterline` | One line that lies on the water, and a fainter one just under it. Goes with the flood effect |
 | `web` | Threads from cube to cube that grow, hold and let go |
 
 ## Settings every clip has
@@ -195,6 +216,7 @@ Looks that "go with" an effect draw nothing without it.
 | `breath` | `"track"` makes the fog swell with the track's chords, instead of every `breath_bars` |
 | `transition` | How the clip arrives: one of the transitions above |
 | `transition_seconds`, `transition_colour` | How long that takes, and the colour of its edges and lasers |
+| `age` | How old the wall is, from 0 (new) to 1 (dust), or `[from, to]`. See [an old wall](#an-old-wall). |
 | `loop` | `true` blends the end into the start, for effects without moving cubes |
 | `reveal`, `reveal_style`, `reveal_colour`, `dj` | When the DJ is shown, and what they do. See [the DJ](#the-dj). |
 
@@ -217,6 +239,34 @@ snares = "................ ...........x...."
 ```
 
 `python library.py` lists every effect's own settings and their usual values.
+
+## An old wall
+
+Any clip can play on a wall that has aged, whatever its effect:
+
+```toml
+[[clips]]
+effect = "downpour"
+bars = 4
+age = [0.24, 0.42]  # it gives way a little on every hit of this clip
+
+[[clips]]
+effect = "moon"
+bars = 3
+age = 0.42          # and stays like that
+```
+
+| Age | The wall |
+|---|---|
+| 0 | New and straight |
+| 0.1 to 0.3 | Edges chip, faces crack, stones slip and lean |
+| 0.3 to 0.9 | Stones fall, from the top first. Some lie there as rubble, the others break up |
+| 0.9 to 1 | What is left goes to dust, the big cube last |
+
+The same age always gives the same ruin, so start each clip at the age the one before
+ended with. `moon`, `eclipse`, `veil`, `procession`, `flood`, `squall`, `lament`, `shafts` and
+`dust` also light what is behind the wall, where stones are gone. [`ruin.py`](ruin.py) holds the movement,
+and `weather` in [`engine/main.glsl`](engine/main.glsl) the chips and cracks.
 
 ## The DJ
 
@@ -269,6 +319,8 @@ Copy a folder in `effects/` and rename it. The new name works in show files at o
 - `effect.py` holds its description, its settings and, if the cubes move, how they
   move. Each setting is also available in `picture.glsl` as a `uniform`. It can send
   more with `uniforms(now)`, and lists of points or cubes with `data(now)`.
+- To draw behind the wall too, put `#define BEYOND` in `picture.glsl` and add
+  `vec3 beyond(vec2 p, float t)`: the light at a spot of the flat picture where a stone is gone.
 
 A laser look is one file in `looks/`, and a transition is one file in `transitions/`.
 

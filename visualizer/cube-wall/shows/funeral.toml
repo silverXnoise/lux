@@ -1,0 +1,393 @@
+# A show for "funeral.mp3": one stone wall, and the years. It starts whole and straight.
+# Rain comes back to it seven times, and each time it is older: the stones lean, chip,
+# crack and fall, and at the end the last of them goes to dust. `age` is how old it is.
+#
+# Between the rains the sky and the light change, but the wall stays as the rain left
+# it. The colours are cold slate, bone white and a little violet. The only warm light
+# is carried, in the processions and the vigils.
+#
+# The track is 63.47 BPM. Bar 0 is where the bass comes in, at 7.285, and every clip
+# after the first is in bars from there.
+name = "Funeral"
+track = "../../funeral.mp3"
+bpm = 63.4652
+end = 365.9
+
+[[drums]]  # bars 2 to 50
+at = 14.8482
+end = 196.365
+kicks = "x............x.."
+snares = "....x.......x..."
+
+[[drums]]  # bars 50 to 66
+at = 196.365
+end = 256.8706
+kicks = "x......x.....x.."
+snares = "....x.......x..."
+
+[[drums]]  # bars 78 to 86
+at = 302.2498
+end = 332.5026
+kicks = "x......x.....x.."
+snares = "....x.......x..."
+
+
+# --- 0:00  Whole -----------------------------------------------------------------
+
+[[clips]]
+effect = "shafts"
+at = 0  # before the bass: a little light finds a straight wall
+level = 0.42
+fade_in = 1.2
+settings = { open = 0.35, relief = 0.06, from_side = -1.0, from_side_end = -0.7 }
+
+[[clips]]
+effect = "downpour"
+at = 7.285
+bars = 4  # the first rain. Nothing gives
+transition = "wash"
+transition_seconds = 2.4
+level = 0.62
+age = [0, 0.04]
+settings = { heavy = 0.4, wet = 0.5 }
+
+[[clips]]
+effect = "moon"
+bars = 4
+transition = "cloudover"
+transition_seconds = 3.0
+level = 0.66
+age = 0.04
+settings = { size = 0.8, size_end = 0.95, across = -1.6, across_end = -0.9, high = 1.6, high_end = 2.7, cloud = 0.8, cloud_end = 0.45 }
+
+[[clips]]
+effect = "toll"
+bars = 2
+transition = "subside"
+transition_seconds = 1.2
+level = 0.62
+age = 0.04
+
+[[clips]]
+effect = "veil"
+bars = 2
+transition = "cloudover"
+transition_seconds = 2.2
+level = 0.62
+age = 0.04
+
+
+# --- 0:52  The harmony turns -----------------------------------------------------
+
+[[clips]]
+effect = "procession"
+bars = 3
+transition = "sink"
+transition_seconds = 1.8
+level = 0.66
+age = 0.04
+
+[[clips]]
+effect = "downpour"
+bars = 3  # the second rain: it chips, and starts to lean
+transition = "wash"
+transition_seconds = 1.9
+level = 0.68
+age = [0.04, 0.24]
+settings = { heavy = 0.55, wet = 0.7, slant = 0.14 }
+laser_colours = [[0.62, 0.78, 1], [0.9, 0.93, 1]]
+
+
+# --- 1:15  The main part ---------------------------------------------------------
+
+[[clips]]
+effect = "shafts"
+bars = 2  # hard shadows show what the rain did
+transition = "cloudover"
+transition_seconds = 2.4
+level = 0.68
+age = 0.24
+settings = { open = 0.6 }
+
+[[clips]]
+effect = "flood"
+bars = 2
+transition = "wash"
+transition_seconds = 1.9
+level = 0.64
+age = 0.24
+settings = { level_end = 2.9 }
+
+[[clips]]
+effect = "lament"
+bars = 3  # the melody comes in
+transition = "sink"
+transition_seconds = 1.8
+level = 0.68
+age = 0.24
+
+[[clips]]
+effect = "eclipse"
+bars = 2  # only half covered yet
+transition = "cloudover"
+transition_seconds = 2.4
+level = 0.64
+age = 0.24
+laser_colours = [[0.95, 0.93, 0.85], [0.5, 0.45, 0.75]]
+settings = { cover = 0.2, cover_end = 0.72, across = 1.7, high = 2.6, size = 0.85 }
+
+[[clips]]
+effect = "storm"
+bars = 2
+transition = "cloudover"
+transition_seconds = 2.0
+level = 0.6
+age = 0.24
+lasers = "none"
+snares = ""
+settings = { low = 0.2, low_end = 0.45, shape = 0.4, flare = [1.2, 1.3, 1.6] }
+
+[[clips]]
+effect = "downpour"
+bars = 4  # the third rain: the first stones fall
+transition = "wash"
+transition_seconds = 1.9
+level = 0.7
+age = [0.24, 0.42]
+settings = { heavy = 0.65, wet = 0.8, slant = 0.18, knock = 0.08 }
+laser_colours = [[0.62, 0.78, 1], [0.9, 0.93, 1]]
+
+[[clips]]
+effect = "toll"
+bars = 2
+transition = "subside"
+transition_seconds = 1.4
+level = 0.68
+age = 0.42
+settings = { swing = 0.13 }
+
+[[clips]]
+effect = "tide"
+bars = 2
+transition = "cloudover"
+transition_seconds = 2.0
+level = 0.6
+age = 0.42
+lasers = "none"
+settings = { bars_each = 2, swell = 0.45, drop = 0.35, light = [1.2, 1.35, 1.6] }
+
+[[clips]]
+effect = "procession"
+bars = 3  # the other way
+transition = "sink"
+transition_seconds = 1.8
+level = 0.68
+age = 0.42
+settings = { way = -1, many = 6 }
+
+[[clips]]
+effect = "squall"
+bars = 2  # the wind gets up, and the DJ shows for a beat before it breaks
+transition = "wash"
+transition_seconds = 1.6
+level = 0.72
+age = 0.42
+reveal = "-0.25 1"
+reveal_style = "black"
+reveal_colour = [0.95, 0.92, 0.82]
+settings = { heavy = 0.35, heavy_end = 1.0 }
+laser_colours = [[0.62, 0.78, 1], [0.9, 0.93, 1]]
+
+
+# --- 2:46  The heavy part --------------------------------------------------------
+
+[[clips]]
+effect = "eclipse"
+bars = 3  # now all of it
+flash = 0.35
+level = 0.8
+age = 0.42
+settings = { cover = 0.55, cover_end = 1.0, size = 1.2 }
+
+[[clips]]
+effect = "veil"
+bars = 2
+transition = "cloudover"
+transition_seconds = 2.0
+level = 0.7
+age = 0.42
+settings = { narrow = 1.4, deep = 0.5, speed = 0.8 }
+
+[[clips]]
+effect = "downpour"
+bars = 3  # the fourth rain: whole courses go
+transition = "wash"
+transition_seconds = 1.6
+level = 0.76
+age = [0.42, 0.6]
+settings = { heavy = 0.8, wet = 0.9, slant = 0.22, knock = 0.12 }
+laser_colours = [[0.62, 0.78, 1], [0.9, 0.93, 1]]
+
+
+# --- 3:16  The main part again, on what is left ----------------------------------
+
+[[clips]]
+effect = "moon"
+bars = 3  # it shines through the gaps
+transition = "cloudover"
+transition_seconds = 2.6
+level = 0.72
+age = 0.6
+settings = { size = 1.15, size_end = 1.3, across = 1.5, across_end = 0.6, high = 2.5, high_end = 2.7, cloud = 0.5, cloud_end = 0.3 }
+
+[[clips]]
+effect = "flood"
+bars = 3
+transition = "wash"
+transition_seconds = 1.9
+level = 0.68
+age = 0.6
+settings = { level = 2.6, level_end = 1.0, sway = 0.22 }
+
+[[clips]]
+effect = "lament"
+bars = 3
+transition = "sink"
+transition_seconds = 1.8
+level = 0.72
+age = 0.6
+settings = { threads = 7, tremble = 0.26, sag = 0.5 }
+
+[[clips]]
+effect = "presence"
+bars = 1
+transition = "cloudover"
+transition_seconds = 1.6
+level = 0.62
+age = 0.6
+kicks = "x..............."
+snares = ""
+settings = { side = 3.5, side_end = -3.5, above = 1.0 }
+
+[[clips]]
+effect = "shafts"
+bars = 2
+transition = "cloudover"
+transition_seconds = 2.0
+level = 0.74
+age = 0.6
+settings = { open = 0.7, from_side = 0.9, from_side_end = 0.4, steep = 0.6 }
+
+[[clips]]
+effect = "downpour"
+bars = 4  # the fifth rain: more of it is down than up
+transition = "wash"
+transition_seconds = 1.6
+level = 0.78
+age = [0.6, 0.76]
+settings = { heavy = 0.9, wet = 1.0, slant = 0.26, knock = 0.14 }
+laser_colours = [[0.62, 0.78, 1], [0.9, 0.93, 1]]
+
+
+# --- 4:17  The drums drop out ----------------------------------------------------
+
+[[clips]]
+effect = "vigil"
+bars = 4
+transition = "sink"
+transition_seconds = 2.6
+level = 0.62
+age = 0.76
+notes = "x..............."
+settings = { lights = 4, lights_end = 22 }
+
+[[clips]]
+effect = "moon"
+bars = 4  # low, close, and nearly clear
+transition = "cloudover"
+transition_seconds = 3.0
+level = 0.66
+age = 0.76
+kicks = "x..............."
+snares = ""
+settings = { size = 1.3, size_end = 1.75, across = -1.4, across_end = -0.2, high = 1.3, high_end = 2.1, cloud = 0.7, cloud_end = 0.2, roll = 0.15 }
+
+[[clips]]
+effect = "squall"
+bars = 4  # it builds again
+transition = "wash"
+transition_seconds = 2.4
+level = 0.7
+age = 0.76
+kicks = ""
+snares = ""
+reveal = "-0.25 1"
+reveal_style = "black"
+reveal_colour = [0.95, 0.92, 0.82]
+settings = { bars_each = 2, way = -1, heavy = 0.1, heavy_end = 1.0 }
+laser_colours = [[0.62, 0.78, 1], [0.9, 0.93, 1]]
+
+
+# --- 5:02  The last of the drums -------------------------------------------------
+
+[[clips]]
+effect = "eclipse"
+bars = 3
+flash = 0.4
+level = 0.84
+age = 0.76
+settings = { cover = 1.0, cover_end = 1.0, size = 1.35, reach = 1.5, push = 0.7 }
+
+[[clips]]
+effect = "toll"
+bars = 2
+transition = "subside"
+transition_seconds = 1.4
+level = 0.76
+age = 0.76
+settings = { swing = 0.18 }
+
+[[clips]]
+effect = "downpour"
+bars = 3  # the sixth rain: it comes down
+transition = "wash"
+transition_seconds = 1.6
+level = 0.82
+age = [0.76, 0.9]
+settings = { heavy = 1.0, wet = 1.0, slant = 0.3, knock = 0.18 }
+laser_colours = [[0.62, 0.78, 1], [0.9, 0.93, 1]]
+
+
+# --- 5:32  Dust ------------------------------------------------------------------
+
+[[clips]]
+effect = "vigil"
+bars = 2  # the last lights go out
+transition = "sink"
+transition_seconds = 2.6
+level = 0.62
+age = 0.9
+notes = "x..............."
+settings = { lights = 16, lights_end = 1 }
+
+[[clips]]
+effect = "downpour"
+bars = 2  # the last rain, hardly any
+transition = "wash"
+transition_seconds = 2.4
+level = 0.56
+age = 0.9
+kicks = ""
+snares = ""
+laser_level = 0.6
+settings = { heavy = 0.22, speed = 0.7, wet = 0.4 }
+laser_colours = [[0.62, 0.78, 1], [0.9, 0.93, 1]]
+
+[[clips]]
+effect = "dust"
+bars = 5  # and then there is no wall
+transition = "cloudover"
+transition_seconds = 3.0
+level = 0.66
+fade_out = 0.9
+age = [0.9, 1.0]

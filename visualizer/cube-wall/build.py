@@ -26,6 +26,7 @@ import booth
 import lasers
 import motion
 import performer
+import ruin
 import stage
 from library import BOOTH, CENTRES, FPS, HALVES, HERE, N, REVEAL_STYLES, WIDTH, Change, Now, Show, look, smooth
 
@@ -45,7 +46,7 @@ def values(now, loud):
         "hat": math.exp(-(now.beat % 1) * now.BEAT * 9),
         "kicks": now.kicks % 512, "snares": now.snares % 512, "hits": now.hits % 512, "notes": now.notes, "note": first_note,
         "low": now.low, "voice": now.voice, "hiss": now.hiss, "noisy": now.noise, "breath": now.breath, "loud": float(loud), "gain": now.lit * (0.25 + 1.1 * float(loud)),
-        "flash": c.flash * math.exp(-now.t * 4.5) if now.t >= 0 else 0.0, "seam": float(c.loop), "hue": c.hue, "noir": now.show.noir, "tint": c.tint,
+        "flash": c.flash * math.exp(-now.t * 4.5) if now.t >= 0 else 0.0, "seam": float(c.loop), "age": ruin.age(now) if now.old else 0.0, "hue": c.hue, "noir": now.show.noir, "tint": c.tint,
         "reveal": now.reveal.level, "revealed": now.reveal.ago, "reveal_style": list(REVEAL_STYLES).index(now.reveal.style), "reveal_colour": now.reveal.colour,
     }
     if c.effect.uniforms:
@@ -91,7 +92,7 @@ def render(show, times, view, folder, codec, stills=None):
             f["over"] = [*map(float, change.w), *change.colour]
             f["pose"] = len(poses)
             poses.append(table(change.pose))
-        elif now.clip.effect.pose:
+        elif now.moves:
             f["pose"] = len(poses)
             poses.append(table(now.pose()))
         frames.append(f)

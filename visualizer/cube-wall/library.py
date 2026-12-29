@@ -186,7 +186,7 @@ class Change:
 
 # --- Shows --------------------------------------------------------------------
 CLIP_KEYS = {"effect", "bars", "lasers", "laser_colours", "laser_level", "kicks", "snares", "notes", "level", "hue", "tint",
-             "flash", "fade_in", "fade_out", "dark_end", "loop", "settings", "at", "breath",
+             "flash", "fade_in", "fade_out", "dark_end", "loop", "settings", "at", "breath", "age",
              "transition", "transition_seconds", "transition_colour", "reveal", "reveal_style", "reveal_colour", "dj"}
 REVEAL_STYLES = {
     "frame": "Square frames run out from the big cube over a dim wall", "burst": "Rays shoot out from behind the big cube",
@@ -225,6 +225,8 @@ class Clip:
         self.flash = float(data.get("flash", e.FLASH))
         self.fade_in, self.fade_out, self.dark_end = (float(data.get(k, 0)) for k in ("fade_in", "fade_out", "dark_end"))
         self.loop = bool(data.get("loop", False))
+        age = data.get("age", 0)  # how old the wall is, 0 new to 1 dust, or [from, to]
+        self.age = tuple(map(float, age)) if isinstance(age, (list, tuple)) else (float(age), float(age))
         self.follow, self.next = data.get("breath") == "track", None
         self.transition = transition(data["transition"]) if data.get("transition", "none") != "none" else None
         self.transition_seconds = float(data.get("transition_seconds", getattr(self.transition, "SECONDS", 0)))
@@ -504,7 +506,20 @@ class Now:
         if self._pose is None:
             move = self.clip.effect.pose
             self._pose = move(self) if move else (CENTRES.copy(), quaternion(SWARM_AXIS, np.zeros(N)), np.ones(N))
+            if self.old:
+                import ruin
+                self._pose = ruin.worn(self, self._pose)
         return self._pose
+
+    @property
+    def old(self):
+        """True when the clip's wall has any age, so its cubes are out of place."""
+        return max(self.clip.age) > 0
+
+    @property
+    def moves(self):
+        """True when the cubes may be anywhere but at home."""
+        return bool(self.clip.effect.pose) or self.old
 
     def before(self, seconds):
         """The same clip a moment ago."""

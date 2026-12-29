@@ -55,6 +55,7 @@ class Side:
         c, owner = clip_object.lux_clip, clip_object
         clip.hue, clip.tint, clip.flash = c.hue, list(c.tint), c.flash
         clip.fade_in, clip.fade_out, clip.dark_end, clip.loop = c.fade_in, c.fade_out, c.dark_end, c.loop
+        clip.age = c.age_from, c.age_to
         clip.laser_level, clip.laser_colours = (c.laser_from, c.laser_to), (tuple(c.laser_one), tuple(c.laser_two))
         clip.transition_colour = tuple(c.transition_colour) if c.own_transition_colour else None
         self.numbers = {}
@@ -113,7 +114,7 @@ class Side:
         if k not in self.numbers:
             c = self.clip
             other = library.Clip({"effect": node.effect, "kicks": "", "snares": "", "notes": ""}, c.first, c.bars, c.start, c.BAR)
-            for name in ("hue", "tint", "flash", "fade_in", "fade_out", "dark_end", "loop", "follow"):
+            for name in ("hue", "tint", "flash", "fade_in", "fade_out", "dark_end", "loop", "follow", "age"):
                 setattr(other, name, getattr(c, name))
             other.settings = self.settings(node)
             self.numbers[k] = library.Now(self.show, self.t, other)
@@ -141,7 +142,7 @@ class Side:
         kind = node.bl_idname
         if kind == "LuxEffect":
             now = self.moment_of(node)
-            own = pose if pose is not None else now.pose() if now.clip.effect.pose else None
+            own = pose if pose is not None else now.pose() if now.moves else None
             return view.picture(f"effect:{node.effect}", view.shapes(own, node.name), build.values(now, self.loud),
                                 now.clip.effect.data(now) if now.clip.effect.data else None)
         v = self.values(node)

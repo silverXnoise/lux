@@ -179,7 +179,7 @@ def get_clip(clip: int | None = None) -> dict[str, Any]:
 @server.tool(annotations=EDIT)
 def add_clip(effect: str | None = None, bars: float = 4, before: int | None = None, name: str = "", settings: dict[str, Any] | None = None, options: dict[str, Any] | None = None) -> dict[str, Any]:
     """Add a clip, at the end or before a clip number. Leave effect out for a clip that only shows a video.
-    options: lasers (a look or a list), laser_level, laser_colours, level, hue, tint, flash, fade_in, fade_out, dark_end, kicks, snares, notes
+    options: lasers (a look or a list), laser_level, laser_colours, level, hue, tint, flash, fade_in, fade_out, dark_end, age (0 a new wall, 1 dust, or [from, to]), kicks, snares, notes
     (16 steps a bar, "x..." ), breath ("track"), transition, transition_seconds, transition_colour, at (seconds), loop, and the DJ's: reveal, reveal_style, reveal_colour, dj.
     A DJ stands inside the big cube, hidden until small spotlights flash on. reveal: when, and for how many beats, like "6 2, -0.5 1": bar 6 of the clip for 2 beats, and half a bar
     before its end for 1. Keep reveals short and few: build-ups, drops, breaks. reveal_style: how the picture frames them (frame, burst, black, halo). dj: their moves, like "mix, -2 rise".
@@ -191,7 +191,7 @@ def add_clip(effect: str | None = None, bars: float = 4, before: int | None = No
 def change_clip(clip: int | None = None, effect: str | None = None, settings: dict[str, Any] | None = None, node: str | None = None, options: dict[str, Any] | None = None) -> dict[str, Any]:
     """Change a clip. settings: the effect's own (see library), or those of another node if you name one.
     options: name, bars, pinned, at, transition, transition_seconds, transition_colour, own_transition_colour, kicks, snares, notes, breath_track, hue, tint,
-    flash, follow (brightness follows the track), level, laser_from, laser_to, laser_one, laser_two, fade_in, fade_out, dark_end, loop,
+    flash, follow (brightness follows the track), level, laser_from, laser_to, laser_one, laser_two, fade_in, fade_out, dark_end, loop, age_from, age_to,
     reveal, reveal_style, reveal_colour, dj (see add_clip)."""
     return blender("change_clip", clip=clip, effect=effect, settings=settings, node=node, **(options or {}))
 
