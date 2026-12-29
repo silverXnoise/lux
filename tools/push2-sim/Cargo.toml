@@ -1,0 +1,22 @@
+[package]
+name = "lux-push2-sim"
+description = "A pretend Ableton Push 2 in its own window, for building and testing without the hardware"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+anyhow = "1.0"
+clap = { version = "4.6", features = ["derive"] }
+futures-util = "0.3.34"
+serde_json = "1.0"
+tokio = { version = "1.55", features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util", "signal"] }
+tokio-tungstenite = "0.30.0"
+
+[dev-dependencies]
+lux-core.workspace = true
+
+[lints]
+workspace = true

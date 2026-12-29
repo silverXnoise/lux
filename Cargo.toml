@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["core/lux-core", "core/lux", "tools/laser-sim"]
+members = ["core/lux-core", "core/lux", "tools/laser-sim", "tools/push2-sim"]
 
 [workspace.package]
 version = "0.0.1"

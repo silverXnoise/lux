@@ -34,3 +34,9 @@
 [submodule "inc/phosphor"]
 	path = inc/phosphor
 	url = https://github.com/silverXnoise/phosphor
+[submodule "inc/link"]
+	path = inc/link
+	url = https://github.com/Ableton/link
+[submodule "inc/ableton-mcp"]
+	path = inc/ableton-mcp
+	url = https://github.com/ahujasid/ableton-mcp
