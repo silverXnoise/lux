@@ -51,6 +51,7 @@ seconds = 0.5
 | [`alma.toml`](shows/alma.toml) | The whole Alma show from templates, in time with its track. It needs `visualizer/alma.mp3`, which isn't in Git. |
 | [`nowhere.toml`](shows/nowhere.toml) | A five-minute journey from sparks in the dark to a black hole that swallows the wall. A new effect for nearly every measure, joined by transitions. It needs `visualizer/nowhere.mp3`, which isn't in Git. |
 | [`drive.toml`](shows/drive.toml) | A black sky, and something in it that is never shown: the light goes missing and the cubes move as it passes. Fires simmer inside the wall the whole time. It uses the `noir` palette. Every clip is in bars, so it is the easiest long show to copy. It needs `visualizer/drive.mp3`, which isn't in Git. |
+| [`broke.toml`](shows/broke.toml) | A minute and a half, in three. A cold stone wall cracks, breaks on the first drum, and is put back together with gold in the seams. A new effect for nearly every measure. It needs `visualizer/broke.mp3`, which isn't in Git. |
 | [`samples.toml`](shows/samples.toml) | The effects made for Nowhere and nine of the transitions in turn, without a track |
 | [`catalogue.toml`](shows/catalogue.toml) | Every effect from ISAM and Alma in turn |
 
