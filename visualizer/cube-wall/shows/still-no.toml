@@ -1,0 +1,575 @@
+# A show for "09 - the answer is still no.mp3": someone keeps asking. A small light sets out
+# for the big cube, and each time it is turned away. It asks with more lights, knocks, waits at
+# the doors, and the wall slams them, turns its back, closes over. It asks with everything it has at
+# 3:36, and again as the drums break up. Then the drums are gone, and for the last minute
+# and a half it still asks, more quietly, while the wall withdraws. The last three ticks of the
+# track are one light in the dark, and nothing answers.
+#
+# White is the question. A cold ink blue is the wall, and the answer.
+#
+# The track is 140.08 BPM, felt at half of that, so a bar here is 3.427 s.
+name = "The Answer Is Still No"
+track = "../../09 - the answer is still no.mp3"
+bpm = 70.04
+end = 387.15
+
+[[drums]]  # bars 0 to 4: a voice, and two low thuds
+at = 0
+end = 13.7064535
+kicks = ""
+snares = "...........x...."
+
+[[drums]]  # bars 4 to 16
+at = 13.7064535
+end = 54.8258138
+kicks = "x.......x......."
+snares = "...x.......x...."
+
+[[drums]]  # bars 16 to 28: the bass
+at = 54.8258138
+end = 95.9451742
+kicks = "x.......x......."
+snares = "...x.......x...."
+
+[[drums]]  # bars 28 to 63: the main part
+at = 95.9451742
+end = 215.8766419
+kicks = "x.......x......."
+snares = "...x..x..x...... ...x............"
+
+[[drums]]  # bars 63 to 79: all of it
+at = 215.8766419
+end = 270.7024557
+kicks = "x.......x......."
+snares = "...x............ ...x..x..x......"
+
+[[drums]]  # bars 80 to 82: the drums break up
+at = 274.1290691
+end = 280.9822958
+kicks = "x..x.xx.x...x.x. x.x.x.xxx.xxxxxx"
+snares = ""
+
+
+# --- 0:00  It asks -----------------------------------------------------------------
+
+[[clips]]
+effect = "ask"
+bars = 3  # four steps, and no
+level = 0.6
+fade_in = 0.15
+notes = "x.x.x.x.x......."
+
+[[clips]]
+effect = "refuse"
+bars = 1
+transition = "turnaway"
+transition_seconds = 1.0
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.5
+kicks = "........x......."
+snares = ""
+settings = { turn = 0.8, seconds = 0.9, late = 0.5 }
+
+[[clips]]
+effect = "ask"
+bars = 2  # two of them now, from both sides
+transition = "sink"
+transition_seconds = 0.9
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.66
+notes = "x.x.x.x.x.x....."
+snares = "............x..."
+settings = { at_once = 2 }
+
+[[clips]]
+effect = "knock"
+bars = 2
+transition = "inward"
+transition_seconds = 0.7
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.66
+settings = { every = 4 }
+
+[[clips]]
+effect = "voice"
+bars = 2  # the voice itself
+transition = "sink"
+transition_seconds = 0.9
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.6
+settings = { one = [1.3, 1.4, 1.6], two = [0.14, 0.22, 0.85], height = 1.3 }
+
+[[clips]]
+effect = "gate"
+bars = 2  # it waits at the doors. They open a little, and slam
+transition = "turnaway"
+transition_seconds = 0.9
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.68
+snares = ""
+settings = { slow = 1.0, open = 0.55 }
+
+[[clips]]
+effect = "refuse"
+bars = 2
+transition = "turnaway"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.62
+settings = { on = 1 }
+
+[[clips]]
+effect = "enclose"
+bars = 2  # the light is shut in
+transition = "ring"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.68
+settings = { last = 0.95 }
+
+
+# --- 0:55  The bass comes in -------------------------------------------------------
+
+[[clips]]
+effect = "solo"
+bars = 1
+level = 0.66
+settings = { light = [1.3, 1.4, 1.55], rim = [0.05, 0.09, 0.34], turn = 0.08, knock = 0.05 }
+
+[[clips]]
+effect = "tide"
+bars = 3  # a black sea, with a stone dropped in it on each beat
+transition = "sink"
+transition_seconds = 1.0
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.64
+lasers = "rim"
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { light = [1.05, 1.25, 1.75], swell = 0.7 }
+
+[[clips]]
+effect = "ask"
+bars = 2  # three
+transition = "impulse"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.68
+notes = "x.x.x.x.x.x....."
+snares = "............x..."
+settings = { at_once = 3 }
+
+[[clips]]
+effect = "slabs"
+bars = 2
+transition = "gearshift"
+transition_seconds = 0.7
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.68
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { light = [1.1, 1.18, 1.32], gap_light = [0.18, 0.32, 1.5], travel = 1.1 }
+
+[[clips]]
+effect = "knock"
+bars = 2  # harder
+transition = "inward"
+transition_seconds = 0.7
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.7
+settings = { every = 4, deep = 1.0, jump = 0.65 }
+
+[[clips]]
+effect = "overhang"
+bars = 2  # the wall leans out over it
+transition = "overtake"
+transition_seconds = 0.7
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.68
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { under = [0.14, 0.24, 1.1], light = [1.3, 1.4, 1.55] }
+
+
+# --- 1:36  The main part -----------------------------------------------------------
+
+[[clips]]
+effect = "refuse"
+bars = 2  # every beat, the light tries the other side
+level = 0.72
+flash = 0.3
+settings = { on = 1, turn = 0.75 }
+
+[[clips]]
+effect = "pistons"
+bars = 2
+transition = "drop"
+transition_seconds = 0.7
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.58
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { cold = [0.05, 0.08, 0.32], hot = [1.35, 1.42, 1.6] }
+
+[[clips]]
+effect = "gate"
+bars = 2
+transition = "turnaway"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.72
+snares = ""
+settings = { slow = 0.8, open = 0.75 }
+
+[[clips]]
+effect = "blinds"
+bars = 1
+transition = "domino"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.68
+settings = { light = [1.2, 1.32, 1.6], tilt = 0.5, speed = 1.0 }
+
+[[clips]]
+effect = "core"
+bars = 1
+transition = "inward"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.72
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { light = [1.55, 1.62, 1.8], deep = [0.03, 0.05, 0.24], turn = 0.5 }
+
+[[clips]]
+effect = "knock"
+bars = 2
+transition = "shuffle"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.74
+settings = { every = 5, deep = 1.0, wide = 0.9, jump = 0.7 }
+
+[[clips]]
+effect = "shear"
+bars = 2
+transition = "overtake"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.68
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { thick = 3, slip = 0.6, light = [0.42, 0.52, 0.95], heat = [1.7, 1.8, 2.1] }
+
+[[clips]]
+effect = "strobe"
+bars = 2
+transition = "drop"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.7
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { light = [1.45, 1.55, 1.75], snare_light = [0.3, 0.48, 1.7] }
+
+[[clips]]
+effect = "cascade"
+bars = 2
+transition = "domino"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.66
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { key = [0.18, 0.28, 0.95], land = [1.5, 1.6, 1.8] }
+
+
+# --- 2:31  The voice comes back ----------------------------------------------------
+
+[[clips]]
+effect = "ask"
+bars = 2  # four at once
+transition = "sink"
+transition_seconds = 1.0
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.7
+notes = "x.x.x.x.x.x....."
+snares = "............x..."
+settings = { at_once = 4, reach = 0.5 }
+
+[[clips]]
+effect = "voice"
+bars = 2
+transition = "impulse"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.66
+settings = { one = [1.4, 1.5, 1.7], two = [0.16, 0.26, 0.95], height = 1.7, copies = 2 }
+
+[[clips]]
+effect = "hunt"
+bars = 2
+transition = "sink"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.7
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { lights = 3, light = [1.5, 1.6, 1.8], relief = 0.75 }
+
+[[clips]]
+effect = "enclose"
+bars = 2  # shut in again, and this time to the end
+transition = "ring"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.74
+settings = { last = 1.05, forward = 1.1 }
+
+
+# --- 2:58  The bass drops out ------------------------------------------------------
+
+[[clips]]
+effect = "beacon"
+bars = 2
+transition = "sink"
+transition_seconds = 1.0
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.64
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+notes = "x.......x......."
+settings = { one = [1.6, 1.7, 1.9], two = [0.16, 0.28, 1.2], seconds = 0.8, answers = 0 }
+
+[[clips]]
+effect = "ask"
+bars = 2
+transition = "sink"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.66
+notes = "x.x.x.x.x.x.x.x. x.x.x.x........."
+snares = "................ ........x......."
+settings = { at_once = 2 }
+
+[[clips]]
+effect = "presence"
+bars = 2  # something larger moves behind it
+transition = "sink"
+transition_seconds = 1.0
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.6
+kicks = "x..............."
+snares = ""
+settings = { sky = [0.26, 0.32, 0.52], side = 3.5, side_end = -3.5, crowd = 0.5 }
+
+[[clips]]
+effect = "refuse"
+bars = 2  # slowly. It isn't angry
+transition = "turnaway"
+transition_seconds = 1.1
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.62
+kicks = "x..............."
+snares = ""
+settings = { on = 1, turn = 1.0, seconds = 1.5, late = 1.0 }
+
+[[clips]]
+effect = "seams"
+bars = 3  # it presses from behind, harder and harder
+transition = "inward"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.72
+settings = { gap = 0.2, on_hits = 0.6, strain = 1.2, low_end = 0.4, high_end = 2.0, light = [1.45, 1.55, 1.75] }
+
+
+# --- 3:36  Everything it has -------------------------------------------------------
+
+[[clips]]
+effect = "gate"
+bars = 2
+level = 0.8
+flash = 0.5
+snares = ""
+settings = { slow = 0.55, open = 0.95, slam = 0.13 }
+
+[[clips]]
+effect = "knock"
+bars = 2
+transition = "inward"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.8
+settings = { every = 3, deep = 1.2, wide = 1.0, jump = 0.9 }
+
+[[clips]]
+effect = "refuse"
+bars = 2
+transition = "turnaway"
+transition_seconds = 0.7
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.76
+settings = { on = 0, turn = 0.95, seconds = 0.32, late = 0.14 }
+
+[[clips]]
+effect = "ask"
+bars = 1
+transition = "impulse"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.76
+notes = "xxxxxxxxxxxx...."
+snares = "............x..."
+settings = { at_once = 4, reach = 0.55 }
+
+[[clips]]
+effect = "slabs"
+bars = 1
+transition = "gearshift"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.74
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { blocks = 14, travel = 1.4, light = [1.2, 1.28, 1.45], gap_light = [0.2, 0.36, 1.8] }
+
+[[clips]]
+effect = "shear"
+bars = 2
+transition = "overtake"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.74
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { thick = 1, slip = 0.85, out = 0.5, light = [0.45, 0.56, 1.0], heat = [1.9, 2.0, 2.3] }
+
+[[clips]]
+effect = "whirl"
+bars = 2
+transition = "spiral"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.7
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { glow = [0.6, 0.7, 1.15], turns = 2.0 }
+
+[[clips]]
+effect = "strobe"
+bars = 1
+level = 0.78
+flash = 0.4
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { light = [1.45, 1.55, 1.75], snare_light = [0.3, 0.48, 1.7], share = 0.55, relief = 1.0 }
+
+[[clips]]
+effect = "core"
+bars = 1
+transition = "inward"
+transition_seconds = 0.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.78
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+settings = { light = [1.7, 1.78, 1.95], deep = [0.04, 0.07, 0.34], turn = 0.75, relief = 1.0 }
+
+[[clips]]
+effect = "enclose"
+bars = 2  # the last time it closes
+transition = "ring"
+transition_seconds = 0.7
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.8
+settings = { last = 1.1, forward = 1.2, over = 0.6 }
+
+
+# --- 4:31  The drums break up ------------------------------------------------------
+
+[[clips]]
+effect = "solo"
+bars = 1
+transition = "sink"
+transition_seconds = 0.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.6
+kicks = ""
+snares = ""
+settings = { light = [1.2, 1.3, 1.5], rim = [0.05, 0.09, 0.34], turn = 0.05 }
+
+[[clips]]
+effect = "knock"
+bars = 2
+level = 0.76
+settings = { every = 3, deep = 0.9, jump = 0.7 }
+
+[[clips]]
+effect = "refuse"
+bars = 1  # no
+level = 0.62
+kicks = "x..............."
+snares = ""
+settings = { on = 1, turn = 1.15, seconds = 2.0, late = 0.9 }
+
+
+# --- 4:44  Still asking ------------------------------------------------------------
+
+[[clips]]
+effect = "withdraw"
+bars = 4  # the wall begins to go
+transition = "sink"
+transition_seconds = 1.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.62
+settings = { last = 0.28 }
+
+[[clips]]
+effect = "ask"
+bars = 4  # nobody even turns it away now. It gives up, and tries again
+transition = "sink"
+transition_seconds = 1.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.62
+snares = ""
+notes = "x...x...x...x..."
+settings = { trail = 0.5 }
+
+[[clips]]
+effect = "float"
+bars = 4
+transition = "inward"
+transition_seconds = 1.6
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.52
+kicks = ""
+snares = ""
+laser_colours = [[0.8, 0.85, 1], [0.25, 0.4, 1]]
+settings = { cloud = [0.12, 0.18, 0.62], light = [0.75, 0.82, 1.0], turn = 0.07, rise = 0.35, land = 2.2 }
+
+[[clips]]
+effect = "tide"
+bars = 4
+transition = "sink"
+transition_seconds = 1.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.54
+kicks = "x..............."
+snares = ""
+lasers = "none"
+settings = { light = [0.95, 1.15, 1.65], swell = 0.5, drop = 0.3, bars_each = 4 }
+
+[[clips]]
+effect = "beacon"
+bars = 3
+transition = "sink"
+transition_seconds = 1.8
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.56
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+notes = "x..............."
+settings = { one = [1.4, 1.5, 1.7], two = [0.16, 0.28, 1.2], seconds = 2.2 }
+
+[[clips]]
+effect = "withdraw"
+bars = 8  # cube by cube, until there is nothing left to ask
+transition = "sink"
+transition_seconds = 2.0
+transition_colour = [0.55, 0.72, 1.35]
+level = 0.56
+notes = "x.......x......."
+settings = { first = 0.25, last = 1.0, breathing = 0.7 }
+
+[[clips]]
+effect = "beacon"
+at = 380.2  # three ticks
+level = 0.6
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+notes = [380.33, 383.74, 387.0]
+settings = { together = 1, one = [1.5, 1.6, 1.8], two = [0, 0, 0], seconds = 0.7, reach = 0.6 }

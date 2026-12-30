@@ -1,7 +1,8 @@
 # Cube wall: effect templates
 
 Every effect from the [ISAM-style show](../isam-master/README.md),
-[Alma](../alma/README.md), [Nowhere](shows/nowhere.toml) and [Drive](shows/drive.toml),
+[Alma](../alma/README.md), [Nowhere](shows/nowhere.toml), [Drive](shows/drive.toml),
+[Signs of Distress](shows/distress.toml) and [The Answer Is Still No](shows/still-no.toml),
 each saved as a template for this set. Pick some, put them in a show file, and build a new show
 for Beam.
 
@@ -51,6 +52,8 @@ seconds = 0.5
 | [`alma.toml`](shows/alma.toml) | The whole Alma show from templates, in time with its track. It needs `visualizer/alma.mp3`, which isn't in Git. |
 | [`nowhere.toml`](shows/nowhere.toml) | A five-minute journey from sparks in the dark to a black hole that swallows the wall. A new effect for nearly every measure, joined by transitions. It needs `visualizer/nowhere.mp3`, which isn't in Git. |
 | [`drive.toml`](shows/drive.toml) | A black sky, and something in it that is never shown: the light goes missing and the cubes move as it passes. Fires simmer inside the wall the whole time. It uses the `noir` palette. Every clip is in bars, so it is the easiest long show to copy. It needs `visualizer/drive.mp3`, which isn't in Git. |
+| [`distress.toml`](shows/distress.toml) | A wall that carries too much. The strain in it shows as bands of light, folds and glowing seams, until it breaks. Sea green and amber. It needs `visualizer/02 - signs of distress.mp3`, which isn't in Git. |
+| [`still-no.toml`](shows/still-no.toml) | A small light keeps asking its way in to the big cube, and the wall turns it away each time. Ink blue and white, with a long, quiet end. It needs `visualizer/09 - the answer is still no.mp3`, which isn't in Git. |
 | [`samples.toml`](shows/samples.toml) | The effects made for Nowhere and nine of the transitions in turn, without a track |
 | [`catalogue.toml`](shows/catalogue.toml) | Every effect from ISAM and Alma in turn |
 
@@ -116,6 +119,18 @@ The pictures are from Beam. "Lasers" is what plays unless the clip says otherwis
 | ![](effects/solo/preview.jpg) | **`solo`** | Everything goes black but the big cube, which turns under one lamp. For the emptiest moment | None | `turn`, `knock`, `out`, `light`, `rim` |
 | ![](effects/blast/preview.jpg) | **`blast`** | The wall is blown apart from inside, hangs there, and is sucked back in until it slams shut as the clip ends | Float | `force`, `turn`, `slam`, `fire`, `light` |
 | ![](effects/slabs/preview.jpg) | **`slabs`** | The wall is a few huge blocks. Every hit drives some of them out, and light spills from the gaps | Rim | `blocks`, `travel`, `seconds`, `gap_light`, `light` |
+| ![](effects/strain/preview.jpg) | **`strain`** | Stress you can see: bands of light crowd round each place that is pressed, and break at every cube. Each kick presses harder | Marks | `loads`, `press`, `press_end`, `jolt`, `bands`, `wander`, `one`, `two` |
+| ![](effects/beacon/preview.jpg) | **`beacon`** | One cube at a time leans out and burns, and is the only light there is. Each note, another one calls. Others can answer | Marks | `seconds`, `answers`, `answers_end`, `after`, `lean`, `reach`, `together`, `one`, `two` |
+| ![](effects/buckle/preview.jpg) | **`buckle`** | The wall bows under a weight from above. Each kick drives it further out of line, with light in the folds | Rim | `bow`, `bow_end`, `folds`, `twist`, `jolt`, `light`, `heat` |
+| ![](effects/shear/preview.jpg) | **`shear`** | On every hit whole layers of the wall grind sideways past each other, and light shows where they rub | Slice | `slip`, `seconds`, `thick`, `out`, `light`, `heat` |
+| ![](effects/press/preview.jpg) | **`press`** | The wall is squeezed from both sides, a turn tighter on each kick. Cubes are forced out, and the seams glow. For a build-up | Rim | `squeeze`, `start`, `burst`, `shake`, `release`, `light`, `heat` |
+| ![](effects/settle/preview.jpg) | **`settle`** | Every cube is a little out of true. On each note a few find their way back, and glow as they do. For an ending | Marks | `bent`, `first`, `last`, `seconds`, `light`, `glow` |
+| ![](effects/ask/preview.jpg) | **`ask`** | A small light steps from cube to cube toward the big one, a step on each note. On the snare it is turned away. Then it tries another way | Marks | `at_once`, `lean`, `reach`, `trail`, `one`, `no` |
+| ![](effects/refuse/preview.jpg) | **`refuse`** | A light comes from one side, and every cube turns its face from it. On each hit it tries the other side, and the wall turns away again | Spin | `turn`, `seconds`, `late`, `on`, `light`, `shade` |
+| ![](effects/gate/preview.jpg) | **`gate`** | The wall is two great doors. They begin to swing open, and on each kick they slam shut | Hits | `open`, `slow`, `slam`, `stay`, `light`, `shade` |
+| ![](effects/knock/preview.jpg) | **`knock`** | Every hit drives the same cubes in a little deeper, and the ones around them jump. Then it tries another place | Hits | `every`, `deep`, `wide`, `jump`, `light`, `shade` |
+| ![](effects/enclose/preview.jpg) | **`enclose`** | The light in the middle is shut in: from the edges inward the cubes turn their backs and lean over it. For a build-up | Rim | `first`, `last`, `forward`, `over`, `light`, `shade` |
+| ![](effects/withdraw/preview.jpg) | **`withdraw`** | From the outside in, cube after cube draws back into the dark, each on a note, and leaves its outline for a moment. For an ending | Marks | `first`, `last`, `seconds`, `breathing`, `light`, `line_` |
 
 ## Transitions
 
@@ -136,6 +151,7 @@ transition_seconds = 0.5   # optional
 | `domino` | The cubes turn over one after another, in a wave that crosses the wall. It changes direction each time |
 | `drop` | Columns fall out of the wall, and new ones drop in from above and land one by one |
 | `gearshift` | The wall changes gear: its three parts jolt up and down past each other, clunk into neutral, and lock in as the new picture |
+| `give` | The wall gives under its own weight: it sags in the middle, folds, and pushes itself up again as the new picture |
 | `impulse` | A spark crawls through the wall from cube to cube. Each one flickers, jolts and comes back changed |
 | `inward` | The whole wall is sucked into the big cube, then bursts out again as the new picture |
 | `overtake` | Rows shoot past each other, all the same way, some much faster than others, and pull in as the new picture |
@@ -143,6 +159,7 @@ transition_seconds = 0.5   # optional
 | `shuffle` | Rows slide out to the left and right, like drawers, and slide back with the new picture |
 | `sink` | Cubes let go at random and sink away, and the new picture floats up out of the dark. For going quiet |
 | `spiral` | A spiral winds in from the edge to the big cube, and turns every cube over on its way |
+| `turnaway` | Column after column, the cubes turn their backs. What comes round is the new picture |
 | `zoom` | A crash zoom: the wall rushes at the audience and past them, and the next one arrives from far behind |
 
 ## Laser looks
@@ -163,6 +180,7 @@ Looks that "go with" an effect draw nothing without it.
 | `horizon` | A thin burning ring round the black hole, and boxes round the cubes it pulls in. Goes with the blackhole effect |
 | `hunt` | Marks the cubes the light has found. Goes with the hunt effect |
 | `impulse` | Rides on the tips of the impulses, and rings the cubes at both ends. Goes with the impulse effect |
+| `marks` | Rings the cubes the effect itself has lit. Goes with the strain, beacon, settle, ask and withdraw effects |
 | `orbits` | Draws the paths the planets fly on, with a pulse of light running round each. Goes with the orbits effect |
 | `rain` | Thin threads of rain that fall down the wall, and one bright one on each note |
 | `rim` | Outlines the few cubes that stand out furthest, and flares on each hit. Needs cubes that move |
