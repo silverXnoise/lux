@@ -9,7 +9,7 @@
 # The track is 63.47 BPM. Bar 0 is where the bass comes in, at 7.285, and every clip
 # after the first is in bars from there.
 name = "Funeral"
-track = "../../funeral.mp3"
+track = "../../06 - funeral for a society.mp3"
 bpm = 63.4652
 end = 365.9
 

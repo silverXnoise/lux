@@ -112,7 +112,8 @@ def timing(obj, data):
     c.exact = json.dumps({k: data[k] for k in ("at", "bars") if k in data})
     c.bars = data.get("bars", 8)
     c.pinned, c.at = "at" in data, data.get("at", 0)
-    for k in ("kicks", "snares", "notes"):
+    c.ripple, c.glitch = data.get("ripple", 0), data.get("glitch", 0)
+    for k in ("kicks", "snares", "notes", "ripple_hits", "glitch_hits"):
         v = data.get(k, "auto")
         setattr(c, k, json.dumps(v) if isinstance(v, list) else v)
     c.breath_track, c.loop = data.get("breath") == "track", data.get("loop", False)
@@ -310,6 +311,7 @@ def load(scene, path, replace=True):
             x.quiet, x.loud = data.get("loudness", (-53, -25))
             x.noir = data.get("noir", 0)
             x.drums = json.dumps(data["drums"]) if "drums" in data else ""
+            x.footage = json.dumps(data["footage"]) if "footage" in data else ""
             x.clip = 0
     first = len(clips(scene))
     with quiet():

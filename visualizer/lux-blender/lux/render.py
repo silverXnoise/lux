@@ -197,7 +197,7 @@ class View:
             size = max(1, size[0] // 2), max(1, size[1] // 2)
             self.shrunk.append(Target(size, format="RGBA16F", smooth=True))
         self.out = Target(self.size, format="RGBA8")
-        self.nothing = texture(np.zeros((1, 256, 4)))
+        self.nothing = texture(np.zeros((1, 512, 4)))
 
     def layer(self):
         """Somewhere to draw light. Goes back with `free` when the picture is done."""
@@ -218,19 +218,16 @@ class View:
         program("trace").draw(seen.buffer, self.big, {"boxes": table}, self.fixed)
         return table, seen
 
-    def picture(self, name, shapes, values, rows=None, extra=None):
+    def picture(self, name, shapes, values, rows=None, count=0, extra=None):
         """Light from one effect, or from a video."""
         table, seen = shapes
         out = self.layer()
         data = self.nothing
         if rows is not None:
-            full = np.zeros((1, 256, 4), np.float32)
-            got = np.asarray(rows, np.float32).reshape(-1, 4)[:256]
-            full[0, :len(got)] = got
-            data, values = texture(full), {**values, "rows": len(got)}
+            data, values = texture(rows[None]), {**values, "rows": count}
         program(name).draw(out.buffer, self.big, {
             "boxes": table, "home": seen.textures[0], "facing": seen.textures[1], "place": seen.textures[2],
-            "real": self.rest.texture, "extra": data, **(extra or {})}, {**values, **self.fixed})
+            "real": self.rest.texture, "extra": data, "footage": self.nothing, **(extra or {})}, {**values, **self.fixed})
         return out
 
     def change(self, a, b, shapes, w, colour, values):

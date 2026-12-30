@@ -55,7 +55,7 @@ seconds = 0.5
 | [`drive.toml`](shows/drive.toml) | A black sky, and something in it that is never shown: the light goes missing and the cubes move as it passes. Fires simmer inside the wall the whole time. It uses the `noir` palette. Every clip is in bars, so it is the easiest long show to copy. It needs `visualizer/drive.mp3`, which isn't in Git. |
 | [`funeral.toml`](shows/funeral.toml) | A slow dirge. One stone wall starts whole and straight, gets older each time the rain comes back, and ends as dust. It shows how to use [`age`](#an-old-wall). It needs `visualizer/funeral.mp3`, which isn't in Git. |
 | [`distress.toml`](shows/distress.toml) | A wall that carries too much. The strain in it shows as bands of light, folds and glowing seams, until it breaks. Sea green and amber. It needs `visualizer/02 - signs of distress.mp3`, which isn't in Git. |
-| [`still-no.toml`](shows/still-no.toml) | A small light keeps asking its way in to the big cube, and the wall turns it away each time. Ink blue and white, with a long, quiet end. It needs `visualizer/09 - the answer is still no.mp3`, which isn't in Git. |
+| [`still-no.toml`](shows/still-no.toml) | A small light keeps asking its way in to the big cube, and the wall turns it away each time. Ink blue and white, with a long, quiet end. The kicks [ripple through the cubes and the glitches break them apart](#the-track-in-the-cubes), and the two voices in the track speak from [old film](#old-film) on the big cube. It needs `visualizer/09 - the answer is still no.mp3`, which isn't in Git. |
 | [`samples.toml`](shows/samples.toml) | The effects made for Nowhere and nine of the transitions in turn, without a track |
 | [`catalogue.toml`](shows/catalogue.toml) | Every effect from ISAM and Alma in turn |
 
@@ -144,6 +144,7 @@ The pictures are from Beam. "Lasers" is what plays unless the clip says otherwis
 | ![](effects/gate/preview.jpg) | **`gate`** | The wall is two great doors. They begin to swing open, and on each kick they slam shut | Hits | `open`, `slow`, `slam`, `stay`, `light`, `shade` |
 | ![](effects/knock/preview.jpg) | **`knock`** | Every hit drives the same cubes in a little deeper, and the ones around them jump. Then it tries another place | Hits | `every`, `deep`, `wide`, `jump`, `light`, `shade` |
 | ![](effects/enclose/preview.jpg) | **`enclose`** | The light in the middle is shut in: from the edges inward the cubes turn their backs and lean over it. For a build-up | Rim | `first`, `last`, `forward`, `over`, `light`, `shade` |
+| ![](effects/flag/preview.jpg) | **`flag`** | A worn flag, too big for the wall, turns slowly until it hangs upside down. Every stone turns its own piece a little late, so it comes apart on the way | None | `first`, `last`, `turn`, `late`, `billow`, `stripe`, `pale`, `corner`, `star` |
 | ![](effects/withdraw/preview.jpg) | **`withdraw`** | From the outside in, cube after cube draws back into the dark, each on a note, and leaves its outline for a moment. For an ending | Marks | `first`, `last`, `seconds`, `breathing`, `light`, `line_` |
 
 ## Transitions
@@ -235,6 +236,7 @@ Looks that "go with" an effect draw nothing without it.
 | `transition` | How the clip arrives: one of the transitions above |
 | `transition_seconds`, `transition_colour` | How long that takes, and the colour of its edges and lasers |
 | `age` | How old the wall is, from 0 (new) to 1 (dust), or `[from, to]`. See [an old wall](#an-old-wall). |
+| `ripple`, `glitch` | How far the track's low thumps and high clicks shake the wall, usually 0 to 1.5. See [the track in the cubes](#the-track-in-the-cubes). |
 | `loop` | `true` blends the end into the start, for effects without moving cubes |
 | `reveal`, `reveal_style`, `reveal_colour`, `dj` | When the DJ is shown, and what they do. See [the DJ](#the-dj). |
 
@@ -285,6 +287,56 @@ The same age always gives the same ruin, so start each clip at the age the one b
 ended with. `moon`, `eclipse`, `veil`, `procession`, `flood`, `squall`, `lament`, `shafts` and
 `dust` also light what is behind the wall, where stones are gone. [`ruin.py`](ruin.py) holds the movement,
 and `weather` in [`engine/main.glsl`](engine/main.glsl) the chips and cracks.
+
+## The track in the cubes
+
+The track itself can shake the wall, whatever effect is playing:
+
+```toml
+[[clips]]
+effect = "ask"
+bars = 3
+ripple = 1.0  # each low thump sends a wave out from the big cube, through every cube
+glitch = 0.7  # each high click knocks cubes apart for a blink. The louder it is, the more of them
+```
+
+Both are heard in the track, so rolls and stutters come through as they sound, and faint
+hits do little. Where the drums play all the time, that can be too much. Then say when:
+
+```toml
+ripple_hits = "........x..x...."                  # 16 steps to a bar, like the kicks
+glitch_hits = "........xxxx.... ................"
+```
+
+Without a track, they follow the clip's kicks and notes. Waves are lit in the second of
+the clip's laser colours, and the pieces in both. While the wall is apart, the lasers draw the pieces.
+A roll breaks it at most ten times a second. The movement is in [`jolts.py`](jolts.py), and the light is `jolt`
+in [`engine/main.glsl`](engine/main.glsl). [`still-no.toml`](shows/still-no.toml) uses both.
+
+## Old film
+
+A show can play old film over its effects, timed in seconds of the track:
+
+```toml
+[[footage]]
+at = 150.3
+seconds = 30.2
+source = "inauguration-1941"      # a name from `python footage.py`, or the path of your own film
+from = 432                        # where to start in the film, in seconds
+crop = [0.31, 0.07, 0.4, 0.5333]  # the part to use: left, top, width, height, 0 to 1
+turns = 6                         # quarter turns of the big cube meanwhile
+leak = [0, 0.4, 0.9]              # how far it gets out onto the wall, as it plays
+```
+
+It is on every face of the big cube. As `leak` rises, it smears over the stones next to it, and
+whole stones carry pieces of it away, further when the voice is loud. With `on = "wall"` it
+covers the wall instead, and `leak` is the share of the cubes that show it. `speed`, `level` and
+`fade` (seconds) work as you would expect. To fit film to a voice, give `times` instead of
+`from`: pairs of a second in the track and a second in the film.
+
+The film is downloaded the first time, into `dist/footage`. It's all from the FDR Library and the
+National Archives. The code is [`footage.py`](footage.py), and `projected` in
+[`engine/main.glsl`](engine/main.glsl). [`still-no.toml`](shows/still-no.toml) uses it.
 
 ## The DJ
 

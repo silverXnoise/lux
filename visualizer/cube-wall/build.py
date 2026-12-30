@@ -23,6 +23,8 @@ import numpy as np
 import master
 import beam_stage
 import booth
+import footage
+import jolts
 import lasers
 import motion
 import performer
@@ -33,6 +35,7 @@ from library import BOOTH, CENTRES, FPS, HALVES, HERE, N, REVEAL_STYLES, WIDTH, 
 _content = master.load("content")
 VIEWS = ["front", "left", "right"]
 DATA = 256  # rows of four numbers an effect's data() can send to its picture
+ALL_DATA = 2 * DATA  # and as many again for jolts.py
 
 
 # --- Pictures -----------------------------------------------------------------
@@ -46,15 +49,31 @@ def values(now, loud):
         "hat": math.exp(-(now.beat % 1) * now.BEAT * 9),
         "kicks": now.kicks % 512, "snares": now.snares % 512, "hits": now.hits % 512, "notes": now.notes, "note": first_note,
         "low": now.low, "voice": now.voice, "hiss": now.hiss, "noisy": now.noise, "breath": now.breath, "loud": float(loud), "gain": now.lit * (0.25 + 1.1 * float(loud)),
-        "flash": c.flash * math.exp(-now.t * 4.5) if now.t >= 0 else 0.0, "seam": float(c.loop), "age": ruin.age(now) if now.old else 0.0, "hue": c.hue, "noir": now.show.noir, "tint": c.tint,
+        "flash": c.flash * math.exp(-now.t * 4.5) if now.t >= 0 else 0.0, "seam": float(c.loop), "age": ruin.age(now) if now.old else 0.0, "jolted": float(now.shaken),
+        "crest_light": now.clip.laser_colours[1], "break_light": now.clip.laser_colours[0], "hue": c.hue, "noir": now.show.noir, "tint": c.tint,
         "reveal": now.reveal.level, "revealed": now.reveal.ago, "reveal_style": list(REVEAL_STYLES).index(now.reveal.style), "reveal_colour": now.reveal.colour,
     }
+    out.update(now.show.footage.values(now) if now.show.footage else footage.NOTHING)
     if c.effect.uniforms:
         c = c.effect.uniforms(now)
         out.update({k: list(map(float, v)) if isinstance(v, (list, tuple, np.ndarray)) else float(v) for k, v in c.items()})
         c = now.clip
     out.update({k: list(v) if isinstance(v, (list, tuple)) else float(v) for k, v in c.settings.items()})
     return out
+
+
+def data(now):
+    """(every row of numbers the picture can read, how many of them are the effect's own), or (None, 0)."""
+    if not now.clip.effect.data and not now.shaken:
+        return None, 0
+    rows, n = np.zeros((ALL_DATA, 4), np.float32), 0
+    if now.clip.effect.data:
+        got = np.asarray(now.clip.effect.data(now), np.float32).reshape(-1, 4)[:DATA]
+        n = len(got)
+        rows[:n] = got
+    if now.shaken:
+        rows[jolts.ROWS:jolts.ROWS + N] = jolts.rows(now)
+    return rows, n
 
 
 def table(pose):
@@ -73,12 +92,9 @@ def render(show, times, view, folder, codec, stills=None):
     def one(now, level):
         f = values(now, level)
         f.update(picture=names.index(now.clip.name), extra=-1)
-        if now.clip.effect.data:
-            f["extra"] = len(extra)
-            rows = np.zeros((DATA, 4), np.float32)
-            got = np.asarray(now.clip.effect.data(now), np.float32).reshape(-1, 4)[:DATA]
-            rows[:len(got)] = got
-            f["rows"] = len(got)
+        rows, count = data(now)
+        if rows is not None:
+            f["extra"], f["rows"] = len(extra), count
             extra.append(rows)
         return f
 
@@ -86,6 +102,7 @@ def render(show, times, view, folder, codec, stills=None):
         now = Now(show, t)
         f = one(now, loud[min(len(loud) - 1, round(t * FPS))])
         f["pose"] = 0
+        f["film"] = show.footage.picture(t) if show.footage else -1
         if now.changing:
             change = Change(now)
             f["to"] = one(change.b, loud[min(len(loud) - 1, math.ceil(change.b.clip.start * FPS) + 1)])
@@ -101,8 +118,8 @@ def render(show, times, view, folder, codec, stills=None):
     if view != "front":
         set_["projector"] = stage.SIDE_PROJECTORS[view].tolist()
     (folder / f"poses-{view}.bin").write_bytes(np.concatenate(poses).astype(np.float32).tobytes())
-    (folder / f"extra-{view}.bin").write_bytes(np.concatenate(extra or [np.zeros((DATA, 4), np.float32)]).tobytes())
-    job = {"extra": str(folder / f"extra-{view}.bin"), "master": str(master.ROOT), "pictures": [str(HERE / "effects" / n / "picture.glsl") for n in names], "frames": frames,
+    (folder / f"extra-{view}.bin").write_bytes(np.concatenate(extra or [np.zeros((ALL_DATA, 4), np.float32)]).tobytes())
+    job = {"footage": str(show.footage.file) if show.footage else None, "footage_size": footage.SIZE, "extra": str(folder / f"extra-{view}.bin"), "master": str(master.ROOT), "pictures": [str(HERE / "effects" / n / "picture.glsl") for n in names], "frames": frames,
            "poses": str(folder / f"poses-{view}.bin"), "size": _content.SIZE if view == "front" else _content.SIDE_SIZE,
            "side": view != "front", "fps": FPS, "supersample": 2, "codec": codec, "out": str(video(show, view)),
            "stills": [str(s) for s in stills] if stills else None, "stage": set_}
@@ -169,6 +186,11 @@ def drawing(laser, now, name=None):
     level = now.lit * (c.laser_level[0] + (c.laser_level[1] - c.laser_level[0]) * float(smooth(now.done, 0, 1)))
     if not name or level < 0.02:
         return []
+    apart = jolts.boxes(now) if now.clip.glitch > 0 else []
+    if apart:  # for as long as the wall is apart, the lasers are on the pieces
+        p, q, _ = now.pose()
+        mine = [(i, k) for i, k in apart if lasers.OWNER[i] == laser][:6]
+        return [s for i, k in mine for s in lasers._box(p[i], HALVES[i], q[i], tuple(min(1.0, v) * k * level for v in c.laser_colours[0]))]
     _current.update(look=look(name), now=now)
     lasers.COLOURS[0] = tuple(map(tuple, c.laser_colours))
     return [(p, tuple(v * level for v in rgb)) for p, rgb in lasers.paths(laser, 0, now.t, TEMPLATE)]

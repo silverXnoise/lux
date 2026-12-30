@@ -55,7 +55,7 @@ class Side:
         c, owner = clip_object.lux_clip, clip_object
         clip.hue, clip.tint, clip.flash = c.hue, list(c.tint), c.flash
         clip.fade_in, clip.fade_out, clip.dark_end, clip.loop = c.fade_in, c.fade_out, c.dark_end, c.loop
-        clip.age = c.age_from, c.age_to
+        clip.age, clip.ripple, clip.glitch = (c.age_from, c.age_to), c.ripple, c.glitch
         clip.laser_level, clip.laser_colours = (c.laser_from, c.laser_to), (tuple(c.laser_one), tuple(c.laser_two))
         clip.transition_colour = tuple(c.transition_colour) if c.own_transition_colour else None
         self.numbers = {}
@@ -114,7 +114,7 @@ class Side:
         if k not in self.numbers:
             c = self.clip
             other = library.Clip({"effect": node.effect, "kicks": "", "snares": "", "notes": ""}, c.first, c.bars, c.start, c.BAR)
-            for name in ("hue", "tint", "flash", "fade_in", "fade_out", "dark_end", "loop", "follow", "age"):
+            for name in ("hue", "tint", "flash", "fade_in", "fade_out", "dark_end", "loop", "follow", "age", "ripple", "glitch", "ripple_hits", "glitch_hits", "laser_colours"):
                 setattr(other, name, getattr(c, name))
             other.settings = self.settings(node)
             self.numbers[k] = library.Now(self.show, self.t, other)
@@ -144,7 +144,7 @@ class Side:
             now = self.moment_of(node)
             own = pose if pose is not None else now.pose() if now.moves else None
             return view.picture(f"effect:{node.effect}", view.shapes(own, node.name), build.values(now, self.loud),
-                                now.clip.effect.data(now) if now.clip.effect.data else None)
+                                *build.data(now), extra=footage_texture(now))
         v = self.values(node)
         shapes = view.shapes(pose, "live")
         if kind in ("LuxFilm", "LuxLayer"):
@@ -253,6 +253,22 @@ def film_texture(reel, frame):
     if _films.get(k, (None,))[0] is not frame:
         _films[k] = frame, render.texture(frame.astype(np.float32) / 255, smooth=True, format="RGBA8")
     return _films[k][1]
+
+
+_footage = {}
+
+
+def footage_texture(now):
+    """The old film that is on at this moment, for the picture."""
+    f = now.show.footage
+    k = (str(f.file), f.picture(now.seconds_in)) if f and f.cut(now.seconds_in) else None
+    if not k:
+        return {}
+    if k not in _footage:
+        _footage.clear()
+        grey = np.repeat(f.frame(k[1])[..., None], 4, 2).astype(np.float32) / 255
+        _footage[k] = render.texture(grey, smooth=True, format="RGBA8")
+    return {"footage": _footage[k]}
 
 
 class Moment:

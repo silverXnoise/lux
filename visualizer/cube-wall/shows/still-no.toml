@@ -7,6 +7,9 @@
 #
 # White is the question. A cold ink blue is the wall, and the answer.
 #
+# The kicks go through the cubes as ripples, and the glitches knock the wall apart for a blink:
+# `ripple` and `glitch`, heard in the track itself where a clip gives no `_hits` of its own.
+#
 # The track is 140.08 BPM, felt at half of that, so a bar here is 3.427 s.
 name = "The Answer Is Still No"
 track = "../../09 - the answer is still no.mp3"
@@ -50,6 +53,155 @@ kicks = "x..x.xx.x...x.x. x.x.x.xxx.xxxxxx"
 snares = ""
 
 
+# --- Old film ----------------------------------------------------------------------
+# The first voice is Jimmy Carter, to Congress on January 23, 1979. The second is Franklin
+# Roosevelt, at his third inauguration on January 20, 1941. They speak from the faces of the big
+# cube, and leak out of it onto the stones. The other film is from the same two days.
+
+[[footage]]
+at = 0
+seconds = 37.0
+source = "congress-1979"
+from = 71
+crop = [0.125, 0, 0.75, 1]
+level = 0.95
+fade = 0.6
+turns = 7
+leak = [0, 0.05, 0.12, 0.3, 0.15, 0.35, 0.2, 0.55, 0.9, 0.5]
+
+[[footage]]  # The newsreel has other lines of the speech. `times` fits his voice there to the voice here
+at = 150.3
+seconds = 30.2
+source = "inauguration-1941"
+crop = [0.31, 0.07, 0.4, 0.5333]
+level = 1.0
+fade = 0.4
+turns = 6
+leak = [0, 0.1, 0.2, 0.35, 0.25, 0.5, 0.4, 0.7, 0.9, 0.3]
+times = [
+  [150.30, 447.78], [150.55, 447.89], [150.80, 448.05], [151.05, 448.29], [151.30, 448.54], [151.55, 449.01], [151.80, 449.45],
+  [152.05, 449.72], [152.30, 449.73], [152.55, 449.86], [152.80, 450.09], [152.93, 450.20], [152.97, 450.22], [153.00, 447.33],
+  [153.25, 447.38], [153.50, 447.50], [153.75, 447.51], [154.00, 447.71], [154.25, 447.79], [154.50, 447.88], [154.75, 447.93],
+  [155.00, 448.00], [155.25, 448.21], [155.50, 448.34], [155.75, 448.53], [155.89, 448.66], [155.92, 448.68], [155.95, 448.21],
+  [156.20, 448.45], [156.45, 448.70], [156.70, 448.93], [156.95, 449.18], [157.20, 449.40], [157.45, 449.92], [157.70, 450.10],
+  [157.95, 450.30], [158.20, 450.78], [158.45, 451.14], [158.55, 451.24], [158.57, 451.26], [158.58, 411.95], [158.75, 412.06],
+  [159.00, 412.24], [159.25, 412.34], [159.50, 412.51], [159.75, 412.78], [160.00, 413.10], [160.25, 413.58], [160.50, 413.74],
+  [160.75, 413.97], [161.00, 414.29], [161.08, 414.38], [161.12, 414.40], [161.13, 450.61], [161.35, 450.84], [161.60, 450.98],
+  [161.85, 451.29], [162.10, 451.69], [162.35, 451.85], [162.60, 451.99], [162.85, 452.17], [163.10, 452.49], [163.35, 452.84],
+  [163.60, 453.20], [163.85, 453.32], [164.10, 453.37], [164.35, 453.44], [164.59, 453.70], [164.62, 453.72], [164.70, 417.89],
+  [164.95, 418.14], [165.20, 418.51], [165.45, 418.98], [165.70, 419.40], [165.95, 419.55], [166.20, 419.68], [166.45, 419.96],
+  [166.70, 420.31], [166.95, 420.75], [167.20, 420.87], [167.45, 421.14], [167.70, 421.37], [167.95, 421.67], [168.19, 421.95],
+  [168.22, 421.97], [168.40, 418.69], [168.65, 418.83], [168.90, 418.83], [169.15, 419.06], [169.40, 419.31], [169.65, 419.49],
+  [169.90, 419.56], [170.15, 419.61], [170.40, 419.75], [170.65, 419.75], [170.90, 419.75], [171.15, 419.80], [171.40, 419.82],
+  [171.65, 419.91], [171.90, 420.17], [172.15, 420.40], [172.40, 420.42], [172.65, 420.53], [172.68, 420.56], [172.72, 420.58],
+  [172.80, 419.18], [173.05, 419.44], [173.30, 419.68], [173.55, 419.73], [173.80, 419.74], [174.05, 419.78], [174.30, 419.80],
+  [174.55, 419.82], [174.80, 419.98], [175.05, 420.47], [175.30, 420.71], [175.39, 420.81], [175.42, 420.83], [175.50, 418.90],
+  [175.75, 419.15], [176.00, 419.41], [176.25, 419.59], [176.50, 419.71], [176.75, 419.75], [177.00, 419.87], [177.25, 420.13],
+  [177.50, 420.45], [177.75, 420.74], [178.00, 420.93], [178.25, 421.17], [178.50, 421.40], [178.75, 421.60], [179.00, 421.83],
+  [179.25, 422.08], [179.50, 422.36], [179.68, 422.58], [179.72, 422.60],
+]
+
+[[footage]]  # tanks, for two beats
+at = 118.218
+seconds = 1.713
+source = "crowds-1941"
+from = 742
+speed = 1
+on = "wall"
+crop = [0, 0.12, 1, 0.78]
+level = 0.8
+leak = 0.6
+
+[[footage]]  # cadets in step
+at = 140.491
+seconds = 3.427
+source = "crowds-1941"
+from = 676
+speed = 1
+on = "wall"
+crop = [0, 0.12, 1, 0.78]
+level = 0.8
+leak = 0.7
+
+[[footage]]  # the crowd that waits for him
+at = 149.058
+seconds = 1.713
+source = "inauguration-1941"
+from = 387.5
+speed = 1
+on = "wall"
+crop = [0, 0.15, 0.85, 0.66]
+level = 0.85
+leak = 0.8
+
+[[footage]]  # the parade from above
+at = 224.443
+seconds = 1.713
+source = "crowds-1941"
+from = 872
+speed = 1
+on = "wall"
+crop = [0, 0.12, 1, 0.78]
+level = 0.85
+leak = 0.75
+
+[[footage]]  # one beat each: Congress on its feet, flags, tanks, and Congress again
+at = 253.569
+seconds = 0.857
+source = "congress-1979"
+from = 36
+speed = 1
+on = "wall"
+crop = [0, 0.1, 1, 0.78]
+level = 0.9
+leak = 0.85
+
+[[footage]]  # flags
+at = 254.426
+seconds = 0.857
+source = "crowds-1941"
+from = 642
+speed = 1
+on = "wall"
+crop = [0, 0.12, 1, 0.78]
+level = 0.9
+leak = 0.85
+
+[[footage]]  # tanks
+at = 255.283
+seconds = 0.857
+source = "crowds-1941"
+from = 750
+speed = 1
+on = "wall"
+crop = [0, 0.12, 1, 0.78]
+level = 0.9
+leak = 0.85
+
+[[footage]]  # Congress
+at = 256.139
+seconds = 0.857
+source = "congress-1979"
+from = 112
+speed = 1
+on = "wall"
+crop = [0, 0.1, 1, 0.78]
+level = 0.9
+leak = 0.85
+
+[[footage]]  # long after: the same ovation, slowly, with nobody listening
+at = 287.836
+seconds = 11.5
+source = "congress-1979"
+from = 90
+speed = 0.35
+crop = [0.125, 0, 0.75, 1]
+level = 0.5
+fade = 2.0
+turns = 2
+leak = [0, 0.25, 0]
+
+
 # --- 0:00  It asks -----------------------------------------------------------------
 
 [[clips]]
@@ -58,6 +210,8 @@ bars = 3  # four steps, and no
 level = 0.6
 fade_in = 0.15
 notes = "x.x.x.x.x......."
+ripple = 1.0
+glitch = 1.0
 
 [[clips]]
 effect = "refuse"
@@ -68,6 +222,8 @@ transition_colour = [0.55, 0.72, 1.35]
 level = 0.5
 kicks = "........x......."
 snares = ""
+ripple = 1.0
+glitch = 1.0
 settings = { turn = 0.8, seconds = 0.9, late = 0.5 }
 
 [[clips]]
@@ -79,6 +235,8 @@ transition_colour = [0.55, 0.72, 1.35]
 level = 0.66
 notes = "x.x.x.x.x.x....."
 snares = "............x..."
+ripple = 1.0
+glitch = 1.0
 settings = { at_once = 2 }
 
 [[clips]]
@@ -88,6 +246,8 @@ transition = "inward"
 transition_seconds = 0.7
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.66
+ripple = 1.0
+glitch = 1.0
 settings = { every = 4 }
 
 [[clips]]
@@ -97,6 +257,9 @@ transition = "sink"
 transition_seconds = 0.9
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.6
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+ripple = 1.0
+glitch = 1.0
 settings = { one = [1.3, 1.4, 1.6], two = [0.14, 0.22, 0.85], height = 1.3 }
 
 [[clips]]
@@ -107,6 +270,8 @@ transition_seconds = 0.9
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.68
 snares = ""
+ripple = 1.0
+glitch = 1.0
 settings = { slow = 1.0, open = 0.55 }
 
 [[clips]]
@@ -116,6 +281,8 @@ transition = "turnaway"
 transition_seconds = 0.8
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.62
+ripple = 1.0
+glitch = 1.0
 settings = { on = 1 }
 
 [[clips]]
@@ -125,6 +292,8 @@ transition = "ring"
 transition_seconds = 0.8
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.68
+ripple = 1.0
+glitch = 1.0
 settings = { last = 0.95 }
 
 
@@ -134,6 +303,9 @@ settings = { last = 0.95 }
 effect = "solo"
 bars = 1
 level = 0.66
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+ripple = 0.8
+ripple_hits = "........x..x...."
 settings = { light = [1.3, 1.4, 1.55], rim = [0.05, 0.09, 0.34], turn = 0.08, knock = 0.05 }
 
 [[clips]]
@@ -156,6 +328,8 @@ transition_colour = [0.55, 0.72, 1.35]
 level = 0.68
 notes = "x.x.x.x.x.x....."
 snares = "............x..."
+ripple = 0.6
+ripple_hits = "........x..x...."
 settings = { at_once = 3 }
 
 [[clips]]
@@ -166,6 +340,8 @@ transition_seconds = 0.7
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.68
 laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+ripple = 0.6
+ripple_hits = "........x..x...."
 settings = { light = [1.1, 1.18, 1.32], gap_light = [0.18, 0.32, 1.5], travel = 1.1 }
 
 [[clips]]
@@ -175,6 +351,8 @@ transition = "inward"
 transition_seconds = 0.7
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.7
+ripple = 0.6
+ripple_hits = "........x..x...."
 settings = { every = 4, deep = 1.0, jump = 0.65 }
 
 [[clips]]
@@ -185,6 +363,10 @@ transition_seconds = 0.7
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.68
 laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+ripple = 0.6
+ripple_hits = "........x..x...."
+glitch = 0.7
+glitch_hits = "....x.x.xx...... ................"
 settings = { under = [0.14, 0.24, 1.1], light = [1.3, 1.4, 1.55] }
 
 
@@ -195,6 +377,8 @@ effect = "refuse"
 bars = 2  # every beat, the light tries the other side
 level = 0.72
 flash = 0.3
+glitch = 0.8
+glitch_hits = "........xxxx.... ................"
 settings = { on = 1, turn = 0.75 }
 
 [[clips]]
@@ -215,6 +399,8 @@ transition_seconds = 0.8
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.72
 snares = ""
+glitch = 0.8
+glitch_hits = "........xxxx.... ................"
 settings = { slow = 0.8, open = 0.75 }
 
 [[clips]]
@@ -243,6 +429,8 @@ transition = "shuffle"
 transition_seconds = 0.6
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.74
+glitch = 0.8
+glitch_hits = "........xxxx.... ................"
 settings = { every = 5, deep = 1.0, wide = 0.9, jump = 0.7 }
 
 [[clips]]
@@ -279,56 +467,34 @@ settings = { key = [0.18, 0.28, 0.95], land = [1.5, 1.6, 1.8] }
 # --- 2:31  The voice comes back ----------------------------------------------------
 
 [[clips]]
-effect = "ask"
-bars = 2  # four at once
+effect = "flag"
+bars = 9  # a flag, too big for the wall. While he speaks it turns over, and by 3:00 it hangs upside down
 transition = "sink"
-transition_seconds = 1.0
-transition_colour = [0.55, 0.72, 1.35]
-level = 0.7
-notes = "x.x.x.x.x.x....."
-snares = "............x..."
-settings = { at_once = 4, reach = 0.5 }
-
-[[clips]]
-effect = "voice"
-bars = 2
-transition = "impulse"
-transition_seconds = 0.8
-transition_colour = [0.55, 0.72, 1.35]
-level = 0.66
-settings = { one = [1.4, 1.5, 1.7], two = [0.16, 0.26, 0.95], height = 1.7, copies = 2 }
-
-[[clips]]
-effect = "hunt"
-bars = 2
-transition = "sink"
-transition_seconds = 0.8
+transition_seconds = 1.2
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.7
 laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
-settings = { lights = 3, light = [1.5, 1.6, 1.8], relief = 0.75 }
-
-[[clips]]
-effect = "enclose"
-bars = 2  # shut in again, and this time to the end
-transition = "ring"
-transition_seconds = 0.8
-transition_colour = [0.55, 0.72, 1.35]
-level = 0.74
-settings = { last = 1.05, forward = 1.1 }
+ripple = 0.5
+ripple_hits = "x.......x......."
+glitch = 0.6
+glitch_hits = "........xxxx.... ................ ................ ................ ........xxxx.... ................ ................ ................ ................"
+settings = { first = 0.06, last = 0.93 }
 
 
-# --- 2:58  The bass drops out ------------------------------------------------------
+# --- 3:01  The bass is gone ------------------------------------------------------
 
 [[clips]]
 effect = "beacon"
-bars = 2
+bars = 1
 transition = "sink"
 transition_seconds = 1.0
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.64
 laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
 notes = "x.......x......."
+ripple = 0.9
+glitch = 0.8
+glitch_hits = "........xxxx.... ................"
 settings = { one = [1.6, 1.7, 1.9], two = [0.16, 0.28, 1.2], seconds = 0.8, answers = 0 }
 
 [[clips]]
@@ -340,6 +506,7 @@ transition_colour = [0.55, 0.72, 1.35]
 level = 0.66
 notes = "x.x.x.x.x.x.x.x. x.x.x.x........."
 snares = "................ ........x......."
+ripple = 0.9
 settings = { at_once = 2 }
 
 [[clips]]
@@ -351,6 +518,10 @@ transition_colour = [0.55, 0.72, 1.35]
 level = 0.6
 kicks = "x..............."
 snares = ""
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+ripple = 0.9
+glitch = 0.8
+glitch_hits = "........xxxx.... ................"
 settings = { sky = [0.26, 0.32, 0.52], side = 3.5, side_end = -3.5, crowd = 0.5 }
 
 [[clips]]
@@ -362,6 +533,7 @@ transition_colour = [0.55, 0.72, 1.35]
 level = 0.62
 kicks = "x..............."
 snares = ""
+ripple = 0.9
 settings = { on = 1, turn = 1.0, seconds = 1.5, late = 1.0 }
 
 [[clips]]
@@ -371,6 +543,10 @@ transition = "inward"
 transition_seconds = 0.8
 transition_colour = [0.55, 0.72, 1.35]
 level = 0.72
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+ripple = 0.9
+glitch = 0.9
+glitch_hits = "........xxxx.... ................ ..............xx"
 settings = { gap = 0.2, on_hits = 0.6, strain = 1.2, low_end = 0.4, high_end = 2.0, light = [1.45, 1.55, 1.75] }
 
 
@@ -482,12 +658,17 @@ transition_colour = [0.55, 0.72, 1.35]
 level = 0.6
 kicks = ""
 snares = ""
+laser_colours = [[1, 1, 1], [0.25, 0.4, 1]]
+ripple = 1.0
+glitch = 1.0
 settings = { light = [1.2, 1.3, 1.5], rim = [0.05, 0.09, 0.34], turn = 0.05 }
 
 [[clips]]
 effect = "knock"
 bars = 2
 level = 0.76
+ripple = 1.0
+glitch = 1.0
 settings = { every = 3, deep = 0.9, jump = 0.7 }
 
 [[clips]]
@@ -496,6 +677,8 @@ bars = 1  # no
 level = 0.62
 kicks = "x..............."
 snares = ""
+ripple = 1.0
+glitch = 1.0
 settings = { on = 1, turn = 1.15, seconds = 2.0, late = 0.9 }
 
 

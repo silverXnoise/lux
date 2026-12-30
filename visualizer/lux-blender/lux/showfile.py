@@ -25,8 +25,8 @@ def word(v):
 
 
 def toml(data):
-    out = [f"{k} = {word(v)}" for k, v in data.items() if k not in ("clips", "drums")]
-    for name in ("drums", "clips"):
+    out = [f"{k} = {word(v)}" for k, v in data.items() if k not in ("clips", "drums", "footage")]
+    for name in ("drums", "footage", "clips"):
         for item in data.get(name, []):
             out += ["", f"[[{name}]]", *(f"{k} = {word(v)}" for k, v in item.items())]
     return "\n".join(out) + "\n"
@@ -61,6 +61,8 @@ def header(scene):
         out["end"] = exact(x, "end")
     if x.drums:
         out["drums"] = json.loads(x.drums)
+    if x.footage:
+        out["footage"] = json.loads(x.footage)
     return out
 
 
@@ -71,7 +73,7 @@ def clip_plan(obj):
     out = {"effect": main.effect if main else studio.STEADY}
     out.update({"at": exact(c, "at")} if c.pinned else {})
     out["bars"] = exact(c, "bars")
-    for k in ("kicks", "snares", "notes"):
+    for k in ("kicks", "snares", "notes", "ripple_hits", "glitch_hits"):
         if getattr(c, k) != "auto":
             out[k] = hits(getattr(c, k))
     if c.breath_track:
@@ -123,6 +125,7 @@ def clip_data(o):
     d.update({k: getattr(c, k) for k in ("hue", "fade_in", "fade_out", "dark_end") if getattr(c, k)})
     if c.age_from or c.age_to:
         d["age"] = [c.age_from, c.age_to]
+    d.update({k: getattr(c, k) for k in ("ripple", "glitch") if getattr(c, k)})
     if c.loop:
         d["loop"] = True
     if c.own_transition_colour and c.transition != "none":

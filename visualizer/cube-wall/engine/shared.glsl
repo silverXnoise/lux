@@ -15,7 +15,7 @@ uniform float kicks, snares, hits;      // how many so far
 uniform float notes, note;              // how many notes so far, and seconds since the last
 uniform float breath, loud;             // 0 to 1
 uniform float low, voice, hiss, noisy;  // the track right now, 0 to 1: bass, the voice's range, hiss, and noise rather than notes
-uniform sampler2D extra;                // what the effect's data() returned: up to 256 rows, read with row(i)
+uniform sampler2D extra;                // what the effect's data() returned: up to 256 rows, read with row(i). jolts.py has the next ones
 uniform float rows;                     // how many rows it returned
 uniform float side, gain, flash, seam, hue;
 uniform vec3 tint;
@@ -23,6 +23,11 @@ uniform float reveal, revealed;         // 0 to 1 while the DJ is shown, and sec
 uniform float reveal_style;             // which way: 0 frame, 1 burst, 2 black, 3 halo
 uniform vec3 reveal_colour;
 uniform float age;                      // 0 a new wall, 1 dust: chips, cracks and holes in the stone
+uniform float jolted;                   // above 0: thumps and clicks go through the wall, see jolts.py
+uniform vec3 crest_light, break_light;
+uniform sampler2D footage;              // one picture of old film, see footage.py
+uniform vec4 foot;                      // how bright it is, how far it leaks, on the big cube (0) or the wall (1), and seconds since the cut
+uniform float foot_run;                 // a number for each cut
 uniform float noir;                     // 0 to 1: how far colours are pulled to cold white and deep red
 
 struct Hit { vec3 at, now, n; float edge, id, solid; bool big; };

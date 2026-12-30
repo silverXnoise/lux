@@ -89,6 +89,10 @@ class LuxClip(bpy.types.PropertyGroup):
     fade_out: FloatProperty(name="Fade out", min=0, soft_max=8, update=changed, options=set(), description="In bars")
     age_from: FloatProperty(name="Age of the wall", min=0, max=1, subtype="FACTOR", update=changed, description="As the clip starts: 0 is a new wall, 1 is dust")
     age_to: FloatProperty(name="Age at the end", min=0, max=1, subtype="FACTOR", update=changed)
+    ripple: FloatProperty(name="Ripples", min=0, soft_max=1.5, update=changed, description="How far each low thump of the track goes through the cubes as a wave")
+    glitch: FloatProperty(name="Break-ups", min=0, soft_max=1.5, update=changed, description="How far each high click of the track knocks the cubes apart for a blink")
+    ripple_hits: StringProperty(name="On", default="auto", update=retimed, options=set(), description="auto: the thumps heard in the track. Or 16 steps to a bar, like the kick")
+    glitch_hits: StringProperty(name="On", default="auto", update=retimed, options=set(), description="auto: the clicks heard in the track. Or 16 steps to a bar, like the kick")
     dark_end: FloatProperty(name="Dark at the end", min=0, soft_max=2, update=changed, options=set(), description="In bars")
     reveal: StringProperty(name="Show at", update=retimed, options=set(),
                            description="When the spotlights show the DJ: a bar of this clip and how many beats, like \"6 2, -0.5 1\". Below 0 counts back from the end")
@@ -136,6 +140,7 @@ class LuxShow(bpy.types.PropertyGroup):
     end: FloatProperty(name="End", min=0, precision=3, options=set(), description="Seconds. 0 ends with the last clip")
     track: StringProperty(name="Track", subtype="FILE_PATH", options=set())
     drums: StringProperty(options=set())  # the show's own drums, as JSON
+    footage: StringProperty(options=set())  # its old film, as JSON
     quiet: FloatProperty(name="Dark at", default=-53, min=-90, max=0, update=retimed, options=set(), description="Decibels of the track that count as dark")
     loud: FloatProperty(name="Bright at", default=-25, min=-90, max=0, update=retimed, options=set(), description="Decibels that count as full brightness")
     noir: FloatProperty(name="Noir", min=0, max=1, subtype="FACTOR", update=changed, description="Pull every colour to cold white and deep red")

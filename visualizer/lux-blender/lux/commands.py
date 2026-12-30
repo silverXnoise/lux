@@ -56,8 +56,8 @@ def about_clip(s, obj, full=False):
     return out
 
 
-LOOK = ("hue", "tint", "flash", "follow", "level", "laser_from", "laser_to", "laser_one", "laser_two", "fade_in", "fade_out", "dark_end", "loop", "age_from", "age_to")
-TIMING = ("bars", "pinned", "at", "transition", "transition_seconds", "kicks", "snares", "notes", "breath_track", "reveal", "reveal_style", "reveal_colour", "dj")
+LOOK = ("hue", "tint", "flash", "follow", "level", "laser_from", "laser_to", "laser_one", "laser_two", "fade_in", "fade_out", "dark_end", "loop", "age_from", "age_to", "ripple", "glitch")
+TIMING = ("bars", "pinned", "at", "transition", "transition_seconds", "kicks", "snares", "notes", "ripple_hits", "glitch_hits", "breath_track", "reveal", "reveal_style", "reveal_colour", "dj")
 
 
 def node(n, obj):

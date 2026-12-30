@@ -81,6 +81,69 @@ vec3 weather(Hit h, vec3 v) {
   return v;
 }
 
+// The light of a thump's wave as it goes through a cube, and of a cube that a click has thrown out.
+vec3 jolt(Hit h, vec3 v) {
+  vec4 j = row(256 + int(h.id - .5));
+  float e = max(h.edge, 0.), s = stone(h), w = h.big ? .022 : .013;
+  if (h.big && foot.x > 0. && foot.z < .5) { s = 0.; } // the film stays clear
+  v += crest_light * j.x * (.34 * s + 1.5 * line(e, w) + .35 * line(e, .06));
+  v += break_light * j.x * j.x * j.x * (.10 * s + .7 * line(e, w * .8));
+  if (j.y > 0.) {
+    float cut = step(.52, hash(floor(h.at.z * 23. + h.at.x * 3.) + j.z * 3.1 + h.id)), way = step(.6, hash(h.id * 1.7 + j.z));
+    vec3 c = mix(break_light, crest_light * 1.5, way);
+    v = v * mix(1., .4 + .9 * cut, j.y) + c * j.y * (.03 * s + .16 * cut * s + 1.25 * line(e, w) + .16 * line(e, .05));
+  }
+  return v;
+}
+
+// Old film, over whatever the effect draws. It is on the big cube, and leaks out of it, or on the whole wall.
+float grey(vec2 p) { // 0 to 1 across the picture, bottom left first
+  float v = texture(footage, vec2(p.x, 1. - p.y)).r;
+  v = min(pow(v, 2.4) * 1.05, .97); // finish.glsl bends the tones for our own effects. This undoes that
+  float a = -log(1. - v) / 1.35;
+  return .5 * (a + sqrt(a * a + .1 * a)) - .001;
+}
+const vec3 SILVER = vec3(.93, 1., 1.13);
+vec3 projected(Hit h, vec3 v) {
+  if (foot.x <= 0. || side > .5) return v;
+  int b = int(booth), i = int(h.id - .5);
+  vec3 size = texelFetch(boxes, ivec2(b, 2), 0).xyz, own = texelFetch(boxes, ivec2(i, 2), 0).xyz;
+  float bright = foot.x / max(gain, .05), e = max(h.edge, 0.), t = foot.w;
+  vec3 l = (h.at - RESTS[i]) / own, far = abs(l);
+  vec2 face = far.x > max(far.y, far.z) ? vec2(l.y * sign(l.x), l.z) : far.z > far.y ? l.xy : vec2(-l.x * sign(l.y), l.z);
+  face = face * .5 + .5;
+  if (foot.z > .5) { // the whole wall, by whole cubes. The rest keep the effect
+    if (hash(h.id * 7.1 + foot_run) > foot.y) return v;
+    vec2 p = (screen(h.at) - vec2(0., 2.24)) / vec2(8.1, 4.75) + .5;
+    return mix(v, SILVER * grey(clamp(p, 0., 1.)) * bright * (.45 + .55 * abs(h.n.y)) * smoothstep(0., .012, e), min(foot.x * 1.5, 1.));
+  }
+  if (h.big) {
+    float g = grey(face);
+    return mix(v, SILVER * (g * (.88 + .24 * stone(h)) + .5 * line(e, .012)) * bright, min(foot.x * 1.5, 1.));
+  }
+  if (foot.y <= 0.) return v;
+  float leak = foot.y * (.55 + .75 * voice);
+  // It smears: the picture's edge runs on over the stones in streaks, further where they are heavier, and down most of all.
+  vec2 q = h.at.xz - RESTS[b].xz, c = clamp(q, -size.xz, size.xz), d = q - c;
+  float away = length(d), down = step(abs(d.x), abs(d.y)) * step(d.y, 0.);
+  float lane = floor((abs(d.x) > abs(d.y) ? q.y : q.x) * 15.), r = hash(lane + 31. * step(abs(d.x), abs(d.y)) + 3. * foot_run);
+  float reach = leak * (.12 + 2.6 * r * r * r) * (1. + .9 * down);
+  vec2 from_ = c - normalize(d + 1e-4) * fract(away * .35 - t * .45 + r) * .55 * size.xz; // it streams outwards
+  float run = exp(-pow(away / max(reach, 1e-3), 2.));
+  vec3 light = SILVER * grey(from_ / size.xz * .5 + .5) * run * .8 * (.35 + .65 * abs(h.n.y));
+  // And it breaks off: whole stones carry an enlarged piece of it away, and drop it again.
+  float slot = floor(t / (beat() * .5) + 5. * hash(h.id * 3.3)), pick = hash(h.id * 5.7 + slot * 1.31 + foot_run);
+  vec2 there = RESTS[i].xz - RESTS[b].xz;
+  float gone = max(length(there) - size.x, 0.);
+  if (pick < leak * .62 * exp(-gone * gone * .55 / max(leak * leak, .05))) {
+    vec2 at = .5 + .28 * clamp(there / 2., -1., 1.) + .12 * (vec2(hash(h.id + slot), hash(h.id * 2. + slot)) - .5);
+    vec3 piece = SILVER * grey(clamp(at + (face - .5) * .19, 0., 1.)) * (.4 + .6 * abs(h.n.y));
+    v *= .25;
+    light = max(light, piece * (1. - .3 * smoothstep(0., 2.4, gone)));
+  }
+  return v * (1. - .6 * run) + light * bright;
+}
+
 void main() {
   ivec2 px = ivec2(gl_FragCoord.xy);
   vec4 a = texelFetch(home, px, 0), b = texelFetch(facing, px, 0), c = texelFetch(place, px, 0);
@@ -107,6 +170,8 @@ void main() {
   vec3 v = picture(h, time);
   if (seam > .5) v = mix(v, picture(h, time - span), smoothstep(span - 1.5, span, time)); // the end runs into the start
   v = weather(h, film(max(shift(v), 0.) * tint));
+  v = projected(h, v);
+  if (jolted > 0.) v = jolt(h, v);
   // The noir palette comes with a rough surface, and shadows deep enough to stay dark in Beam.
   if (noir > 0.) v = mix(v, pow(min(v * (.6 + .8 * fbm(h.at * 3.1 + h.id * 1.3)), 1.05), vec3(1.75)), noir);
   v *= gain;

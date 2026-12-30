@@ -11,6 +11,7 @@ from pathlib import Path
 
 import numpy as np
 
+import footage
 import master
 import lasers
 import motion
@@ -182,11 +183,14 @@ class Change:
         q = qa * (1 - k) + qb * k * np.where((qa * qb).sum(1) < 0, -1, 1)[:, None]
         q = times(quaternion(axis, angle), q / np.linalg.norm(q, axis=1)[:, None])
         self.pose = pa * (1 - k) + pb * k + move, q, sa * (1 - k[:, 0]) + sb * k[:, 0]
+        if now.show.footage:
+            self.pose = now.show.footage.turned(now.seconds_in, self.pose)
 
 
 # --- Shows --------------------------------------------------------------------
 CLIP_KEYS = {"effect", "bars", "lasers", "laser_colours", "laser_level", "kicks", "snares", "notes", "level", "hue", "tint",
              "flash", "fade_in", "fade_out", "dark_end", "loop", "settings", "at", "breath", "age",
+             "ripple", "ripple_hits", "glitch", "glitch_hits",
              "transition", "transition_seconds", "transition_colour", "reveal", "reveal_style", "reveal_colour", "dj"}
 REVEAL_STYLES = {
     "frame": "Square frames run out from the big cube over a dim wall", "burst": "Rays shoot out from behind the big cube",
@@ -227,6 +231,7 @@ class Clip:
         self.loop = bool(data.get("loop", False))
         age = data.get("age", 0)  # how old the wall is, 0 new to 1 dust, or [from, to]
         self.age = tuple(map(float, age)) if isinstance(age, (list, tuple)) else (float(age), float(age))
+        self.ripple, self.glitch = float(data.get("ripple", 0)), float(data.get("glitch", 0))  # how hard thumps and clicks shake the wall
         self.follow, self.next = data.get("breath") == "track", None
         self.transition = transition(data["transition"]) if data.get("transition", "none") != "none" else None
         self.transition_seconds = float(data.get("transition_seconds", getattr(self.transition, "SECONDS", 0)))
@@ -237,6 +242,8 @@ class Clip:
         self.reveals = self._reveals(data.get("reveal", ""))
         self.dance = self._dance(data.get("dj", performer.USUAL))
         self.beats = {k: self._times(data.get(k, getattr(e, k.upper()))) for k in ("kicks", "snares", "notes")}
+        # None: as they are heard in the track.
+        self.ripple_hits, self.glitch_hits = (self._times(data[k]) if data.get(k, "auto") != "auto" else None for k in ("ripple_hits", "glitch_hits"))
         for d in drums:  # the show's own drums, where the clip says nothing else
             if d["at"] <= start + 1e-6 < d["end"]:
                 for k in ("kicks", "snares"):
@@ -351,6 +358,7 @@ class Show:
         self.dance = [m for c in self.clips for m in c.dance]
         self.reveals = sorted(((*r, c) for c in self.clips for r in c.reveals), key=lambda r: r[0])
         self.dist = HERE / "dist" / self.slug
+        self.footage = footage.Footage(data["footage"], self.path.parent) if data.get("footage") else None
 
         self._swell = self._bands = self._wave = None
 
@@ -509,6 +517,11 @@ class Now:
             if self.old:
                 import ruin
                 self._pose = ruin.worn(self, self._pose)
+            if self.shaken:
+                import jolts
+                self._pose = jolts.shaken(self, self._pose)
+            if self.show.footage:
+                self._pose = self.show.footage.turned(self.seconds_in, self._pose)
         return self._pose
 
     @property
@@ -519,7 +532,13 @@ class Now:
     @property
     def moves(self):
         """True when the cubes may be anywhere but at home."""
-        return bool(self.clip.effect.pose) or self.old
+        cut = self.show.footage and self.show.footage.cut(self.seconds_in)
+        return bool(self.clip.effect.pose) or self.old or self.shaken or bool(cut and cut["turns"])
+
+    @property
+    def shaken(self):
+        """True when the track's own thumps or clicks go through the clip's wall."""
+        return max(self.clip.ripple, self.clip.glitch) > 0
 
     def before(self, seconds):
         """The same clip a moment ago."""

@@ -167,6 +167,9 @@ class LUX_PT_timing(ClipPanel, bpy.types.Panel):
         for k in ("age_from", "age_to"):
             col.prop(c, k)
         col = layout.column(align=True)
+        for k in ("ripple", "ripple_hits", "glitch", "glitch_hits"):
+            col.prop(c, k)
+        col = layout.column(align=True)
         for k in ("kicks", "snares", "notes"):
             col.prop(c, k)
         layout.prop(c, "breath_track")

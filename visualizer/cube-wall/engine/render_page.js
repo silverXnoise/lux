@@ -93,11 +93,23 @@ async function run(job) {
   const outTarget = target([out]);
   const boxes = texture(n, 3, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
 
-  const extraRows = 256;
+  const extraRows = 512; // ALL_DATA in build.py
   const extra = texture(extraRows, 1, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
   const gone = texture(n, 1, gl.RGBA32F, gl.RGBA, gl.FLOAT, gl.NEAREST);
   const rawExtra = fs.readFileSync(job.extra);
   const extras = new Float32Array(rawExtra.buffer, rawExtra.byteOffset, rawExtra.byteLength / 4);
+
+  const S = job.footage_size, footage = texture(S, S, gl.R8, gl.RED, gl.UNSIGNED_BYTE, gl.LINEAR);
+  const reel = job.footage ? fs.openSync(job.footage, 'r') : null, still = Buffer.alloc(S * S);
+  let showing = -1;
+  const setFootage = (k) => { // one picture of old film, see footage.py
+    if (k < 0 || k === showing) return;
+    fs.readSync(reel, still, 0, S * S, k * S * S);
+    gl.bindTexture(gl.TEXTURE_2D, footage);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, S, S, gl.RED, gl.UNSIGNED_BYTE, still);
+    showing = k;
+  };
 
   const setBoxes = (pose) => { // pose: x y z solid, quaternion, half, settled per cube
     gl.bindTexture(gl.TEXTURE_2D, boxes);
@@ -143,7 +155,8 @@ async function run(job) {
   const started = performance.now();
   let shown = 0;
   for (let i = 0; i < job.frames.length; i += 1) {
-    const { pose, to: next, over: way, ...first } = job.frames[i];
+    const { pose, to: next, over: way, film, ...first } = job.frames[i];
+    setFootage(film);
     if (pose !== shown) {
       shown = pose;
       const at = pose * stride;
@@ -156,7 +169,7 @@ async function run(job) {
         gl.bindTexture(gl.TEXTURE_2D, extra);
         gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, extraRows, 1, gl.RGBA, gl.FLOAT, extras.subarray(at * extraRows * 4, (at + 1) * extraRows * 4));
       }
-      use(pictures[picture], where, w, h, { boxes, home: g[0], facing: g[1], place: g[2], real: rest[0], extra },
+      use(pictures[picture], where, w, h, { boxes, home: g[0], facing: g[1], place: g[2], real: rest[0], extra, footage },
         { ...values, side: job.side ? 1 : 0 });
     };
     if (next) {
