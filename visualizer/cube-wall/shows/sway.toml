@@ -1,0 +1,494 @@
+# A show for "01 - sway.mp3": one night over a city. At first there are only tall things
+# swaying in the dark, with a warm light at their feet. Then lights begin to run between them, and the
+# drums bring the traffic. In the break at 1:48 the wall turns out to be a city, seen from far above. The camera
+# falls into it with the drums, chases down its streets, comes out among the headlights of a highway, and is
+# swept back into the sky as the bass goes, at 2:30. When the bass returns, so does the
+# highway. At the end the camera only rises, and the city puts out its lights.
+#
+# Black stone, cold moonlight, the amber of street lamps, white for the lights that come and red for those that go.
+#
+# The track is 80 BPM, so a bar here is 3 s. The file starts 49 ms before the first beat.
+name = "Sway"
+track = "../../01 - sway.mp3"
+bpm = 80
+start = 0.049
+end = 330.049
+
+[[drums]]  # bars 0 to 11.5: no drums, a bass note at the start of each bar from 4
+at = 12.049
+end = 34.549
+kicks = "x..............."
+snares = ""
+
+[[drums]]  # the fill
+at = 33.049
+end = 36.049
+kicks = "..........x..x.."
+snares = "...........x..xx"
+
+[[drums]]  # bars 12 to 36: the break
+at = 36.049
+end = 108.049
+kicks = "x..x..x...xx.... x..x..x...xx.... x..x......xx.... x..x.......x...."
+snares = "....x.......x... ....x.......x... ....x.......x... ....x.......x.x."
+
+[[drums]]  # bars 38 to 50: heavier
+at = 114.049
+end = 150.049
+kicks = "x..x..x...xx.... x..x..x...xx.... x..x......xx.... x..x.......x...."
+snares = "....x.......x... ....x.......x... ....x.......x... ....x.......x.x."
+
+[[drums]]  # bars 60 to 73: one deep hit to a bar, and tight hats
+at = 180.049
+end = 219.049
+kicks = "x..............."
+snares = "....x.......x..."
+
+[[drums]]  # bar 73: the break looks in
+at = 219.049
+end = 222.049
+kicks = "x..x..x...xx...."
+snares = "....x.......x..."
+
+[[drums]]  # bars 74 to 85
+at = 222.049
+end = 255.049
+kicks = "x..............."
+snares = "....x.......x..."
+
+[[drums]]
+at = 255.049
+end = 258.049
+kicks = "x..x..x...xx...."
+snares = "....x.......x..."
+
+[[drums]]
+at = 258.049
+end = 267.049
+kicks = "x..............."
+snares = "....x.......x..."
+
+[[drums]]
+at = 267.049
+end = 270.049
+kicks = "x...x...x...x..."
+snares = "....x.......x..."
+
+[[drums]]
+at = 270.049
+end = 286.6
+kicks = "x..............."
+snares = "....x.......x..."
+
+
+# --- 0:00  Tall things in the dark --------------------------------------------------
+
+[[clips]]
+effect = "sway"
+bars = 4
+level = 0.6
+fade_in = 0.5
+kicks = ""
+snares = ""
+notes = "..x.x...x...x.x."
+settings = { swing = 0.26 }
+
+[[clips]]
+effect = "stream"
+bars = 2  # the first lights
+transition = "sink"
+transition_seconds = 1.4
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.62
+settings = { roads = 3, upright = 1, speed = 0.45, full = 0.4 }
+
+[[clips]]
+effect = "toll"
+bars = 2
+transition = "sink"
+transition_seconds = 1.2
+transition_colour = [0.5, 0.65, 1.1]
+level = 0.62
+laser_colours = [[1, 0.72, 0.36], [0.5, 0.65, 1]]
+settings = { swing = 0.12, light = [0.62, 0.78, 1.15], low_light = [0.85, 0.34, 0.08] }
+
+[[clips]]
+effect = "tide"
+bars = 2
+transition = "wash"
+transition_seconds = 1.2
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.62
+lasers = "rim"
+laser_colours = [[0.6, 0.75, 1], [1, 0.72, 0.36]]
+settings = { light = [1.0, 1.25, 1.8], swell = 0.7 }
+
+[[clips]]
+effect = "rise"
+bars = 2
+transition = "sink"
+transition_seconds = 1.0
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.68
+
+
+# --- 0:36  The traffic ---------------------------------------------------------------
+
+[[clips]]
+effect = "stream"
+bars = 2
+level = 0.74
+flash = 0.35
+settings = { roads = 9, upright = 5, speed = 1.3, full = 0.6 }
+
+[[clips]]
+effect = "knock"
+bars = 1
+transition = "drop"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.62
+laser_colours = [[1, 0.72, 0.36], [0.5, 0.65, 1]]
+settings = { every = 5, deep = 0.9, jump = 0.6, light = [1.8, 1.0, 0.42], shade = [0.10, 0.14, 0.30] }
+
+[[clips]]
+effect = "blinds"
+bars = 1
+transition = "domino"
+transition_seconds = 0.6
+transition_colour = [0.5, 0.65, 1.1]
+level = 0.68
+settings = { light = [1.7, 1.15, 0.6], tilt = 0.5, speed = 1.0 }
+
+[[clips]]
+effect = "slabs"
+bars = 2
+transition = "gearshift"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.68
+laser_colours = [[1, 0.72, 0.36], [1, 0.1, 0.05]]
+settings = { blocks = 11, light = [0.62, 0.78, 1.15], gap_light = [1.9, 0.75, 0.16] }
+
+[[clips]]
+effect = "refuse"
+bars = 2  # headlights from one side, then the other
+transition = "turnaway"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.7
+laser_colours = [[1, 0.86, 0.62], [0.5, 0.65, 1]]
+settings = { on = 1, light = [1.35, 1.08, 0.72], shade = [0.10, 0.14, 0.32] }
+
+[[clips]]
+effect = "shear"
+bars = 1
+transition = "overtake"
+transition_seconds = 0.6
+transition_colour = [1.4, 0.2, 0.08]
+level = 0.7
+laser_colours = [[1, 0.86, 0.62], [1, 0.1, 0.05]]
+settings = { thick = 2, slip = 0.7, light = [0.28, 0.38, 0.66], heat = [2.1, 0.6, 0.12] }
+
+[[clips]]
+effect = "cascade"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.66
+laser_colours = [[1, 0.72, 0.36], [0.5, 0.65, 1]]
+settings = { key = [0.14, 0.20, 0.42], land = [1.8, 0.95, 0.35] }
+
+[[clips]]
+effect = "beacon"
+bars = 2  # somebody is still up
+transition = "sink"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.7
+laser_colours = [[1, 0.78, 0.42], [0.5, 0.65, 1]]
+notes = "x...x...x...x..."
+settings = { answers = 0.5, answers_end = 1.0, one = [2.1, 1.05, 0.32], two = [0.35, 0.5, 1.0] }
+
+[[clips]]
+effect = "stream"
+bars = 2  # upright: lifts, not roads
+transition = "shuffle"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.74
+settings = { roads = 2, upright = 13, speed = 1.0, full = 0.6 }
+
+[[clips]]
+effect = "core"
+bars = 1
+transition = "inward"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.72
+laser_colours = [[1, 0.86, 0.62], [0.5, 0.65, 1]]
+settings = { light = [1.9, 1.3, 0.7], deep = [0.03, 0.045, 0.12], turn = 0.5 }
+
+[[clips]]
+effect = "strobe"
+bars = 1
+level = 0.7
+laser_colours = [[1, 0.86, 0.62], [1, 0.1, 0.05]]
+settings = { light = [1.5, 1.35, 1.1], snare_light = [1.7, 0.22, 0.08] }
+
+[[clips]]
+effect = "sway"
+bars = 2  # the towers again, thrown about now
+transition = "ring"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.72
+notes = "..xx....xx..xxxx"
+settings = { swing = 0.34, bars_each = 1.0, throw = 0.26 }
+
+[[clips]]
+effect = "rake"
+bars = 2
+transition = "turnaway"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.7
+settings = { bars_each = 1.0, relief = 0.7, light = [1.8, 1.35, 0.85] }
+
+[[clips]]
+effect = "buckle"
+bars = 2
+transition = "overtake"
+transition_seconds = 0.6
+transition_colour = [0.5, 0.65, 1.1]
+level = 0.68
+laser_colours = [[1, 0.72, 0.36], [0.5, 0.65, 1]]
+settings = { light = [0.34, 0.45, 0.78], heat = [2.0, 0.75, 0.15] }
+
+[[clips]]
+effect = "rise"
+bars = 2  # the wall stands up as towers
+transition = "sink"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.72
+settings = { out = 1.0 }
+
+
+# --- 1:48  The city -----------------------------------------------------------------
+# One flight, without a cut. Bar 2 (1:54, the drums): the towers line up with the cubes and the camera falls. Bars 4 to 8:
+# the streets. Bar 8 (2:12): the highway. Bar 14 (2:30, the bass goes): high in the sky again.
+
+[[clips]]
+effect = "city"
+bars = 18
+transition = "sink"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.72
+settings = { route = 1, wake = 0.35, wake_end = 1.0 }
+
+
+# --- 2:42  Above it ------------------------------------------------------------------
+
+[[clips]]
+effect = "veil"
+bars = 2
+transition = "cloudover"
+transition_seconds = 2.0
+transition_colour = [0.35, 0.45, 0.8]
+level = 0.58
+settings = { light = [0.62, 0.80, 1.2], under = [0.42, 0.18, 0.05] }
+
+[[clips]]
+effect = "float"
+bars = 2
+transition = "sink"
+transition_seconds = 1.4
+transition_colour = [0.35, 0.45, 0.8]
+level = 0.5
+laser_colours = [[0.6, 0.75, 1], [1, 0.72, 0.36]]
+settings = { cloud = [0.10, 0.15, 0.36], light = [0.85, 0.36, 0.13], land = 1.2 }
+
+[[clips]]
+effect = "vigil"
+bars = 2  # windows, far off
+transition = "sink"
+transition_seconds = 1.4
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.64
+settings = { lights = 6, lights_end = 30, flame = [1.75, 0.92, 0.34], dim = [0.07, 0.10, 0.19] }
+
+
+# --- 3:00  Small, quick lights --------------------------------------------------------
+
+[[clips]]
+effect = "stream"
+bars = 2  # a step on every sixteenth, with the hats
+level = 0.7
+transition = "impulse"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.6, 0.2]
+settings = { roads = 5, upright = 6, speed = 0.9, full = 0.5, steps = 1 }
+
+[[clips]]
+effect = "hunt"
+bars = 2
+transition = "sink"
+transition_seconds = 0.7
+transition_colour = [0.5, 0.65, 1.1]
+level = 0.68
+laser_colours = [[1, 0.86, 0.62], [0.5, 0.65, 1]]
+settings = { lights = 1, wide = 0.75, light = [1.8, 1.5, 1.05] }
+
+[[clips]]
+effect = "shafts"
+bars = 2
+transition = "turnaway"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.64
+settings = { light = [1.0, 1.2, 1.65], shade = [0.05, 0.07, 0.14], speed = 0.9 }
+
+[[clips]]
+effect = "downpour"
+bars = 2  # it starts to rain
+transition = "ring"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.8
+laser_colours = [[1, 0.72, 0.36], [0.5, 0.65, 1]]
+settings = { heavy = 0.8, light = [0.42, 0.55, 0.9], glint = [1.7, 0.85, 0.3] }
+
+[[clips]]
+effect = "procession"
+bars = 2
+transition = "sink"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.68
+settings = { many = 6, back = [0.09, 0.13, 0.25], carried = [1.8, 0.95, 0.35], relief = 0.45 }
+
+[[clips]]
+effect = "lament"
+bars = 2  # wires
+transition = "sink"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.66
+laser_colours = [[1, 0.72, 0.36], [0.5, 0.65, 1]]
+settings = { light = [1.6, 1.05, 0.5], runs = [0.14, 0.20, 0.44] }
+
+[[clips]]
+effect = "sway"
+bars = 2
+transition = "shuffle"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.7
+notes = "x...x...x...x..."
+settings = { swing = 0.3, bars_each = 1.0, throw = 0.2 }
+
+[[clips]]
+effect = "seams"
+bars = 2  # something bright behind it, coming nearer
+transition = "inward"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.7
+settings = { gap = 0.16, on_hits = 0.4, strain = 1.2, low_end = 0.4, high_end = 2.2, light = [1.8, 1.15, 0.55] }
+
+
+# --- 3:48  The highway again --------------------------------------------------------------
+
+[[clips]]
+effect = "city"
+bars = 8
+level = 0.62
+flash = 0.4
+settings = { route = 2, lean = 0.17, kick_lean = 0.12, traffic = 0.72, sodium = [1.45, 0.50, 0.10] }
+
+[[clips]]
+effect = "overhang"
+bars = 2  # a tower leans out over the street
+transition = "zoom"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.7
+laser_colours = [[1, 0.72, 0.36], [0.5, 0.65, 1]]
+settings = { light = [0.75, 0.95, 1.4], under = [1.8, 0.62, 0.12] }
+
+[[clips]]
+effect = "split"
+bars = 1
+transition = "drop"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.7
+laser_colours = [[1, 0.72, 0.36], [1, 0.1, 0.05]]
+settings = { heat = [2.0, 0.58, 0.13], skin = [0.03, 0.042, 0.085] }
+
+[[clips]]
+effect = "strobe"
+bars = 1
+transition = "domino"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.64
+laser_colours = [[1, 0.72, 0.36], [0.5, 0.65, 1]]
+settings = { light = [0.7, 0.9, 1.35], snare_light = [1.8, 1.0, 0.42], share = 0.5, relief = 1.0 }
+
+[[clips]]
+effect = "refuse"
+bars = 2
+transition = "turnaway"
+transition_seconds = 0.6
+transition_colour = [1.4, 0.2, 0.08]
+level = 0.64
+laser_colours = [[1, 0.1, 0.05], [1, 0.86, 0.62]]
+settings = { on = 0, turn = 0.85, seconds = 0.35, light = [1.35, 1.08, 0.72], shade = [0.42, 0.03, 0.015] }
+
+[[clips]]
+effect = "stream"
+bars = 2  # rush hour
+transition = "overtake"
+transition_seconds = 0.6
+transition_colour = [1.4, 0.2, 0.08]
+level = 0.78
+settings = { roads = 10, upright = 9, speed = 1.7, full = 0.8, draw = 0.4 }
+
+[[clips]]
+effect = "whirl"
+bars = 3.5  # all of it is torn loose, until the drums stop dead
+transition = "spiral"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.72
+laser_colours = [[1, 0.72, 0.36], [1, 0.1, 0.05]]
+tint = [1.3, 0.42, 0.10]  # its sky is blue
+settings = { glow = [1.1, 1.25, 1.5], turns = 3.0 }
+
+[[clips]]
+effect = "solo"
+bars = 0.5
+level = 0.55
+kicks = ""
+snares = ""
+laser_colours = [[1, 0.72, 0.36], [0.5, 0.65, 1]]
+settings = { light = [1.5, 1.05, 0.6], rim = [0.05, 0.07, 0.16] }
+
+
+# --- 4:48  Up, and lights out -------------------------------------------------------------
+
+[[clips]]
+effect = "city"
+bars = 14
+transition = "sink"
+transition_seconds = 1.2
+transition_colour = [1.2, 0.6, 0.2]
+level = 0.68
+fade_out = 0.8
+kicks = ""
+snares = ""
+settings = { route = 3, lean = 0.07, wake = 1.0, wake_end = 0.0, traffic = 0.45 }

@@ -2,8 +2,8 @@
 
 Every effect from the [ISAM-style show](../isam-master/README.md),
 [Alma](../alma/README.md), [Nowhere](shows/nowhere.toml), [Drive](shows/drive.toml),
-[Funeral](shows/funeral.toml), [Signs of Distress](shows/distress.toml) and
-[The Answer Is Still No](shows/still-no.toml),
+[Funeral](shows/funeral.toml), [Signs of Distress](shows/distress.toml),
+[The Answer Is Still No](shows/still-no.toml) and [Sway](shows/sway.toml),
 each saved as a template for this set. Pick some, put them in a show file, and build a new show
 for Beam.
 
@@ -56,6 +56,7 @@ seconds = 0.5
 | [`funeral.toml`](shows/funeral.toml) | A slow dirge. One stone wall starts whole and straight, gets older each time the rain comes back, and ends as dust. It shows how to use [`age`](#an-old-wall). It needs `visualizer/funeral.mp3`, which isn't in Git. |
 | [`distress.toml`](shows/distress.toml) | A wall that carries too much. The strain in it shows as bands of light, folds and glowing seams, until it breaks. Sea green and amber. It needs `visualizer/02 - signs of distress.mp3`, which isn't in Git. |
 | [`still-no.toml`](shows/still-no.toml) | A small light keeps asking its way in to the big cube, and the wall turns it away each time. Ink blue and white, with a long, quiet end. The kicks [ripple through the cubes and the glitches break them apart](#the-track-in-the-cubes), and the two voices in the track speak from [old film](#old-film) on the big cube. It needs `visualizer/09 - the answer is still no.mp3`, which isn't in Git. |
+| [`sway.toml`](shows/sway.toml) | One night over a city. Lights run in the gaps between the cubes, then the camera falls out of the sky into the streets, chases down them onto a highway of headlights, and is swept back up. At the end the city puts its lights out. It needs `visualizer/01 - sway.mp3`, which isn't in Git. |
 | [`samples.toml`](shows/samples.toml) | The effects made for Nowhere and nine of the transitions in turn, without a track |
 | [`catalogue.toml`](shows/catalogue.toml) | Every effect from ISAM and Alma in turn |
 
@@ -146,6 +147,10 @@ The pictures are from Beam. "Lasers" is what plays unless the clip says otherwis
 | ![](effects/enclose/preview.jpg) | **`enclose`** | The light in the middle is shut in: from the edges inward the cubes turn their backs and lean over it. For a build-up | Rim | `first`, `last`, `forward`, `over`, `light`, `shade` |
 | ![](effects/flag/preview.jpg) | **`flag`** | A worn flag, too big for the wall, turns slowly until it hangs upside down. Every stone turns its own piece a little late, so it comes apart on the way | None | `first`, `last`, `turn`, `late`, `billow`, `stripe`, `pale`, `corner`, `star` |
 | ![](effects/withdraw/preview.jpg) | **`withdraw`** | From the outside in, cube after cube draws back into the dark, each on a note, and leaves its outline for a moment. For an ending | Marks | `first`, `last`, `seconds`, `breathing`, `light`, `line_` |
+| ![](effects/city/preview.jpg) | **`city`** | A city at night, built from the wall's own cubes. The camera hangs far above it, dives into the streets, comes out on a highway full of headlights, and sweeps back into the sky. The real cubes stand out where a tower is near | City | `route`, `lean`, `kick_lean`, `wake`, `wake_end`, `traffic`, `relief`, `sodium`, `night`, `head`, `tail` |
+| ![](effects/sway/preview.jpg) | **`sway`** | The columns stand like tall towers in a slow wind, and sway from the foot up. Each note lights one of them, and a kick throws them all | Marks | `swing`, `bars_each`, `after`, `throw`, `ground`, `air`, `call` |
+| ![](effects/stream/preview.jpg) | **`stream`** | The gaps between the cubes are roads. White lights stream one way through them and red ones the other, and the cubes draw back as they pass | Stream | `roads`, `upright`, `speed`, `full`, `steps`, `draw`, `head`, `tail`, `stone_` |
+| ![](effects/rise/preview.jpg) | **`rise`** | Out of the dark, the wall stands up as towers, one storey on each sixteenth, and each new cube carries a light. For a build-up | Marks | `first`, `last`, `out`, `light`, `work` |
 
 ## Transitions
 
@@ -198,9 +203,10 @@ Looks that "go with" an effect draw nothing without it.
 | `hits` | A few cubes flash on each drum hit, and nothing in between |
 | `horizon` | A thin burning ring round the black hole, and boxes round the cubes it pulls in. Goes with the blackhole effect |
 | `hunt` | Marks the cubes the light has found. Goes with the hunt effect |
+| `city` | Rides on the cars nearest to the camera, and draws the roof of a tower or two as they go by. Goes with the city effect |
 | `impulse` | Rides on the tips of the impulses, and rings the cubes at both ends. Goes with the impulse effect |
 | `orb` | Two short arcs that slide round the rim of the round light, never the whole circle. Goes with the moon and eclipse effects |
-| `marks` | Rings the cubes the effect itself has lit. Goes with the strain, beacon, settle, ask and withdraw effects |
+| `marks` | Rings the cubes the effect itself has lit. Goes with the strain, beacon, settle, ask, withdraw, sway and rise effects |
 | `orbits` | Draws the paths the planets fly on, with a pulse of light running round each. Goes with the orbits effect |
 | `rain` | Thin threads of rain that fall down the wall, and one bright one on each note |
 | `rim` | Outlines the few cubes that stand out furthest, and flares on each hit. Needs cubes that move |
@@ -208,6 +214,7 @@ Looks that "go with" an effect draw nothing without it.
 | `slice` | Sheets of light that cut the set and wrap over every cube they cross |
 | `spin` | Boxes in the cubes that are turning, in 3D, and flashes each one as it lands |
 | `stars` | Draws the threads between the stars, the newest ones brightest. Goes with the constellation effect |
+| `stream` | Rides on the lights in the gaps. Goes with the stream effect |
 | `sweep` | A sheet of light that crosses the wall and wraps over every cube. With the sweep effect it is the blade itself |
 | `threads` | Lies along the threads and trembles with them. Goes with the lament effect |
 | `trace` | Cubes draw themselves, one stroke at a time, like a plotter |
