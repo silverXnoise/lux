@@ -1,0 +1,316 @@
+# A show for "broke.mp3": something whole cracks, breaks on the first drum, and is put
+# back together with gold in the seams. The wall is dark, cold stone. The only warm
+# light is what shows through the breaks, and there is more of it each time.
+#
+# The track is 86 BPM in three: a measure is 3 beats, 0.75 of a bar here, and lasts
+# 2.093 seconds. From the first drum at 18.646 every clip is one or more measures, and
+# starts a millisecond early so that its first kick is its own.
+name = "Broke"
+track = "../../broke.mp3"
+bpm = 86
+end = 87.7
+
+[[drums]]  # 24 measures. The patterns are four measures long, 12 steps each
+at = 18.646
+end = 68.8786
+kicks = "x...........x... ........x....... ....x..........."
+snares = "........x....... ....x........... x...........x..."
+
+
+# --- 0:00  Whole ---------------------------------------------------------------
+
+[[clips]]
+effect = "rake"
+at = 0  # silence, then one chord: a lamp finds the wall
+level = 0.45
+fade_in = 1.9
+kicks = ""
+snares = ""
+settings = { bars_each = 2.06, relief = 0.3, pulse = 0, reach = 1.1, light = [1.1, 1.45, 1.9] }
+
+[[clips]]
+effect = "impulse"
+at = 5.75  # each deep pulse sends sparks to the big cube
+transition = "sink"
+transition_seconds = 1.6
+level = 0.6
+tint = [1.2, 0.95, 0.6]  # less blue in the fog
+notes = [5.75, 5.94, 6.31, 7.84, 8.03, 8.4]
+settings = { to_middle = 1, seconds = 1.0, fog_level = 0.3, spark = [1.9, 0.95, 0.25] }
+laser_colours = [[1, 0.95, 0.85], [1, 0.55, 0.1]]
+
+[[clips]]
+effect = "fracture"
+at = 9.94  # and it starts to crack
+transition = "inward"
+transition_seconds = 0.7
+level = 0.56
+kicks = [9.94, 10.13, 12.03, 12.22]
+snares = ""
+settings = { low_end = 0.3, high_end = 1.7, heave = 0.18, burn = [1.9, 0.8, 0.12], light = [0.9, 1.2, 1.6] }
+laser_level = 0.6
+laser_colours = [[0.75, 0.9, 1], [1, 0.55, 0.1]]
+
+[[clips]]
+effect = "seams"
+at = 14.13  # the light behind it pushes. The sound dies away, but the pushing doesn't, until it breaks
+transition = "impulse"
+transition_seconds = 0.7
+level = 0.6
+kicks = [14.13, 14.32, 16.22]
+snares = ""
+dark_end = 0.09
+settings = { on_hits = 0.3, strain = 3, gap = 0.2, low_end = 0.06, high_end = 3.6, light = [1.9, 0.9, 0.2] }
+
+
+# --- 0:18  It breaks: a new effect for nearly every measure --------------------
+
+[[clips]]
+effect = "blast"
+at = 18.646
+flash = 0.8
+level = 0.8
+settings = { force = 1.1, slam = 0.15, fire = [1.9, 0.8, 0.12], light = [1.0, 1.4, 1.9] }
+laser_colours = [[1, 1, 1], [1, 0.6, 0.15]]
+
+[[clips]]
+effect = "strobe"
+at = 22.831
+level = 0.74
+kicks = "xx.............."  # the doubled kick
+settings = { light = [1.2, 1.55, 1.9], snare_light = [1.9, 0.95, 0.25] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.15]]
+
+[[clips]]
+effect = "pistons"
+at = 24.924
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.62
+settings = { cold = [0.035, 0.045, 0.07], hot = [0.6, 0.8, 1.1] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.15]]
+
+[[clips]]
+effect = "slabs"
+at = 27.017
+transition = "overtake"
+transition_seconds = 0.5
+level = 0.68
+settings = { gap_light = [1.9, 0.75, 0.1], light = [1.1, 1.4, 1.8] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.55, 0.1]]
+
+[[clips]]
+effect = "blinds"
+at = 29.110
+transition = "domino"
+transition_seconds = 0.45
+level = 0.64
+settings = { light = [0.9, 1.35, 1.9] }
+
+[[clips]]
+effect = "spin"
+at = 31.203
+transition = "ring"
+transition_seconds = 0.45
+level = 0.74
+settings = { share = 0.5, seconds = 1.1, whole = 0, edges = [0.55, 0.95, 1.6] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.15]]
+
+[[clips]]
+effect = "core"
+at = 33.296
+transition = "zoom"
+transition_seconds = 0.45
+flash = 0.4
+level = 0.7
+settings = { light = [1.9, 1.05, 0.35], deep = [0.02, 0.07, 0.2] }
+laser_colours = [[1, 0.9, 0.7], [1, 0.55, 0.1]]
+
+
+# --- 0:35  The melody turns: gold in the cracks --------------------------------
+
+[[clips]]
+effect = "fracture"
+at = 35.389
+transition = "inward"
+transition_seconds = 0.5
+flash = 0.5
+level = 0.7
+settings = { low_end = 1.6, high_end = 4.6, wide = 0.045, burn = [2.0, 0.95, 0.16], light = [0.9, 1.25, 1.7] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.12]]
+
+[[clips]]
+effect = "tide"
+at = 39.575
+transition = "ring"
+transition_seconds = 0.5
+level = 0.7
+settings = { bars_each = 0.75, light = [0.8, 1.35, 2.0] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.15]]
+
+[[clips]]
+effect = "furnace"
+at = 41.668
+transition = "shuffle"
+transition_seconds = 0.45
+level = 0.66
+settings = { share = 0.22, seconds = 0.35, ember = [1.8, 0.7, 0.1], white = [2.0, 1.4, 0.6] }
+laser_colours = [[1, 0.8, 0.4], [1, 0.5, 0.08]]
+
+[[clips]]
+effect = "shock"
+at = 43.761
+transition = "zoom"
+transition_seconds = 0.45
+flash = 0.4
+level = 0.66
+settings = { cold = [0.045, 0.06, 0.1], hot = [0.95, 1.3, 1.7] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.15]]
+
+[[clips]]
+effect = "split"
+at = 45.854
+transition = "domino"
+transition_seconds = 0.45
+level = 0.66
+settings = { heat = [1.8, 1.0, 0.32], skin = [0.05, 0.065, 0.1] }
+laser_colours = [[1, 1, 1], [1, 0.6, 0.12]]
+
+[[clips]]
+effect = "hunt"
+at = 47.947
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.72
+settings = { lights = 2, light = [1.2, 1.6, 2.0] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.15]]
+
+[[clips]]
+effect = "gears"
+at = 50.040
+transition = "spiral"
+transition_seconds = 0.5
+level = 0.66
+settings = { one = [1.3, 0.68, 0.18], two = [0.16, 0.22, 0.32] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.15]]
+
+
+# --- 0:52  The same light, from behind and brighter ----------------------------
+
+[[clips]]
+effect = "seams"
+at = 52.133
+transition = "inward"
+transition_seconds = 0.5
+flash = 0.5
+level = 0.78
+settings = { on_hits = 1, gap = 0.17, low_end = 0.9, high_end = 1.5, light = [2.0, 1.0, 0.24] }
+
+[[clips]]
+effect = "checker"
+at = 56.320
+transition = "shuffle"
+transition_seconds = 0.45
+level = 0.62
+settings = { size = 2, one = [0.36, 0.5, 0.72], two = [1.6, 0.85, 0.24] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.15]]
+
+[[clips]]
+effect = "sweep"
+at = 58.413
+transition = "drop"
+transition_seconds = 0.6
+level = 0.7
+settings = { way = 4, bars_each = 0.375, blade = [1.9, 1.35, 0.6], wake = [0.16, 0.23, 0.36] }
+laser_colours = [[1, 0.9, 0.7], [1, 0.6, 0.12]]
+
+[[clips]]
+effect = "snake"
+at = 60.506
+transition = "ring"
+transition_seconds = 0.45
+level = 0.7
+settings = { heads = 4, long = 0.09, speed = 1.0, one = [2.0, 0.95, 0.16], two = [0.45, 0.62, 0.9] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.15]]
+
+[[clips]]
+effect = "overhang"
+at = 62.599
+transition = "gearshift"
+transition_seconds = 0.45
+level = 0.72
+settings = { low = 0.4, high = 1.0, light = [1.1, 1.45, 1.9], under = [1.9, 0.7, 0.08] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.55, 0.1]]
+
+[[clips]]
+effect = "strobe"
+at = 64.692
+transition = "overtake"
+transition_seconds = 0.5
+level = 0.78
+kicks = "xx.............."
+settings = { share = 0.6, decay = 7, relief = 0.95, light = [1.9, 1.05, 0.35], snare_light = [1.2, 1.6, 2.0] }
+laser_colours = [[1, 0.9, 0.7], [1, 0.6, 0.12]]
+
+[[clips]]
+effect = "fracture"
+at = 66.785  # the last full measure: cracked right through
+transition = "zoom"
+transition_seconds = 0.45
+flash = 0.5
+level = 0.76
+settings = { low_end = 4.0, high_end = 5.2, wide = 0.06, heave = 0.5, burn = [2.0, 1.0, 0.2], light = [0.9, 1.25, 1.7] }
+laser_colours = [[0.8, 0.92, 1], [1, 0.6, 0.12]]
+
+
+# --- 1:08  The drums stop: the pieces turn, and slam home ----------------------
+
+[[clips]]
+effect = "whirl"
+at = 68.878
+transition = "spiral"
+transition_seconds = 0.6
+level = 0.74
+kicks = [68.88, 70.97, 73.06]
+snares = ""
+tint = [1, 0.55, 0.25]  # only a cold, dim blue in the big cube
+settings = { turns = 2.4, tear = 1.4, slam = 0.3, glow = [1.9, 1.45, 0.6] }
+laser_level = [0.2, 1.0]
+laser_colours = [[1, 1, 1], [1, 0.6, 0.15]]
+
+
+# --- 1:15  Mended: the first pulses again, and the gold fades -------------------
+
+[[clips]]
+effect = "simmer"
+at = 75.18  # whole again, with the light still in its seams
+flash = 0.35
+level = 0.62
+kicks = [75.18, 77.26]
+snares = ""
+settings = { low_end = 0.85, high_end = 0.5, drifting = 0.25, swell = 0.08, ember = [1.8, 0.75, 0.1], white = [2.0, 1.35, 0.5] }
+laser_colours = [[1, 0.6, 0.15], [0.7, 0.32, 0.05]]
+
+[[clips]]
+effect = "echoes"
+at = 79.36
+transition = "sink"
+transition_seconds = 1.2
+level = 0.6
+kicks = [79.36, 81.45]
+snares = ""
+tint = [1, 0.85, 0.5]
+settings = { swell = [0.7, 0.33, 0.07] }
+
+[[clips]]
+effect = "cooling"
+at = 83.55  # the last pulse, a few ticks, and dark
+transition = "sink"
+transition_seconds = 1.2
+level = 0.62
+fade_out = 0.6
+kicks = [83.55]
+snares = ""
+notes = [83.55, 83.74, 84.12, 84.76, 85.46]
+settings = { warm = 0.9, warm_end = 0.0, metal = [1.9, 0.8, 0.12], spark = [2.0, 1.5, 0.8] }
+laser_colours = [[1, 0.8, 0.45], [0.9, 0.45, 0.1]]
