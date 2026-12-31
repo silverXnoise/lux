@@ -6,7 +6,7 @@
 #
 # The track is exactly 140 BPM all the way through, so every clip is in bars.
 name = "Drive"
-track = "../../drive.mp3"
+track = "../../04 - drive away, just keep going.mp3"
 bpm = 140
 start = 0.011
 end = 321.9

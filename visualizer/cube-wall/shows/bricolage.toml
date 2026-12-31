@@ -1,0 +1,890 @@
+# A show for "05 - bricolage.mp3". The wall is made from what was left over: every stone is a scrap of
+# something else, and the music keeps swapping, stitching and moving them until they are one picture. The big
+# melody, at 1:43 and 3:45, is where the pieces find their places. In the second verse it borrows from the other
+# shows of the set, one after another. When the drums have gone, at 4:49, it is taken apart again, slowly.
+#
+# Raw copper, chalk and verdigris on dark stone.
+#
+# The track is 126 BPM, so a bar here is 1.905 s.
+name = "Bricolage"
+track = "../../05 - bricolage.mp3"
+bpm = 126
+start = 0.0
+end = 355.4
+
+[[drums]]  # bars 0 to 12: a soft pulse
+at = 0.000000
+end = 22.857143
+kicks = "x..x..x..x..x..."
+snares = ""
+
+[[drums]]  # bars 12 to 20: the first theme
+at = 22.857143
+end = 38.095238
+kicks = "x..x..x......... x..x..x........."
+snares = "........x....... ............x..."
+
+[[drums]]  # bars 20 to 24: the break
+at = 38.095238
+end = 45.714286
+kicks = "x..x..x......... x..x..x........."
+snares = "........x....... ............x.xx ........x....... ........x......."
+
+[[drums]]  # bars 24 to 30: ticks
+at = 45.714286
+end = 57.142857
+kicks = "x..x..x..x..x..."
+snares = ""
+
+[[drums]]  # bars 30 to 50: the verse
+at = 57.142857
+end = 95.238095
+kicks = "x..x..x..x..x..."
+snares = "........x......."
+
+[[drums]]  # bars 50 to 53: calm
+at = 95.238095
+end = 100.952381
+kicks = "x..............."
+snares = ""
+
+[[drums]]  # bars 53 to 54: nothing
+at = 100.952381
+end = 102.857143
+kicks = ""
+snares = ""
+
+[[drums]]  # bars 54 to 62: the big melody
+at = 102.857143
+end = 118.095238
+kicks = "x..x..x..x..x..."
+snares = "........x......."
+
+[[drums]]  # bars 62 to 64: held
+at = 118.095238
+end = 121.904762
+kicks = "x..............."
+snares = ""
+
+[[drums]]  # bars 64 to 72: the theme again
+at = 121.904762
+end = 137.142857
+kicks = "x..x..x...x..... x..x..x........."
+snares = "........x....... ............x..."
+
+[[drums]]  # bars 72 to 76
+at = 137.142857
+end = 144.761905
+kicks = "x..x..x......... x..x..x........."
+snares = "........x....... ............x.xx ........x....... ........x......."
+
+[[drums]]  # bars 76 to 84
+at = 144.761905
+end = 160.000000
+kicks = "x..x..x...x..... x..x..x........."
+snares = "........x....... ............x..."
+
+[[drums]]  # bars 84 to 88
+at = 160.000000
+end = 167.619048
+kicks = "x..x..x......... x..x..x........."
+snares = "........x....... ............x.xx ........x....... ........x......."
+
+[[drums]]  # bars 88 to 96: ticks
+at = 167.619048
+end = 182.857143
+kicks = "x..x..x..x..x..."
+snares = ""
+
+[[drums]]  # bars 96 to 114: the second verse
+at = 182.857143
+end = 217.142857
+kicks = "x..x..x..x..x..."
+snares = "........x......."
+
+[[drums]]  # bars 114 to 117
+at = 217.142857
+end = 222.857143
+kicks = "x..............."
+snares = ""
+
+[[drums]]  # bars 117 to 118
+at = 222.857143
+end = 224.761905
+kicks = ""
+snares = ""
+
+[[drums]]  # bars 118 to 126: the big melody
+at = 224.761905
+end = 240.000000
+kicks = "x..x..x..x..x..."
+snares = "........x......."
+
+[[drums]]  # bars 126 to 128
+at = 240.000000
+end = 243.809524
+kicks = "x..............."
+snares = ""
+
+[[drums]]  # bars 128 to 136
+at = 243.809524
+end = 259.047619
+kicks = "x..x..x...x..... x..x..x........."
+snares = "........x....... ............x..."
+
+[[drums]]  # bars 136 to 140
+at = 259.047619
+end = 266.666667
+kicks = "x..x..x......... x..x..x........."
+snares = "........x....... ............x.xx ........x....... ........x......."
+
+[[drums]]  # bars 140 to 148
+at = 266.666667
+end = 281.904762
+kicks = "x..x..x...x..... x..x..x........."
+snares = "........x....... ............x..."
+
+[[drums]]  # bars 148 to 152
+at = 281.904762
+end = 289.523810
+kicks = "x..x..x......... x..x..x........."
+snares = "........x....... ............x.xx ........x....... ........x......."
+
+[[drums]]  # bars 152 to 186.586: no drums to the end
+at = 289.523810
+end = 355.401905
+kicks = ""
+snares = ""
+
+
+# --- 0:00  A pile of scraps in the dark --------------------------------
+
+[[clips]]
+effect = "vigil"
+bars = 4
+level = 0.6
+fade_in = 0.6
+notes = "x..x..x..x..x..."
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { lights = 3, lights_end = 16, flame = [1.5, 0.72, 0.32], dim = [0.05, 0.07, 0.08] }
+
+[[clips]]
+effect = "stitch"
+bars = 2  # the first thread
+transition = "sink"
+transition_seconds = 1
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.6
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { threads = 1, bars_each = 2, tug = 0.12, cloth = [0.09, 0.075, 0.075] }
+
+[[clips]]
+effect = "scraps"
+bars = 2
+transition = "sink"
+transition_seconds = 0.9
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.58
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { share = 0.06, share_end = 0.3, swaps = 0.05 }
+
+[[clips]]
+effect = "rake"
+bars = 2
+transition = "turnaway"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.6
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { bars_each = 2, light = [1.3, 1.05, 0.8], relief = 0.6 }
+
+[[clips]]
+effect = "rise"
+bars = 2  # a storey on each sixteenth, up to the drums
+transition = "sink"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { out = 0.9, light = [0.16, 0.27, 0.27], work = [1.9, 0.8, 0.3] }
+
+
+# --- 0:22  The first theme ---------------------------------------------
+
+[[clips]]
+effect = "scraps"
+bars = 4
+level = 0.74
+flash = 0.4
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { share = 0.6, share_end = 0.9, swaps = 0.22 }
+
+[[clips]]
+effect = "shear"
+bars = 2
+transition = "shuffle"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { slip = 0.6, light = [0.2, 0.56, 0.5], heat = [2, 0.75, 0.25] }
+
+[[clips]]
+effect = "puzzle"
+bars = 2
+transition = "domino"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { first = 0.15, last = 0.55 }
+
+[[clips]]
+effect = "spin"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.72
+tint = [1.05, 0.7, 0.42]
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { share = 0.25, share_end = 0.5, edges = [1.1, 0.95, 0.75] }
+
+[[clips]]
+effect = "cascade"
+bars = 2
+transition = "overtake"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { key = [0.1, 0.36, 0.32], land = [1.75, 0.7, 0.25] }
+
+
+# --- 0:45  Sewing ------------------------------------------------------
+
+[[clips]]
+effect = "stitch"
+bars = 3
+transition = "sink"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { threads = 2, bars_each = 3 }
+
+[[clips]]
+effect = "beacon"
+bars = 3
+transition = "inward"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+notes = "x..x..x..x..x..."
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { answers = 0.2, answers_end = 0.9, one = [2, 0.85, 0.32], two = [0.18, 0.75, 0.62] }
+
+
+# --- 0:57  The verse ---------------------------------------------------
+
+[[clips]]
+effect = "blinds"
+bars = 2
+transition = "turnaway"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { light = [1.55, 1.15, 0.8], speed = 0.9, tilt = 0.5 }
+
+[[clips]]
+effect = "slabs"
+bars = 2
+transition = "gearshift"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { blocks = 12, light = [0.62, 0.78, 0.75], gap_light = [1.9, 0.68, 0.2] }
+
+[[clips]]
+effect = "furnace"
+bars = 2
+transition = "drop"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { share = 0.24, ember = [1.6, 0.45, 0.12], white = [1.9, 1.2, 0.7] }
+
+[[clips]]
+effect = "knock"
+bars = 2
+transition = "domino"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.66
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { every = 4, deep = 0.9, light = [1.6, 1.2, 0.85], shade = [0.06, 0.17, 0.16] }
+
+[[clips]]
+effect = "strain"
+bars = 2  # bent out of shape to fit
+transition = "sink"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.62
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { loads = 4, one = [1.75, 0.62, 0.2], two = [0.1, 0.42, 0.37] }
+
+[[clips]]
+effect = "stream"
+bars = 2
+transition = "shuffle"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.72
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { roads = 8, upright = 9, speed = 1.2, head = [1.8, 1.45, 1.05], tail = [1.7, 0.45, 0.12], stone_ = [0.06, 0.1, 0.1] }
+
+[[clips]]
+effect = "gears"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.66
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { one = [1.75, 0.66, 0.24], two = [0.12, 0.5, 0.43] }
+
+[[clips]]
+effect = "refuse"
+bars = 2
+transition = "turnaway"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { on = 1, light = [1.3, 1, 0.72], shade = [0.07, 0.22, 0.21] }
+
+[[clips]]
+effect = "weave"
+bars = 2
+transition = "sink"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { rows_a_bar = 3, first = 4, red = [1.1, 0.32, 0.1], blue = [0.05, 0.3, 0.27], gold = [1.5, 1.2, 0.9] }
+
+[[clips]]
+effect = "buckle"
+bars = 2
+transition = "overtake"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { light = [0.25, 0.62, 0.55], heat = [2, 0.75, 0.25] }
+
+
+# --- 1:35  Held breath -------------------------------------------------
+
+[[clips]]
+effect = "veil"
+bars = 2
+transition = "cloudover"
+transition_seconds = 1.2
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.56
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { light = [1.1, 0.98, 0.82], under = [0.5, 0.2, 0.07] }
+
+[[clips]]
+effect = "seams"
+bars = 2  # light behind it, until it has to give
+transition = "inward"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { gap = 0.18, strain = 1.4, low_end = 0.4, high_end = 2.4, light = [1.8, 0.95, 0.45] }
+
+
+# --- 1:42  The pieces find their places --------------------------------
+
+[[clips]]
+effect = "puzzle"
+bars = 4
+level = 0.76
+flash = 0.5
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { first = 0, last = 1, seconds = 0.34 }
+
+[[clips]]
+effect = "split"
+bars = 2
+transition = "zoom"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { gap = 0.8, heat = [1.45, 0.42, 0.12], skin = [0.05, 0.2, 0.18] }
+
+[[clips]]
+effect = "pistons"
+bars = 2
+transition = "drop"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.76
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { cold = [0.05, 0.2, 0.18], hot = [1.35, 0.4, 0.11] }
+
+[[clips]]
+effect = "float"
+bars = 2
+transition = "impulse"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.52
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { cloud = [0.09, 0.26, 0.24], light = [1.2, 0.55, 0.25], land = 0.6 }
+
+
+# --- 2:01  The theme, with more to work with ---------------------------
+
+[[clips]]
+effect = "scraps"
+bars = 3
+level = 0.76
+flash = 0.4
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { share = 0.75, share_end = 0.95, swaps = 0.3 }
+
+[[clips]]
+effect = "flip"
+bars = 3
+transition = "domino"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.66
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { paint_1 = [0.8, 0.26, 0.08], paint_2 = [0.05, 0.24, 0.2], paint_3 = [0.42, 0.37, 0.3], paint_4 = [0.26, 0.07, 0.025] }
+
+[[clips]]
+effect = "shear"
+bars = 2
+transition = "shuffle"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { thick = 1, slip = 0.5, light = [0.8, 0.72, 0.6], heat = [2, 0.75, 0.25] }
+
+[[clips]]
+effect = "strobe"
+bars = 2
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { light = [1.5, 1.2, 0.9], snare_light = [0.35, 1.1, 0.95] }
+
+[[clips]]
+effect = "cascade"
+bars = 2
+transition = "overtake"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { back = 0, key = [0.1, 0.36, 0.32], land = [1.75, 0.7, 0.25] }
+
+[[clips]]
+effect = "puzzle"
+bars = 3
+transition = "shuffle"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.72
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { first = 0.3, last = 0.8, seconds = 0.3 }
+
+[[clips]]
+effect = "gears"
+bars = 3
+transition = "gearshift"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.66
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { notch = 0.125, one = [1.2, 1.05, 0.85], two = [1.3, 0.46, 0.15] }
+
+[[clips]]
+effect = "rake"
+bars = 2
+transition = "turnaway"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { bars_each = 1, relief = 0.75, light = [1.7, 1.2, 0.8] }
+
+[[clips]]
+effect = "core"
+bars = 2
+transition = "inward"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.72
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { light = [1.8, 1.15, 0.65], deep = [0.03, 0.09, 0.08], turn = 0.6 }
+
+[[clips]]
+effect = "checker"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.66
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { one = [1.4, 0.52, 0.18], two = [0.13, 0.5, 0.43] }
+
+
+# --- 2:47  Sewing again ------------------------------------------------
+
+[[clips]]
+effect = "stitch"
+bars = 4
+transition = "sink"
+transition_seconds = 0.8
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { threads = 3, bars_each = 4, tug = 0.3 }
+
+[[clips]]
+effect = "rooms"
+bars = 2
+transition = "sink"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.64
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { glass = [1.2, 0.5, 0.17], heart = [1.3, 1.1, 0.85] }
+
+[[clips]]
+effect = "solo"
+bars = 2  # one piece, held up to the light
+transition = "inward"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.66
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { knock = 0.25, light = [1.5, 1.15, 0.8], rim = [0.1, 0.4, 0.35] }
+
+
+# --- 3:02  The second verse: pieces of the other songs -----------------
+
+[[clips]]
+effect = "sway"
+bars = 2  # from Sway
+transition = "sink"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+notes = "x..x..x..x..x..."
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { swing = 0.34, bars_each = 1, throw = 0.2, ground = [1.5, 0.58, 0.2], air = [0.07, 0.15, 0.15] }
+
+[[clips]]
+effect = "enclose"
+bars = 2  # from Signs of Distress
+transition = "turnaway"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { light = [1.5, 1.15, 0.8], shade = [0.07, 0.26, 0.24] }
+
+[[clips]]
+effect = "blackhole"
+bars = 2  # from This Far to Nowhere
+transition = "inward"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { disc = [1.7, 0.62, 0.22], eat = 0.35, speed = 1.4 }
+
+[[clips]]
+effect = "simmer"
+bars = 2  # from Drive Away
+transition = "sink"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.66
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { low_end = 0.7, high_end = 1.3, ember = [1.6, 0.45, 0.12], white = [1.8, 1.2, 0.7] }
+
+[[clips]]
+effect = "toll"
+bars = 2  # from Funeral
+transition = "wash"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.66
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { bars_each = 1, light = [1.4, 1.1, 0.8], low_light = [0.09, 0.34, 0.3] }
+
+[[clips]]
+effect = "hunt"
+bars = 2  # from The Answer Is Still No
+transition = "turnaway"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { wide = 0.8, light = [1.7, 1.3, 0.95] }
+
+[[clips]]
+effect = "carve"
+bars = 3  # from Shirin
+transition = "drop"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { glow = [1.9, 0.85, 0.34], rock = [0.14, 0.29, 0.28] }
+
+[[clips]]
+effect = "updraft"
+bars = 3  # from the Aeronaut
+transition = "sink"
+transition_seconds = 0.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { warm = [1.6, 0.68, 0.27], cold = [0.08, 0.27, 0.25], speed = 1.4, streams = 4 }
+
+
+# --- 3:37  Held breath -------------------------------------------------
+
+[[clips]]
+effect = "lament"
+bars = 2
+transition = "sink"
+transition_seconds = 0.9
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.6
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { light = [1.5, 1.1, 0.75], runs = [0.09, 0.3, 0.27] }
+
+[[clips]]
+effect = "whirl"
+bars = 2
+transition = "spiral"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.64
+tint = [1.1, 0.85, 0.42]
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { turns = 2, glow = [1.4, 0.75, 0.35] }
+
+
+# --- 3:44  The pieces find their places --------------------------------
+
+[[clips]]
+effect = "puzzle"
+bars = 4
+level = 0.78
+flash = 0.5
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { first = 0, last = 1, seconds = 0.3, out = 1 }
+
+[[clips]]
+effect = "split"
+bars = 2
+transition = "zoom"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { upright = 0, gap = 0.8, heat = [1.45, 0.42, 0.12], skin = [0.05, 0.2, 0.18] }
+
+[[clips]]
+effect = "furnace"
+bars = 2
+transition = "drop"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { share = 0.4, ember = [1.6, 0.45, 0.12], white = [1.9, 1.2, 0.7] }
+
+[[clips]]
+effect = "tide"
+bars = 2
+transition = "wash"
+transition_seconds = 0.7
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.6
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { light = [1.4, 1.15, 0.85], swell = 0.7 }
+
+
+# --- 4:03  Everything at once ------------------------------------------
+
+[[clips]]
+effect = "scraps"
+bars = 3
+level = 0.78
+flash = 0.4
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { share = 0.9, share_end = 1, swaps = 0.35 }
+
+[[clips]]
+effect = "slabs"
+bars = 2
+transition = "gearshift"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { blocks = 14, travel = 1.2, light = [0.62, 0.78, 0.75], gap_light = [1.9, 0.68, 0.2] }
+
+[[clips]]
+effect = "weave"
+bars = 3
+transition = "sink"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.7
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { rows_a_bar = 4, first = 2, red = [1.1, 0.32, 0.1], blue = [0.05, 0.3, 0.27], gold = [1.5, 1.2, 0.9] }
+
+[[clips]]
+effect = "spin"
+bars = 2
+transition = "ring"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.74
+tint = [1.05, 0.7, 0.42]
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { share = 0.4, share_end = 0.7, whole = 0, edges = [1.1, 0.95, 0.75] }
+
+[[clips]]
+effect = "knock"
+bars = 2
+transition = "domino"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.68
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { every = 2, deep = 1, light = [1.6, 1.2, 0.85], shade = [0.06, 0.17, 0.16] }
+
+[[clips]]
+effect = "pistons"
+bars = 2
+transition = "drop"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.76
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { cold = [0.05, 0.2, 0.18], hot = [1.35, 0.4, 0.11] }
+
+[[clips]]
+effect = "shear"
+bars = 2
+transition = "overtake"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.72
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { thick = 3, slip = 0.9, light = [0.2, 0.56, 0.5], heat = [2, 0.75, 0.25] }
+
+[[clips]]
+effect = "scraps"
+bars = 4
+transition = "shuffle"
+transition_seconds = 0.5
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.8
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { share = 1, share_end = 1, swaps = 0.5, relief = 0.7 }
+
+[[clips]]
+effect = "blast"
+bars = 4  # it comes apart, and is drawn together once more
+level = 0.74
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { force = 0.9, fire = [1.8, 0.6, 0.18], light = [1.3, 1.1, 0.85] }
+
+
+# --- 4:49  Unpicked ----------------------------------------------------
+
+[[clips]]
+effect = "stitch"
+bars = 6
+transition = "sink"
+transition_seconds = 1.4
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.62
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { threads = 2, bars_each = 6, tug = 0, cloth = [0.12, 0.09, 0.09] }
+
+[[clips]]
+effect = "constellation"
+bars = 5
+transition = "sink"
+transition_seconds = 1.4
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.6
+notes = "x..x..x.x..x..x."
+tint = [0.55, 0.9, 0.6]
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { star = [1.9, 0.95, 0.6], thread = [0.25, 0.5, 0.6] }
+
+[[clips]]
+effect = "veil"
+bars = 4
+transition = "cloudover"
+transition_seconds = 1.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.5
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { light = [1, 0.9, 0.75], under = [0.07, 0.24, 0.22], speed = 0.35 }
+
+[[clips]]
+effect = "impulse"
+bars = 4
+transition = "sink"
+transition_seconds = 1.4
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.5
+notes = "x..x..x.x..x..x."
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { spark = [1.6, 0.8, 0.35], fog_level = 0.05 }
+
+[[clips]]
+effect = "settle"
+bars = 6
+transition = "sink"
+transition_seconds = 1.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.52
+notes = "x.....x...x....."
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { light = [0.2, 0.5, 0.46], glow = [1.7, 0.8, 0.32] }
+
+[[clips]]
+effect = "withdraw"
+bars = 9.585
+transition = "sink"
+transition_seconds = 1.6
+transition_colour = [1.2, 0.5, 0.2]
+level = 0.5
+fade_out = 3
+notes = "x...x...x...x..."
+laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
+settings = { first = 0.1, last = 1, light = [0.55, 0.34, 0.2], line_ = [1.3, 1.05, 0.8] }
