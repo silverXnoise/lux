@@ -3,6 +3,7 @@
     python play.py shows/starter.toml          # wait for Lux to start it
     python play.py shows/starter.toml --now    # start by itself
     python play.py shows/alma.toml --now --mute
+    python play.py sets/signs-of-distress.toml --now   # a set: one show after another. See setlist.py
 
 Listens for OSC on port 8010:
     /cubes/play        beats already gone in the one-bar count-in: 0, 1, 2 or 3
@@ -14,6 +15,7 @@ Listens for OSC on port 8010:
     /cubes/clip        jump to a clip, 1 for the first. Add a second value of 1
                        to wait for the next bar. Starts the show if it's stopped
     /cubes/seek        jump to a time in seconds, with the same second value
+    /cubes/song        in a set, go to a song, 1 for the first. When the set is stopped, the next start begins there
     /cubes/pause       1 to freeze the show, 0 to go on
     /cubes/loop        1 to stay in the clip that is playing, 0 to go on
     /cubes/blackout    1 to go dark while the show runs on, 0 to come back
@@ -48,6 +50,7 @@ import booth
 import build
 import master
 import lasers
+import setlist
 from library import FPS, Flash, Now, Show as File, look_names
 from lux_console import osc_messages, osc_packet, sacn_packet
 
@@ -59,14 +62,18 @@ OPENING = 0.3  # seconds that Beam gets to open the videos when a stopped show s
 class Track:
     """The music, through Windows' MCI, as a WAV so it starts at an exact moment."""
 
+    many = 0
+
     def __init__(self, show, volume):
+        Track.many += 1
+        self.name = f"track{Track.many}"  # what Windows calls it
         self.mci = ctypes.windll.winmm.mciSendStringW
         wav = show.dist / f"track-{volume:g}.wav"
         if not wav.exists() or wav.stat().st_mtime < show.track.stat().st_mtime:
             subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(show.track), "-ar", "48000",
                             "-filter:a", f"volume={volume}", str(wav)], check=True)
-        self.send(f'open "{wav}" type waveaudio alias track')
-        self.send("set track time format milliseconds")
+        self.send(f'open "{wav}" type waveaudio alias {self.name}')
+        self.send(f"set {self.name} time format milliseconds")
         self.ready()
 
     def send(self, command):
@@ -77,15 +84,15 @@ class Track:
         return answer.value
 
     def ready(self):
-        self.send("stop track")
-        self.send("seek track to start")
-        self.send("cue track output")
+        self.send(f"stop {self.name}")
+        self.send(f"seek {self.name} to start")
+        self.send(f"cue {self.name} output")
 
     def play(self, at=0.0):
-        self.send(f"play track from {round(at * 1000)}" if at > 0.02 else "play track")
+        self.send(f"play {self.name}" + (f" from {round(at * 1000)}" if at > 0.02 else ""))
 
     def position(self):
-        return int(self.send("status track position")) / 1000
+        return int(self.send(f"status {self.name} position")) / 1000
 
 
 class Lasers:
@@ -144,21 +151,21 @@ class Screens:
         self.news = threading.Event()
         threading.Thread(target=self._work, daemon=True).start()
 
-    def go(self, t, playing):
-        """The show is at `t` seconds now, and running or frozen."""
-        self.want = (time.time() - t, t, playing)
+    def go(self, t, playing, first=0):
+        """The show is at `t` seconds now, and running or frozen. Its videos are Beam's inputs from `first`, counting from 0."""
+        self.want = (time.time() - t, t, playing, first)
         self.news.set()
 
     def ready(self):
         """True once the videos are where the last jump sent them."""
         return self.want is self.done or self.trouble is not None
 
-    def script(self, zero, t, playing):
+    def script(self, zero, t, playing, first):
         """JavaScript that moves every video that is off, and says by how much each one was."""
         want = f"Date.now() / 1000 - {zero:.4f}" if playing else f"{t:.4f}"
         return f"""(async () => {{ {self.beam.MODULE}
           const router = await load('/src/plugins/visualizer/video_router.js');
-          const feeds = router.inputs().map((i) => router.feedFor(i.id)).filter((f) => f && f.seek && f.duration);
+          const feeds = router.inputs().slice({first}, {first + 3}).map((i) => router.feedFor(i.id)).filter((f) => f && f.seek && f.duration);
           return feeds.map((f) => {{ const want = {want}; const off = f.currentTime - want;
             {'if (!f.playing) f.play();' if playing else 'f.pause();'}
             if (Math.abs(off) > {self.LATE}) f.seek(want + {self.seek if playing else 0:.3f}); return off; }}); }})()"""
@@ -195,8 +202,11 @@ class Screens:
 
 
 class Show:
-    def __init__(self, args, file):
-        self.args, self.file = args, file
+    """What is playing: one show, or the songs of a set one after another."""
+
+    def __init__(self, args, files, gap=0.0):
+        self.args, self.files, self.gap = args, files, gap
+        self.song = 0  # which of the files plays, counting from 0
         self.began = None  # when the file's first moment is due
         self.held = None  # where it stands while it is frozen
         self.projector = self.laser = self.master = 1.0
@@ -207,6 +217,37 @@ class Show:
         self.blackout = self.reveal = False
         self.cuts = 0  # goes up whenever the show's time jumps, stops or goes on
         self.cold = False  # started in the middle, so Beam's videos are still at their start
+
+    @property
+    def file(self):
+        return self.files[self.song]
+
+    def go_to(self, song, now):
+        """Start another song. When nothing plays, the next start begins with it."""
+        self.song = song
+        self.loop = self.next = None
+        if self.began is not None:
+            self.began, self.held = now + OPENING, None
+            self.cuts += 1
+
+    def finish(self, now):
+        """At the end of a show: go on to the next song of a set, or stop. True when it stops."""
+        end = self.file.length
+        t = self.time(now)
+        if self.began is None or self.held is not None:
+            return False
+        if self.song + 1 < len(self.files):
+            if t > end + self.gap - 0.5:  # early, so that Beam gets time to open the videos
+                self.began += end + self.gap
+                self.song += 1
+                self.loop = self.next = None
+                self.cuts += 1
+                print(f"player: song {self.song + 1}, {self.file.name}", flush=True)
+        elif t > end + 1:
+            self.stop()
+            self.song = 0
+            return True
+        return False
 
     def handle(self, address, values, now):
         name = address.rsplit("/", 1)[-1]
@@ -223,6 +264,8 @@ class Show:
             print(f"player: starting, count-in beat {value:g}", flush=True)
         elif name == "stop":
             self.stop()
+        elif name == "song" and 1 <= round(value) <= len(self.files):
+            self.go_to(round(value) - 1, now)
         elif name == "seek":
             self.jump(value, now, bool(numbers[1:] and numbers[1]))
         elif name == "clip" and 1 <= round(value) <= len(clips):
@@ -295,7 +338,7 @@ class Show:
         running = (0 <= lead or self.cold and self.began is not None) and t < self.file.length - 0.2
         if running:
             for n, side in enumerate(LEVELS[:3]):
-                data[2 * n], data[2 * n + 1] = round(255 * up * self.level[side]) if t > 0.15 and not dark else 0, n + 1
+                data[2 * n], data[2 * n + 1] = round(255 * up * self.level[side]) if t > 0.15 and not dark else 0, 3 * self.song + n + 1
         if running or self.reveal:
             beam_stage.dmx(data, spots * up * self.level["dj"])
         return bytes(data)
@@ -304,7 +347,7 @@ class Show:
         t = self.time(now)
         clips = self.file.clips
         return json.dumps({
-            "show": str(self.file.path), "state": "stopped" if self.began is None else "playing" if self.held is None else "paused",
+            "show": str(self.file.path), "song": self.song + 1, "songs": len(self.files), "state": "stopped" if self.began is None else "playing" if self.held is None else "paused",
             "t": round(t, 3), "clip": clips.index(self.file.clip(max(self.file.start, t))) + 1 if self.began is not None else 0,
             "next": clips.index(self.file.clip(self.next[1])) + 1 if self.next else 0, "loop": self.loop is not None, "look": self.look,
             "blackout": self.blackout, "reveal": self.reveal, "master": self.master, "levels": self.level, "trouble": trouble})
@@ -321,13 +364,15 @@ def main():
     p.add_argument("--mute", action="store_true")
     p.add_argument("--now", action="store_true", help="start without Lux")
     args = p.parse_args()
-    file = File(args.show)
-    if not (file.dist / "lasers.npz").exists():
-        raise SystemExit(f"Build it first: python build.py {args.show}")
-    if file.track and not args.mute and not hasattr(ctypes, "windll"):
+    one = setlist.Set(args.show) if setlist.is_set(args.show) else None
+    files = one.shows if one else [File(args.show)]
+    for file in files:
+        if not (file.dist / "lasers.npz").exists():
+            raise SystemExit(f"Build it first: python build.py {file.path}")
+    if any(f.track for f in files) and not args.mute and not hasattr(ctypes, "windll"):
         raise SystemExit("The player's music needs Windows. Add --mute to play the show without it.")
-    track = Track(file, args.volume) if file.track and not args.mute else None
-    plan, dj = Lasers(file), Dj(file)
+    tracks = [Track(f, args.volume) if f.track and not args.mute else None for f in files]
+    plans, djs = [Lasers(f) for f in files], [Dj(f) for f in files]
     def say(text):
         print(f"player: {text}", flush=True)
     dancer, screens = beam_stage.Dancer(say=say), Screens(say=say)
@@ -336,12 +381,13 @@ def main():
     osc.bind((host, int(port)))
     osc.setblocking(False)
     out = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    show = Show(args, file)
+    show = Show(args, files, one.gap if one else 0.0)
     if args.now:
         show.handle("/cubes/play", [0], time.perf_counter())
-    print(f"player: {file.name}. OSC on {args.osc}, sACN and Ponk to {args.to}. Ready.", flush=True)
+    print(f"player: {one.name if one else files[0].name}. OSC on {args.osc}, sACN and Ponk to {args.to}. Ready.", flush=True)
     number, sounding, last, worst, reported = 0, False, -1, 0.0, 0.0
     cuts, check, watchers, told, dark = 0, None, {}, 0.0, False
+    file, track, plan, dj = files[0], tracks[0], plans[0], djs[0]
     lit = booth.levels(Flash(1.0))
     if hasattr(ctypes, "windll"):
         ctypes.windll.winmm.timeBeginPeriod(1)
@@ -364,6 +410,8 @@ def main():
             except (ValueError, struct.error) as e:
                 print(f"player: bad OSC packet: {e}", flush=True)
         show.step(now)
+        if show.finish(now):
+            print("player: finished. Ready for another run.", flush=True)
         t = show.time(now)
         playing = show.began is not None and show.held is None
         if cuts != show.cuts:
@@ -371,8 +419,9 @@ def main():
             if track and sounding:
                 track.ready()
             sounding, check = False, None
+            file, track, plan, dj = show.file, tracks[show.song], plans[show.song], djs[show.song]
             if show.began is not None and (show.cold or t > 0):
-                screens.go(t, playing)
+                screens.go(t, playing, 3 * show.song)
                 dark = show.cold
         dark = dark and not screens.ready()
         if track and not sounding and playing and -args.sound_delay - 0.012 <= t < file.length:
@@ -384,7 +433,7 @@ def main():
             if 0.015 < abs(late) < 0.5:
                 show.began += late
                 t -= late
-                screens.go(t, True)
+                screens.go(t, True, 3 * show.song)
         if watchers and now - told > 1 / 15:
             told, watchers = now, {who: until for who, until in watchers.items() if now < until}
             for who in watchers:
@@ -415,9 +464,6 @@ def main():
                 out.sendto(packet, (args.to, 5583))
         number += 1
         worst = max(worst, time.perf_counter() - now)
-        if show.began is not None and t > file.length + 1:
-            print("player: finished. Ready for another run.", flush=True)
-            show.stop()
 
 
 if __name__ == "__main__":

@@ -3,7 +3,8 @@
 Every effect from the [ISAM-style show](../isam-master/README.md),
 [Alma](../alma/README.md), [Nowhere](shows/nowhere.toml), [Drive](shows/drive.toml),
 [Funeral](shows/funeral.toml), [Signs of Distress](shows/distress.toml),
-[The Answer Is Still No](shows/still-no.toml) and [Sway](shows/sway.toml),
+[The Answer Is Still No](shows/still-no.toml), [Sway](shows/sway.toml),
+[Bricolage](shows/bricolage.toml), [the Aeronaut](shows/aeronaut.toml) and [Shirin](shows/shirin.toml),
 each saved as a template for this set. Pick some, put them in a show file, and build a new show
 for Beam.
 
@@ -51,15 +52,35 @@ seconds = 0.5
 |---|---|
 | [`starter.toml`](shows/starter.toml) | A short new show with changed colours, drums and lasers |
 | [`alma.toml`](shows/alma.toml) | The whole Alma show from templates, in time with its track. It needs `visualizer/alma.mp3`, which isn't in Git. |
-| [`nowhere.toml`](shows/nowhere.toml) | A five-minute journey from sparks in the dark to a black hole that swallows the wall. A new effect for nearly every measure, joined by transitions. It needs `visualizer/nowhere.mp3`, which isn't in Git. |
-| [`drive.toml`](shows/drive.toml) | A black sky, and something in it that is never shown: the light goes missing and the cubes move as it passes. Fires simmer inside the wall the whole time. It uses the `noir` palette. Every clip is in bars, so it is the easiest long show to copy. It needs `visualizer/drive.mp3`, which isn't in Git. |
+| [`nowhere.toml`](shows/nowhere.toml) | A five-minute journey from sparks in the dark to a black hole that swallows the wall. A new effect for nearly every measure, joined by transitions. It needs `visualizer/03 - this far to nowhere.mp3`, which isn't in Git. |
+| [`drive.toml`](shows/drive.toml) | A black sky, and something in it that is never shown: the light goes missing and the cubes move as it passes. Fires simmer inside the wall the whole time. It uses the `noir` palette. Every clip is in bars, so it is the easiest long show to copy. It needs `visualizer/04 - drive away, just keep going.mp3`, which isn't in Git. |
 | [`broke.toml`](shows/broke.toml) | A minute and a half, in three. A cold stone wall cracks, breaks on the first drum, and is put back together with gold in the seams. A new effect for nearly every measure. It needs `visualizer/broke.mp3`, which isn't in Git. |
-| [`funeral.toml`](shows/funeral.toml) | A slow dirge. One stone wall starts whole and straight, gets older each time the rain comes back, and ends as dust. It shows how to use [`age`](#an-old-wall). It needs `visualizer/funeral.mp3`, which isn't in Git. |
+| [`funeral.toml`](shows/funeral.toml) | A slow dirge. One stone wall starts whole and straight, gets older each time the rain comes back, and ends as dust. It shows how to use [`age`](#an-old-wall). It needs `visualizer/06 - funeral for a society.mp3`, which isn't in Git. |
 | [`distress.toml`](shows/distress.toml) | A wall that carries too much. The strain in it shows as bands of light, folds and glowing seams, until it breaks. Sea green and amber. It needs `visualizer/02 - signs of distress.mp3`, which isn't in Git. |
 | [`still-no.toml`](shows/still-no.toml) | A small light keeps asking its way in to the big cube, and the wall turns it away each time. Ink blue and white, with a long, quiet end. The kicks [ripple through the cubes and the glitches break them apart](#the-track-in-the-cubes), and the two voices in the track speak from [old film](#old-film) on the big cube. It needs `visualizer/09 - the answer is still no.mp3`, which isn't in Git. |
 | [`sway.toml`](shows/sway.toml) | One night over a city. Lights run in the gaps between the cubes, then the camera falls out of the sky into the streets, chases down them onto a highway of headlights, and is swept back up. At the end the city puts its lights out. It needs `visualizer/01 - sway.mp3`, which isn't in Git. |
+| [`bricolage.toml`](shows/bricolage.toml) | A wall made from scraps. They are swapped, sewn and moved about on the hits, and on the two big melodies they find their places and become one picture. Copper, chalk and verdigris. It needs `visualizer/05 - bricolage.mp3`, which isn't in Git. |
+| [`aeronaut.toml`](shows/aeronaut.toml) | One long climb in a balloon, from the fields through the clouds to the edge of the world. It needs `visualizer/07 - earth and the ecstatic aeronaut.mp3`, which isn't in Git. |
+| [`shirin.toml`](shows/shirin.toml) | A lantern looks for a small blue light that has always just gone. On the way there is a pierced screen, a carpet that grows and a doorway cut into a mountain, and at the end the two meet. It needs `visualizer/08 - search for shirin.mp3`, which isn't in Git. |
 | [`samples.toml`](shows/samples.toml) | The effects made for Nowhere and nine of the transitions in turn, without a track |
 | [`catalogue.toml`](shows/catalogue.toml) | Every effect from ISAM and Alma in turn |
+
+## Play a set
+
+A set is a list of finished shows that play one after another.
+[`sets/signs-of-distress.toml`](sets/signs-of-distress.toml) is the whole record in the
+order of its track numbers, 47 minutes, with two seconds of dark between songs.
+
+1. Build each show in it with `build.py`.
+2. `python setlist.py sets/signs-of-distress.toml` packs them into one Beam file. Beam
+   can't open more than 2 GB, so the set gets smaller copies of the videos.
+3. Open `dist/signs-of-distress/signs-of-distress.beam` in Beam.
+4. `python play.py sets/signs-of-distress.toml --now` plays all of it. The first time, it
+   takes a minute to get the music ready.
+
+Send `/cubes/song` with a number to go to a song. When the set is stopped, the next
+start begins with that song. After you build a show again, run `setlist.py` again. It only
+packs what has changed.
 
 ## Effects
 
@@ -152,6 +173,16 @@ The pictures are from Beam. "Lasers" is what plays unless the clip says otherwis
 | ![](effects/sway/preview.jpg) | **`sway`** | The columns stand like tall towers in a slow wind, and sway from the foot up. Each note lights one of them, and a kick throws them all | Marks | `swing`, `bars_each`, `after`, `throw`, `ground`, `air`, `call` |
 | ![](effects/stream/preview.jpg) | **`stream`** | The gaps between the cubes are roads. White lights stream one way through them and red ones the other, and the cubes draw back as they pass | Stream | `roads`, `upright`, `speed`, `full`, `steps`, `draw`, `head`, `tail`, `stone_` |
 | ![](effects/rise/preview.jpg) | **`rise`** | Out of the dark, the wall stands up as towers, one storey on each sixteenth, and each new cube carries a light. For a build-up | Marks | `first`, `last`, `out`, `light`, `work` |
+| ![](effects/scraps/preview.jpg) | **`scraps`** | Every stone is a scrap of something else: a few lit windows, a bit of sky, hatching, an ember, a line of rain. On each hit some of them turn over and are something new | Marks | `share`, `share_end`, `swaps`, `seconds`, `relief`, `one`, `two`, `three` |
+| ![](effects/puzzle/preview.jpg) | **`puzzle`** | A picture in the wrong order. On every hit a few stones pull out, slide past each other and find the right place, until the whole of it is there | Fly | `first`, `last`, `seconds`, `out`, `relief`, `one`, `two`, `three` |
+| ![](effects/stitch/preview.jpg) | **`stitch`** | A bright thread sews the wall together. The needle dips in and out between the stones, and on every kick the thread is pulled tight and draws them in | Stitch | `threads`, `bars_each`, `first`, `loops`, `tug`, `one`, `two`, `cloth` |
+| ![](effects/aloft/preview.jpg) | **`aloft`** | The earth from a balloon. Fields and a river slide by far below, then cloud, then the edge of the world, bent, with a thin line of air on it and the dark above. The stones hang in it and bob | None | `high`, `high_end`, `look`, `look_end`, `wind`, `turn_`, `cloud`, `bob`, `sun`, `air`, `land` |
+| ![](effects/billow/preview.jpg) | **`billow`** | The wall fills like a balloon. It hangs limp, then swells out in one great curve of long panels, lit from below, and each kick is a burst of flame | Rim | `fill`, `fill_end`, `deep`, `panels`, `roll`, `fire`, `one`, `two`, `shade` |
+| ![](effects/updraft/preview.jpg) | **`updraft`** | Warm air climbs the wall in long bending streams. The stones in it come loose and ride up on it, and the snare sends a gust | Updraft | `streams`, `speed`, `lift`, `gust`, `wander`, `warm`, `cold`, `land_` |
+| ![](effects/lattice/preview.jpg) | **`lattice`** | A lamp is carried past a pierced screen, and its stars and crosses slide over the wall, near and far. Each note lights one star more | Lattice | `size`, `near`, `bars_each`, `turn_`, `swell`, `relief`, `lamp_`, `sky`, `crosses` |
+| ![](effects/seek/preview.jpg) | **`seek`** | A lantern goes looking through the dark. Somewhere ahead there is another light, small and blue. Each time the lantern gets there, on a note, it has gone somewhere else | Marks | `reach`, `lean`, `early`, `meet`, `lantern`, `other`, `stone_` |
+| ![](effects/carve/preview.jpg) | **`carve`** | Someone cuts a doorway into the mountain. On every hit a few more stones are driven back, course inside course, until there is a tall pointed arch with a light at the bottom of it | Marks | `first`, `last`, `deep`, `seconds`, `jump`, `glow`, `rock` |
+| ![](effects/weave/preview.jpg) | **`weave`** | A carpet grows on the wall. A shuttle of light runs across and leaves a row of knots behind it, the same on the left as on the right, and the finished rows move down | Weave | `rows_a_bar`, `first`, `relief`, `red`, `blue`, `gold` |
 
 ## Transitions
 
@@ -206,6 +237,7 @@ Looks that "go with" an effect draw nothing without it.
 | `hunt` | Marks the cubes the light has found. Goes with the hunt effect |
 | `city` | Rides on the cars nearest to the camera, and draws the roof of a tower or two as they go by. Goes with the city effect |
 | `impulse` | Rides on the tips of the impulses, and rings the cubes at both ends. Goes with the impulse effect |
+| `lattice` | Draws the stars that the notes have lit, with their eight points. Goes with the lattice effect |
 | `orb` | Two short arcs that slide round the rim of the round light, never the whole circle. Goes with the moon and eclipse effects |
 | `marks` | Rings the cubes the effect itself has lit. Goes with the strain, beacon, settle, ask, withdraw, sway and rise effects |
 | `orbits` | Draws the paths the planets fly on, with a pulse of light running round each. Goes with the orbits effect |
@@ -215,14 +247,17 @@ Looks that "go with" an effect draw nothing without it.
 | `slice` | Sheets of light that cut the set and wrap over every cube they cross |
 | `spin` | Boxes in the cubes that are turning, in 3D, and flashes each one as it lands |
 | `stars` | Draws the threads between the stars, the newest ones brightest. Goes with the constellation effect |
+| `stitch` | Sews along with the needle: the newest stitches, brightest at the point. Goes with the stitch effect |
 | `stream` | Rides on the lights in the gaps. Goes with the stream effect |
 | `sweep` | A sheet of light that crosses the wall and wraps over every cube. With the sweep effect it is the blade itself |
 | `threads` | Lies along the threads and trembles with them. Goes with the lament effect |
 | `trace` | Cubes draw themselves, one stroke at a time, like a plotter |
 | `turn` | On every other beat a few cubes swing right round and drop back in |
+| `updraft` | Long threads that climb with the warm air and bend as it does. Goes with the updraft effect |
 | `voice` | All four lasers draw the track's own waveform across the wall. Goes with the voice effect |
 | `warp` | Streaks that race out from the middle of the wall, faster in the brightest moments |
 | `waterline` | One line that lies on the water, and a fainter one just under it. Goes with the flood effect |
+| `weave` | The shuttle: a short bright line that runs across the row it is making, with the thread behind it. Goes with the weave effect |
 | `web` | Threads from cube to cube that grow, hold and let go |
 
 ## Settings every clip has
@@ -450,5 +485,5 @@ port added to `push.py`.
 show's own, or a look's number in the table above, counting from 1).
 
 It can also jump to a clip or a time, pause, loop, go dark and set each projector and
-laser by itself. The top of `play.py` lists those addresses. Jumps move Beam's videos
+laser by itself, and in a [set](#play-a-set) it can go to a song. The top of `play.py` lists those addresses. Jumps move Beam's videos
 through its developer port, so they only work with Beam on this PC.

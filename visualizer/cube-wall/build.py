@@ -261,15 +261,11 @@ mappings:
 """
 
 
-def beam_file(show):
-    files = [video(show, v) for v in VIEWS]
-    missing = [p.name for p in files if not p.exists()]
-    if missing:
-        sys.exit(f"Build the videos first. Missing: {', '.join(missing)}")
+def pack(out, files, slug):
+    """A Beam file with the stage and these videos, three to a show."""
     data = beam_stage.show(files)
     for v in data["videoInputs"]:
-        v["uid"] = f"{show.slug}-{v['id']}"
-    out = show.dist / f"{show.slug}.beam"
+        v["uid"] = f"{slug}-{v['id']}"
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED) as beam:
         beam.writestr("manifest.json", json.dumps({"format": 1, "app": "lux"}))
         beam.writestr("show.json", json.dumps(data, indent=1))
@@ -277,8 +273,16 @@ def beam_file(show):
             beam.writestr(f"Library/Objects/Lux/{name}.glb", glb)
         for p in files:
             beam.write(p, "Library/Media/" + p.name, zipfile.ZIP_STORED)
-    (show.dist / "show.lux.yaml").write_text(LUX.format(name=show.name.replace('"', "'"), bpm=show.bpm), encoding="utf-8", newline="\n")
     print(f"{out} ({out.stat().st_size / 1e6:.0f} MB)")
+
+
+def beam_file(show):
+    files = [video(show, v) for v in VIEWS]
+    missing = [p.name for p in files if not p.exists()]
+    if missing:
+        sys.exit(f"Build the videos first. Missing: {', '.join(missing)}")
+    pack(show.dist / f"{show.slug}.beam", files, show.slug)
+    (show.dist / "show.lux.yaml").write_text(LUX.format(name=show.name.replace('"', "'"), bpm=show.bpm), encoding="utf-8", newline="\n")
 
 
 def main():

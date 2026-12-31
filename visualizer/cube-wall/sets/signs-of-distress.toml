@@ -1,0 +1,15 @@
+# The whole record, in the order of the track numbers. 47 minutes.
+name = "Signs of Distress"
+gap = 2.0  # seconds of dark between two songs, at least 1
+
+shows = [
+  "../shows/sway.toml",       # 01
+  "../shows/distress.toml",   # 02
+  "../shows/nowhere.toml",    # 03
+  "../shows/drive.toml",      # 04
+  "../shows/bricolage.toml",  # 05
+  "../shows/funeral.toml",    # 06
+  "../shows/aeronaut.toml",   # 07
+  "../shows/shirin.toml",     # 08
+  "../shows/still-no.toml",   # 09
+]
