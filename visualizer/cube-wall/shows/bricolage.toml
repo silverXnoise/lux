@@ -355,7 +355,7 @@ transition_seconds = 0.5
 transition_colour = [1.2, 0.5, 0.2]
 level = 0.66
 laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
-settings = { one = [1.75, 0.66, 0.24], two = [0.12, 0.5, 0.43] }
+settings = { one = [1.05, 0.3, 0.12], two = [0.12, 0.5, 0.43] }
 
 [[clips]]
 effect = "refuse"
@@ -429,7 +429,7 @@ transition_seconds = 0.5
 transition_colour = [1.2, 0.5, 0.2]
 level = 0.7
 laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
-settings = { gap = 0.8, heat = [1.45, 0.42, 0.12], skin = [0.05, 0.2, 0.18] }
+settings = { gap = 0.8, heat = [0.6, 0.115, 0.06], skin = [0.05, 0.2, 0.18] }
 
 [[clips]]
 effect = "pistons"
@@ -439,7 +439,7 @@ transition_seconds = 0.5
 transition_colour = [1.2, 0.5, 0.2]
 level = 0.76
 laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
-settings = { cold = [0.05, 0.2, 0.18], hot = [1.35, 0.4, 0.11] }
+settings = { cold = [0.05, 0.2, 0.18], hot = [0.8, 0.2, 0.08] }
 
 [[clips]]
 effect = "float"
@@ -449,7 +449,7 @@ transition_seconds = 0.7
 transition_colour = [1.2, 0.5, 0.2]
 level = 0.52
 laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
-settings = { cloud = [0.09, 0.26, 0.24], light = [1.2, 0.55, 0.25], land = 0.6 }
+settings = { cloud = [0.09, 0.26, 0.24], light = [0.75, 0.24, 0.12], land = 0.6 }
 
 
 # --- 2:01  The theme, with more to work with ---------------------------
@@ -709,7 +709,7 @@ transition_seconds = 0.5
 transition_colour = [1.2, 0.5, 0.2]
 level = 0.7
 laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
-settings = { upright = 0, gap = 0.8, heat = [1.45, 0.42, 0.12], skin = [0.05, 0.2, 0.18] }
+settings = { upright = 0, gap = 0.8, heat = [0.6, 0.115, 0.06], skin = [0.05, 0.2, 0.18] }
 
 [[clips]]
 effect = "furnace"
@@ -791,7 +791,7 @@ transition_seconds = 0.5
 transition_colour = [1.2, 0.5, 0.2]
 level = 0.76
 laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
-settings = { cold = [0.05, 0.2, 0.18], hot = [1.35, 0.4, 0.11] }
+settings = { cold = [0.05, 0.2, 0.18], hot = [0.8, 0.2, 0.08] }
 
 [[clips]]
 effect = "shear"
@@ -843,7 +843,7 @@ level = 0.6
 notes = "x..x..x.x..x..x."
 tint = [0.55, 0.9, 0.6]
 laser_colours = [[1, 0.62, 0.3], [0.35, 0.95, 0.8]]
-settings = { star = [1.9, 0.95, 0.6], thread = [0.25, 0.5, 0.6] }
+settings = { star = [1.9, 0.95, 0.6], thread = [0.25, 0.5, 0.6], haze = [0.2, 0.045, 0.02] }
 
 [[clips]]
 effect = "veil"

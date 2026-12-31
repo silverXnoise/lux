@@ -1,4 +1,4 @@
-uniform vec3 star, thread;
+uniform vec3 star, thread, haze;
 
 vec3 picture(Hit h, float t) {
   vec2 q = screen(h.now);
@@ -17,7 +17,7 @@ vec3 picture(Hit h, float t) {
   }
   vec2 p = q * .35;
   float gas = fbm(vec3(p + .9 * fbm(vec3(p * 1.3, t * .03)), t * .02));
-  c += mix(vec3(.02, .03, .14), vec3(.12, .02, .16), smoothstep(.4, .7, gas)) * smoothstep(.38, .75, gas) * (.5 + 1.1 * breath);
+  c += mix(vec3(.02, .03, .14), haze, smoothstep(.4, .7, gas)) * smoothstep(.38, .75, gas) * (.5 + 1.1 * breath);
   c += sparks(q * .8, t * .15, .006, .5) * star * .20;
   return c;
 }

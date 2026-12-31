@@ -114,7 +114,7 @@ The pictures are from Beam. "Lasers" is what plays unless the clip says otherwis
 | ![](effects/impulse/preview.jpg) | **`impulse`** | Thin bright impulses race along the cubes' edges, and the cubes at both ends flicker as they pass | Impulse | `seconds`, `trail`, `wander`, `to_middle`, `spark`, `fog_level` |
 | ![](effects/murk/preview.jpg) | **`murk`** | A dark, broken signal that tears sideways, and single cubes that show static. For quiet parts | Off | `share`, `tear`, `cold`, `warm` |
 | ![](effects/voice/preview.jpg) | **`voice`** | The track itself, drawn as one bright line like a heart monitor. Noise tears it apart. Needs a track | Voice | `height`, `copies`, `one`, `two` |
-| ![](effects/constellation/preview.jpg) | **`constellation`** | Every note lights a star and draws a line to it. It can end by diving in | Stars | `ready`, `dive`, `turn`, `star`, `thread` |
+| ![](effects/constellation/preview.jpg) | **`constellation`** | Every note lights a star and draws a line to it. It can end by diving in | Stars | `ready`, `dive`, `turn`, `star`, `thread`, `haze` |
 | ![](effects/galaxy/preview.jpg) | **`galaxy`** | A crash zoom through one galaxy into the next. Every kick punches further in | Warp | `drift`, `punch`, `rush`, `first`, `push` |
 | ![](effects/orbits/preview.jpg) | **`orbits`** | The big cube is a sun, and loose cubes circle it as planets. They can fall in at the end | Orbits | `planets`, `speed`, `gather`, `sun`, `world`, `collapse` |
 | ![](effects/warp/preview.jpg) | **`warp`** | Stars stretch into lines that pour out of the middle, faster and faster. For a build-up | Warp | `slow`, `fast`, `cold`, `hot`, `shake` |

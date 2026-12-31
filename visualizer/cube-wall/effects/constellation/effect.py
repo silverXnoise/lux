@@ -16,6 +16,7 @@ SETTINGS = {
     "turn": 0.10,  # how fast the sky turns, in radians a second
     "star": (0.75, 0.9, 1.6),
     "thread": (0.30, 0.55, 1.5),
+    "haze": (0.12, 0.02, 0.16),  # the colour of the thicker haze
 }
 STARS = 74
 
